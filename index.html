@@ -58,10 +58,21 @@
       border-radius: 5px;
       color: #cde8ff;
     }
+    .code-block code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    main, section, .panel, .control-group, .slot-card, .slot-card > div, .two-col > .panel {
+      min-width: 0;
+      max-width: 100%;
+    }
 
     .container {
-      width: 100%;
-      max-width: 1280px;
+      width: min(100%, 1280px);
       margin: 0 auto;
       padding: 0 20px;
     }
@@ -212,6 +223,8 @@
     }
     .input-num, .select-box, .search-input {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text);
@@ -221,7 +234,10 @@
       font-family: var(--mono);
       outline: none;
     }
-    .select-box { font-family: var(--sans); }
+    .select-box { font-family: var(--sans); text-overflow: ellipsis; }
+    .hero-sub, .control-hint, .sync-status, .disclosure p {
+      overflow-wrap: anywhere;
+    }
     .input-num:focus, .select-box:focus, .search-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
@@ -462,6 +478,8 @@
     }
     .code-block {
       margin: 0;
+      width: 100%;
+      max-width: 100%;
       background: #060911;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -554,11 +572,14 @@
       .two-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
-      .controls-grid { grid-template-columns: 1fr; }
-      .slots-grid { grid-template-columns: 1fr; }
+      .controls-grid { grid-template-columns: minmax(0, 1fr); }
+      .slots-grid { grid-template-columns: minmax(0, 1fr); }
       .container { padding: 0 14px; }
       .panel { padding: 14px; }
       .search-input { max-width: 100%; }
+      .metrics-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px; }
+      .metric-val { font-size: 1rem; }
+      .btn { font-size: 0.8rem; padding: 7px 10px; }
     }
   </style>
   <script type="application/ld+json">
