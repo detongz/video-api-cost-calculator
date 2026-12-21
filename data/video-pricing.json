@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "fetched_at": "2026-12-17",
+  "fetched_at": "2026-12-21",
   "currency": "USD",
   "source_api": "https://api.hop-base.com/api/v1/models/pricing",
   "official_pricing_page": "https://hop-base.com/pricing",
