@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HopBase 日本語クイックスタート｜Claude Code・OpenAI互換・動画APIと /v1 の落とし穴</title>
+  <meta name="description" content="HopBase を Claude Code・OpenAI互換SDK・動画生成APIから curl で最短で使う日本語クイックスタート。/v1 の付け外し、2026-12-22 検証の公開料金、401/404 の切り分けを1ページにまとめたモバイル対応ガイド。">
+  <meta property="og:title" content="HopBase 日本語クイックスタート｜/v1 の落とし穴とライブ料金">
+  <meta property="og:description" content="Claude Code・OpenAI互換・動画生成 API のコピペ用コマンドと /v1 の正しい付け方、公開料金を2026-12-22の実データで整理。">
+  <meta property="og:locale" content="ja_JP">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #1e293b;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #78350f;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --code-bg: #0b1220;
+      --code-text: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      color: var(--text);
+      background: var(--surface);
+      line-height: 1.75;
+      font-size: 16px;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    .hero {
+      background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 40px 20px 32px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+    .hero .wrap { padding: 0; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 999px;
+      padding: 3px 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(24px, 6vw, 36px);
+      line-height: 1.35;
+      margin: 0 0 12px;
+      letter-spacing: -0.01em;
+    }
+    .hero p.lead { margin: 0 0 14px; color: #dbeafe; font-size: 16px; }
+    .hero .meta { font-size: 13px; color: #bfdbfe; margin: 0; }
+    nav.toc {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav.toc .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav.toc a {
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid #dbeafe;
+      padding: 6px 11px;
+      border-radius: 999px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    main { padding: 8px 0 32px; }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      margin: 20px 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    h2 {
+      font-size: 21px;
+      line-height: 1.45;
+      margin: 0 0 12px;
+      padding-top: 4px;
+    }
+    h3 { font-size: 17px; margin: 20px 0 8px; }
+    p { margin: 10px 0; }
+    ul, ol { margin: 10px 0; padding-left: 1.4em; }
+    li { margin: 5px 0; }
+    a { color: var(--accent); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 5px;
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 540px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    th { background: #f1f5f9; font-weight: 700; font-size: 13px; color: #334155; }
+    tr:last-child td { border-bottom: none; }
+    td code, th code { background: transparent; padding: 0; font-size: 13px; }
+    .callout {
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin: 14px 0;
+      font-size: 15px;
+    }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout.warn { background: var(--warn-bg); border-left: 4px solid var(--warn-border); color: var(--warn-text); }
+    .callout.warn code { background: rgba(255,255,255,0.8); color: #78350f; }
+    .callout.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout.ok { background: var(--ok-bg); border-left: 4px solid var(--ok-border); }
+    .code-block {
+      position: relative;
+      margin: 12px 0 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px 8px 14px;
+      background: #131c31;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    button.copy-btn {
+      appearance: none;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 32px;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    button.copy-btn:hover { background: #334155; }
+    button.copy-btn.copied { background: #059669; border-color: #10b981; color: #fff; }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--code-text);
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+      white-space: pre;
+      overflow-wrap: normal;
+    }
+    .note { font-size: 13px; color: var(--muted); }
+    .cta-card {
+      background: linear-gradient(160deg, #eff6ff 0%, #ffffff 70%);
+      border: 2px solid #93c5fd;
+      text-align: left;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      width: 100%;
+      max-width: 460px;
+      padding: 13px 22px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      text-decoration: none;
+      border-radius: 12px;
+      margin: 12px 0 10px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .cta-btn:hover { background: var(--accent-dark); }
+    .disclosure {
+      font-size: 13px;
+      color: #334155;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-top: 10px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      background: #fff;
+      padding: 22px 0 36px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer ul { list-style: none; padding: 0; margin: 8px 0 0; }
+    footer li { margin: 6px 0; }
+    @media (min-width: 640px) {
+      section.card { padding: 28px 30px; margin: 24px 0; }
+      pre { font-size: 14px; }
+      .cta-btn { width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">日本語クイックスタート · モバイル対応</span>
+    <h1>HopBase を 5 分でつなぐ<br>Claude Code・OpenAI互換・動画 API</h1>
+    <p class="lead">最初につまずく「<code style="background:rgba(255,255,255,0.15);color:#fff">/v1</code> を付けるか外すか」、設定ファイルの優先順位、2026-12-22 取得の公開料金を1ページにまとめました。</p>
+    <p class="meta">検証日: 2026-12-22（JST） · 料金出典: 公開料金 JSON API（認証不要） · 仕様出典: 公式ドキュメント / OpenAPI 3.1</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="ページ内ナビゲーション">
+  <div class="wrap">
+    <a href="#gotcha">/v1 のルール</a>
+    <a href="#claude-code">Claude Code</a>
+    <a href="#openai">OpenAI 互換</a>
+    <a href="#video">動画 API</a>
+    <a href="#pricing">ライブ料金</a>
+    <a href="#troubleshoot">401/404 対処</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section class="card" id="start">
+    <h2>0. 準備：API キーと利用可能モデルの確認</h2>
+    <p>コンソールで API キーを作成し、キーに紐づく<strong>グループ</strong>に使いたいモデルが含まれていることを確認します。環境変数に入れたら、最初に <code>GET /v1/models</code> で「このキーで実際に呼べるモデル ID」を取得しましょう。モデル ID は近似マッチせず、一覧に出る ID だけが正解です。</p>
+
+    <div class="code-block">
+      <div class="code-bar"><span>ターミナル（macOS / Linux）</span><button type="button" class="copy-btn">コピー</button></div>
+<pre><code>export HOPBASE_API_KEY="sk-ここにあなたのキー"
+
+# このキーで呼べるモデル ID を一覧表示（concurrency を消費しません）
+curl -fsSL https://api.hop-base.com/v1/models \
+  -H "Authorization: Bearer $HOPBASE_API_KEY" \
+  | python3 -c 'import sys, json; print("\n".join(sorted(m["id"] for m in json.load(sys.stdin).get("data", []))))'
+
+# 現在使える残高の確認（残高確認は Authorization: Bearer のみ対応）
+curl -fsSL https://api.hop-base.com/v1/usage \
+  -H "Authorization: Bearer $HOPBASE_API_KEY"</code></pre>
+    </div>
+
+    <div class="callout info">
+      <p><strong>セキュリティ注意：</strong><code>sk-...</code> の API キーを他人やチャットボット、公開 Issue に貼らないでください。キーが漏れたと思ったらコンソールで削除して再発行します。キー未設定のまま <code>/v1/models</code> を叩くと <code>401</code> になります（2026-12-22 に未認証で 401 になることを確認済み）。</p>
+    </div>
+  </section>
+
+  <section class="card" id="gotcha">
+    <h2>1. 最重要：Base URL の <code>/v1</code> をいつ付けるか</h2>
+    <p><strong>ルールは「クライアントが何を自動で付け足すか」</strong>です。Claude Code / Anthropic SDK は自分で <code>/v1/messages</code> を付けるので、ベース URL に <code>/v1</code> を付けると <code>/v1/v1/messages</code> になり <code>404</code> になります。</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>クライアント / 用途</th><th>正しい Base URL</th><th>よくある誤り</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Claude Code</strong> / Anthropic SDK</td><td><code>https://api.hop-base.com</code>（<strong>/v1 なし</strong>）</td><td><code>.../v1</code> → <code>/v1/v1/messages</code> で 404</td></tr>
+          <tr><td><strong>OpenAI SDK</strong> / Chat Completions / <strong>Codex CLI</strong> / Cursor / OpenCode</td><td><code>https://api.hop-base.com/v1</code>（<strong>/v1 あり</strong>）</td><td><code>/v1</code> 忘れで 404</td></tr>
+          <tr><td><strong>Vercel AI SDK</strong> <code>@ai-sdk/anthropic</code></td><td><code>https://api.hop-base.com/v1</code>（<strong>/v1 あり</strong>）</td><td>このパッケージは <code>/messages</code> を付けるので <code>/v1</code> が必要（公式記載の例外）</td></tr>
+          <tr><td>モデル一覧・残高確認・OpenAI 動画タスク</td><td><code>https://api.hop-base.com/v1</code>（パスは <code>/v1/models</code> 等）</td><td>—</td></tr>
+          <tr><td><strong>Wan 3.0 / HappyHorse</strong>（DashScope 原生パス）</td><td><code>https://api.hop-base.com</code>（<strong>/v1 なし</strong>）＋ <code>/api/v1/services/aigc/video-generation/video-synthesis</code></td><td><code>.../v1/api/v1/...</code> のように <code>/v1</code> を重ねると失敗</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>「シェルで export し直したのに直らない」ときはここ：</strong>公式のワンクリック設定（One-click setup）を使うと、<code>~/.claude/settings.json</code> の <code>env</code> ブロックに <code>ANTHROPIC_BASE_URL</code> と <code>ANTHROPIC_AUTH_TOKEN</code> が書き込まれます。このファイルの値がシェルの環境変数より優先されるため、手動 <code>export</code> と併用しないでください。</p>
+    </div>
+  </section>
+
+  <section class="card" id="claude-code">
+    <h2>2. Claude Code に接続する</h2>
+    <p>Claude 系のモデルを呼ぶキー（Claude Max Enterprise など）を用意します。<code>Claude Max (ccmax)</code> グループのキーは Claude Code クライアント専用で、<code>curl</code> や SDK からの呼び出しは失敗します。</p>
+
+    <h3>方法 A：ターミナルの環境変数で一時的に設定（macOS / Linux）</h3>
+    <div class="code-block">
+      <div class="code-bar"><span>bash / zsh</span><button type="button" class="copy-btn">コピー</button></div>
+<pre><code>export ANTHROPIC_BASE_URL="https://api.hop-base.com"
+export ANTHROPIC_AUTH_TOKEN="sk-ここにClaude用キー"
+# モデルは GET /v1/models に出る ID から指定（任意・未指定時はクライアントの既定値）
+export ANTHROPIC_MODEL="claude-sonnet-5-5"
+
+claude</code></pre>
+    </div>
+    <p class="note">永続化するなら上記 <code>export</code> 行を <code>~/.zshrc</code> に追記して <code>source ~/.zshrc</code> します。ワンクリック設定で <code>~/.claude/settings.json</code> を書き換えた場合は、そちらの値が優先されます。モデル変更はセッション内の <code>/model</code> でも行えます。</p>
+
+    <h3>Claude Code を介さず <code>/v1/messages</code> を curl で疎通確認</h3>
+    <div class="code-block">
+      <div class="code-bar"><span>curl（認証は Bearer または x-api-key）</span><button type="button" class="copy-btn">コピー</button></div>
+<pre><code>curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
+  https://api.hop-base.com/v1/messages \
+  -H "Authorization: Bearer $HOPBASE_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -H "Accept-Language: ja" \
+  -d '{
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 128,
+    "messages": [{"role": "user", "content": "こんにちは、動作確認です"}]
+  }'</code></pre>
+    </div>
+    <p class="note"><code>max_tokens</code> は省略するとゲートウェイで <code>4096</code> が補われるため、用途に応じて明示するのがおすすめです。エラーメッセージの言語は <code>Accept-Language</code> に従います（日本語なら <code>ja</code>）。</p>
+  </section>
+
+  <section class="card" id="openai">
+    <h2>3. OpenAI 互換 API（Chat Completions）を使う</h2>
+    <p>ベース URL は <strong><code>https://api.hop-base.com/v1</code></strong> です。モデル ID は <code>GET /v1/models</code> に含まれるもの（例：<code>gpt-6.2-sol</code>、<code>deepseek-v4.1-flash-1214</code> などキーのグループ次第）を指定します。</p>
+
+    <div class="code-block">
+      <div class="code-bar"><span>curl — OpenAI Chat Completions</span><button type="button" class="copy-btn">コピー</button></div>
+<pre><code>curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
+  https://api.hop-base.com/v1/chat/completions \
+  -H "Authorization: Bearer $HOPBASE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6.2-sol",
+    "messages": [
+      {"role": "user", "content": "Write a one-line bash command that lists large files."}
+    ],
+    "stream": false
+  }'</code></pre>
+    </div>
+
+    <div class="callout info">
+      <p><strong>Codex CLI を使う場合：</strong>OpenAI Responses API（<code>https://api.hop-base.com/v1</code>）を使います。Claude モデルは <code>/v1/responses</code> 非対応（呼ぶと 404）なので、Claude は <code>/v1/messages</code> か <code>/v1/chat/completions</code> で呼びます。</p>
+    </div>
+  </section>
+
+  <section class="card" id="video">
+    <h2>4. 動画生成 API を curl で叩く（非同期 3 ステップ）</h2>
+    <p>動画生成は<strong>非同期</strong>です。「① タスク送信 → ② 5 秒ごとにポーリング → ③ 完了したら URL をすぐダウンロード」の 3 ステップで進みます。入口は <code>https://api.hop-base.com/v1</code> + Bearer 認証ですが、OpenAI Sora 型の <code>/v1/videos</code> ではなく <code>/v1/video/generate</code> を使います。</p>
+
+    <h3>Step 1 &amp; 2：送信して task.id を取得 → 完了までポーリング（Seedance 2.5 の例）</h3>
+    <div class="code-block">
+      <div class="code-bar"><span>bash（python3 標準ライブラリのみ使用・Seedance / Kling / MiniMax 両対応）</span><button type="button" class="copy-btn">コピー</button></div>
+<pre><code>export HOPBASE_API_KEY="sk-ここに動画グループ付きキー"
+
+# 1) 送信（Seedance は 200 で task.id、Kling/MiniMax は 202 でトップレベル id）
+curl -sS -o /tmp/hb_video.json -w "HTTP_STATUS:%{http_code}\n" \
+  https://api.hop-base.com/v1/video/generate \
+  -H "Authorization: Bearer $HOPBASE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "dreamina-seedance-2-5-260628",
+    "content": [
+      {"type": "text", "text": "An orange cat runs across sunlit grass as the camera follows"}
+    ],
+    "duration": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+    "generate_audio": false,
+    "watermark": false
+  }'
+
+# 2) タスク ID の取り出し（どちらのレスポンス形でも対応）
+TASK_ID=$(python3 -c 'import json; d=json.load(open("/tmp/hb_video.json")); print((d.get("task") or {}).get("id") or d.get("id") or "")')
+echo "TASK_ID=$TASK_ID"
+
+# 3) 5秒おきにポーリング（ポーリング自体は課金・concurrency 消費なし）
+while true; do
+  RESP=$(curl -fsSL "https://api.hop-base.com/v1/video/tasks/${TASK_ID}" \
+    -H "Authorization: Bearer $HOPBASE_API_KEY")
+  STATUS=$(printf '%s' "$RESP" | python3 -c 'import sys,json; d=json.load(sys.stdin); t=d.get("task") or d; print(t.get("status",""))')
+  echo "status: $STATUS"
+  if [ "$STATUS" = "completed" ] || [ "$STATUS" = "failed" ]; then
+    printf '%s\n' "$RESP" | python3 -m json.tool
+    break
+  fi
+  sleep 5
+done</code></pre>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>完了後に読む場所がファミリーで違う：</strong>Seedance の動画 URL は <code>task.outputs</code>（文字列の配列）ですが、Kling / MiniMax はトップレベル <code>outputs</code> です。実際の請求額（USD）はどちらも<strong>トップレベルの <code>usage.cost_usd</code></strong>（<code>task.usage</code> はトークン数なので混同注意）です。</p>
+    </div>
+    <ul>
+      <li><strong>リンクの有効期限は完了から 24 時間</strong>です。再ポーリングしても延びず、切れると HTTP <code>410</code> になります。完了したらすぐ保存しましょう。</li>
+      <li><strong>受理済みタスクを再送信しない</strong>：再送はすべて新しい別課金タスクになります。動画タスクはキャンセルできません。失敗タスク（<code>status: "failed"</code>）は原則課金されず（<code>usage.cost_usd</code> は <code>0</code>）、理由は <code>error.message</code> に入ります。</li>
+      <li><strong>残高の事前予約（リザーブ）</strong>：送信時に「残高 − 実行中タスクの見積予約 − 今回の見積」が不足すると <code>402 insufficient_balance</code> になります。予約分はタスク終了時に解放されます。</li>
+      <li><strong>パラメータ名の違い</strong>：Seedance は <code>content</code>・<code>duration</code>・<code>resolution</code>（小文字 <code>720p</code>）・<code>ratio</code>・<code>generate_audio</code>。OpenAI 風の <code>size</code> / <code>seconds</code> / <code>n</code> / <code>aspect_ratio</code> は Seedance では<strong>エラーにならず無視される</strong>ので注意。Kling は <code>prompt</code>・<code>aspect_ratio</code>・<code>audio</code>、MiniMax は <code>resolution</code> が大文字（<code>"2K"</code> / <code>"768P"</code>）で t2v 時に <code>ratio</code> 必須です。</li>
+      <li><strong>Wan 3.0 だけ別パス</strong>：送信は <code>POST https://api.hop-base.com/api/v1/services/aigc/video-generation/video-synthesis</code>（先頭に <code>/v1</code> を足さない）、照会は <code>GET /api/v1/tasks/{task_id}</code>、状態は <code>output.task_status</code>（<code>PENDING</code> / <code>RUNNING</code> / <code>SUCCEEDED</code> / <code>FAILED</code>）、URL は <code>output.video_url</code> です。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="pricing">
+    <h2>5. 公開ライブ料金（2026-12-22 に公開料金 API から取得）</h2>
+    <p>下表は <code>GET https://api.hop-base.com/api/v1/models/pricing</code> から 2026-12-22 に取得した値です。実際の請求額は<strong>公式 USD リスト価格 × キーのグループ倍率</strong>になるため、ご自身の正確な単価はログイン後の Model Plaza / Usage 画面で確認してください。公開カタログの全件リストには 189 エントリ（176 ユニーク ID）がありました。</p>
+
+    <h3>チャットモデル（<code>price_unit: "token"</code>、USD / 100 万トークンあたり）</h3>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>モデル ID</th><th>Input</th><th>Cached input</th><th>Output</th><th>コンテキスト長</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>claude-sonnet-5-5</code></td><td>$2</td><td>$0.10</td><td>$10</td><td>1,000,000</td></tr>
+          <tr><td><code>claude-opus-5-5</code></td><td>$4</td><td>$0.20</td><td>$20</td><td>1,000,000</td></tr>
+          <tr><td><code>claude-haiku-5-5</code></td><td>$0.10</td><td>$0.01</td><td>$0.50</td><td>1,000,000</td></tr>
+          <tr><td><code>claude-sonnet-5</code></td><td>$2</td><td>$0.20</td><td>$10</td><td>1,000,000</td></tr>
+          <tr><td><code>claude-sonnet-4-6</code></td><td>$3</td><td>$0.30</td><td>$15</td><td>1,000,000</td></tr>
+          <tr><td><code>gpt-6.2-sol</code></td><td>$2</td><td>$0.10</td><td>$10</td><td>1,050,000</td></tr>
+          <tr><td><code>gemini-3.8-flash</code></td><td>$0.75</td><td>$0.075</td><td>$3.75</td><td>1,048,576</td></tr>
+          <tr><td><code>deepseek-v4.1-flash-1214</code></td><td>$0.2941…</td><td>$0.0059…</td><td>$1.1765…</td><td>1,000,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">注：<code>deepseek-v4.1-flash-1214</code> は公開 JSON 上の float が <code>0.294117647… / 0.0058823529… / 1.176470588…</code>（CNY リスト ¥2 / ¥0.04 / ¥8 ÷ fx 6.8、上表は4桁丸め表示）。公開アナウンスでは DeepSeek Official グループで平日 09:00–12:00・14:00–18:00（北京時間）以外がオフピーク半額との案内があります（適用はキーのグループによる）。<code>gpt-6.2-sol</code> には <code>long_context</code>（272,000 トークン超で input/cached が2倍・output が1.5倍）の設定があります。</p>
+
+    <h3>動画モデル（価格は <code>input</code> / <code>output</code> ではなく <code>video_tokens</code> に入っている）</h3>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>モデル ID</th><th>課金単位（<code>price_unit</code>）</th><th>公開リスト価格（USD）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dreamina-seedance-2-5-260628</code></td><td><code>token</code>（100万ビデオトークン）</td><td>720p: $10.70（参照なし）/ $6.40（参照あり）<br>1080p: $11.70 / $7.00</td></tr>
+          <tr><td><code>dreamina-seedance-2-5-flash-261115</code></td><td><code>token</code>（100万ビデオトークン）</td><td>480p / 720p: $7.00（参照なし）/ $4.30（参照あり）</td></tr>
+          <tr><td><code>kling-v4</code></td><td><code>second</code>（出力秒）</td><td>720p: $0.1471、1080p: $0.2206（<code>audio</code> 有無で同額）</td></tr>
+          <tr><td><code>kling-v3</code></td><td><code>second</code>（出力秒）</td><td>720p 無音/音声: $0.0882 / $0.1324</td></tr>
+          <tr><td><code>wan3.0-video</code></td><td><code>second</code>（出力秒）</td><td>480P: $0.0441、720P: $0.0882、1080P: $0.1765</td></tr>
+          <tr><td><code>MiniMax-H3</code></td><td><code>second</code>（出力秒）</td><td>768P: $0.08、2K: $0.13</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">注：動画モデルは公開 JSON の <code>input</code> / <code>output</code> が <code>0</code> になっており、金額は <code>video_tokens</code> 内に格納されています。上表は小数第4位まで丸めた値（元の生の値は公開 JSON を参照）です。Seedance 海外 2.5 の 1080p / 4K はグループが対応している場合のみ有効です。</p>
+  </section>
+
+  <section class="card" id="troubleshoot">
+    <h2>6. 401・404 が出たらまずこれだけ見る</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>ステータス</th><th>主な <code>code</code> / 文言</th><th>対処（再試行しても直らないものが多い）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>401</strong></td><td><code>missing_api_key</code> / <code>invalid_api_key</code> / <code>api_key_expired</code></td><td>キー未送信・コピー漏れ・削除/失効。<code>~/.claude/settings.json</code> の <code>env</code> が古いキーを持っていないか確認。リトライ不可</td></tr>
+          <tr><td><strong>402</strong></td><td><code>insufficient_quota</code> / <code>insufficient_balance</code></td><td>残高・クォータ不足。補充するか実行中タスクの完了を待つ（<code>GET /v1/usage</code> で残高確認）</td></tr>
+          <tr><td><strong>404</strong></td><td><code>"This API path is not supported by the current platform"</code></td><td>Claude Code の Base URL に <code>/v1</code> が付いていないか、Claude を <code>/v1/responses</code> で呼んでいないか確認</td></tr>
+          <tr><td><strong>404</strong></td><td><code>model_not_found</code> / <code>model_not_served</code> / <code>group_offline</code> / <code>route_not_found</code></td><td><code>GET /v1/models</code> に出る ID か確認。モデル・グループ・パスの問題なのでリトライ不要</td></tr>
+          <tr><td><strong>429</strong></td><td><code>user_concurrency_limit</code> / <code>apikey_concurrency_limit</code></td><td>混雑・並列超過。<code>Retry-After</code> ヘッダに従って再試行可能（ポーリングと <code>GET /v1/models</code> は枠を消費しない）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">エラーの JSON には2形式あります。<code>/v1/messages</code> のモデル系エラーは <code>{"type":"error","error":{"type":"...","message":"..."}}</code> で <code>code</code> がありませんが、401/402/403 は <code>code</code> 付きの OpenAI 形式で返ります。自作コードでは <strong>HTTP ステータスを基準にして <code>code</code> は存在確認してから使う</strong>のが安全です。問い合わせ時はレスポンスヘッダの <code>x-request-id</code>（キーは隠すこと）を控えておきましょう。</p>
+  </section>
+
+  <section class="card cta-card" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">HopBase を試してみる</h2>
+    <p>コンソールで API キーを発行すると、上記の Claude Code・OpenAI 互換・動画生成のコマンドがそのまま試せます。</p>
+    <a class="cta-btn" href="https://api.hop-base.com/login?inv=d8cb8ays" rel="nofollow sponsored">紹介リンクでコンソールを開く →</a>
+    <p class="note">現在、新規アカウントはコンソール画面の <strong>Google / GitHub ログインボタン</strong>から作成できます（2026-12-22 時点でメール＋パスワードの登録フォームは公開設定により非表示です）。同じブラウザで上のリンクを開いてからログインすると、紹介コードが自動で引き継がれます。</p>
+    <div class="disclosure">
+      <strong>紹介リンク・利益関係の開示：</strong>上のボタンは <code>https://api.hop-base.com/login?inv=d8cb8ays</code> の紹介リンク（アフィリエイトリンク）です。ご利用者の料金・請求条件が変わることはありませんが、このリンク経由で作成されたアカウントは紹介者（このページの作成者）に紐づき、条件に応じて紹介者に紹介報酬（リベート）が支払われる場合があります。リベート率や招待特典の最新の適用条件は紹介者にご確認ください。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>出典・参考リンク</strong>（いずれも紹介パラメータなしの公式直リンクです）</p>
+    <ul>
+      <li>公式ドキュメント（英語）: <a href="https://hop-base.com/en/docs" rel="noopener">https://hop-base.com/en/docs</a></li>
+      <li>公式ドキュメント（日本語）: <a href="https://hop-base.com/ja/docs" rel="noopener">https://hop-base.com/ja/docs</a></li>
+      <li>公開モデルカタログ・リスト価格 JSON（認証不要）: <a href="https://api.hop-base.com/api/v1/models/pricing" rel="noopener">https://api.hop-base.com/api/v1/models/pricing</a></li>
+      <li>料金ページ: <a href="https://hop-base.com/pricing" rel="noopener">https://hop-base.com/pricing</a></li>
+    </ul>
+    <p class="note">本ページは独立した日本語クイックスタート資料です。料金と API 仕様は変更されることがあるため、最新値は上記の公式 API・ドキュメントで確認してください。ベンチマーク・レイテンシ・稼働率の保証値は記載していません。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+
+  function copyText(text, btn) {
+    function feedback(ok) {
+      var original = 'コピー';
+      btn.textContent = ok ? 'コピーしました' : '選択してコピー';
+      if (ok) btn.classList.add('copied');
+      setTimeout(function () {
+        btn.textContent = original;
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () {
+        feedback(true);
+      }, function () {
+        fallbackCopy(text, feedback);
+      });
+    } else {
+      fallbackCopy(text, feedback);
+    }
+  }
+
+  var buttons = document.querySelectorAll('.code-block .copy-btn');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () {
+      var block = this.closest('.code-block');
+      var code = block ? block.querySelector('pre code') : null;
+      if (code) copyText(code.textContent, this);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

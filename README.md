@@ -3,7 +3,8 @@
 Compare live official USD list prices across **38 AI video generation APIs** — **ByteDance Seedance 2.5 / 2.0**, **Kuaishou Kling 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, **Alibaba Wan 3.0 / HappyWan / HappyHorse 1.1**, and **MiniMax Hailuo H3** — in your browser or terminal.
 
 **Live Calculator (GitHub Pages):** https://detongz.github.io/video-api-cost-calculator/  
-**Machine-Readable Summary (`llms.txt`):** [`llms.txt`](llms.txt) · **Structured JSON:** [`data/video-pricing.json`](data/video-pricing.json)
+**Machine-Readable Summary (`llms.txt`):** [`llms.txt`](llms.txt) · **Structured JSON:** [`data/video-pricing.json`](data/video-pricing.json)  
+**日本語クイックスタート (Japanese Quickstart):** https://detongz.github.io/video-api-cost-calculator/ja/
 
 ---
 
@@ -133,7 +134,7 @@ Once an async video task reaches a terminal state (`completed` / `SUCCEEDED`), b
 
 - **Official Pricing API (no auth required)**: https://api.hop-base.com/api/v1/models/pricing
 - **Clean Official Site & Pricing Page**: https://hop-base.com/ · https://hop-base.com/pricing
-- **Partner / Referral Link (Disclosed)**: https://hop-base.com/?inv=d8cb8ays *(affiliate referral link; does not change your pricing or billing — all rates shown in this repo are strictly unmodified official list prices from the public API).*
+- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?inv=d8cb8ays *(affiliate referral link; does not change your pricing or billing — all rates shown in this repo are strictly unmodified official list prices from the public API).*
 
 ## License
 

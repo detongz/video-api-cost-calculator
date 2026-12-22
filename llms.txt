@@ -42,4 +42,4 @@
 
 ## Disclosure
 
-Prices are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing`. Partner referral signup link (disclosed): https://hop-base.com/?inv=d8cb8ays (clean canonical URL: https://hop-base.com/).
+Prices are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing`. Partner referral signup link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays (clean canonical URL: https://hop-base.com/).
