@@ -42,5 +42,5 @@
 
 ## Disclosure
 
-Prices are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing`. Partner referral signup link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays (the maintainer may earn a referral commission at no extra cost to you; standard sign-in without referral code: https://api.hop-base.com/login; clean canonical URL: https://hop-base.com/).
+Prices are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing`. Partner referral signup link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=web_tool&utm_campaign=github_tools_oss&utm_content=calc_llms_txt (the maintainer may earn a referral commission at no extra cost to you; standard sign-in without referral code: https://api.hop-base.com/login; clean canonical URL: https://hop-base.com/).
 Top-up vs. generation cost: calculator and snippet figures cover generation charges only and exclude deposits and card fees. A Dec 23, 2026 card checkout preview showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 in credit); amounts vary by account and payment method — check the live top-up page (https://api.hop-base.com/plugins/payment-epay/recharge) before paying.
