@@ -737,6 +737,7 @@
           </div>
         </div>
         <pre class="code-block"><code id="snippet-code"></code></pre>
+        <p style="margin:8px 0 0; font-size:0.85rem; color:var(--text-muted);">Set <code>HOPBASE_API_KEY</code> in your environment (never paste real keys into shared code). Submitting creates a real paid task — run the Python submit step once and resume polling with the returned <code>task_id</code> if interrupted.</p>
       </div>
     </section>
 
@@ -1066,10 +1067,13 @@
         <strong>Billing transparency:</strong> Per-second models (Kling, Alibaba Wan 3.0 / HappyHorse 1.1, MiniMax Hailuo H3, Seedance Super-Resolution) compute exact cost as <code>duration_seconds × official_rate</code>.
         Native Seedance 2.0 / 2.5 models bill by <code>usage.completion_tokens ÷ 1,000,000 × tier_rate</code>. For 480p/720p only, this tool offers an optional estimate using ByteDance/HopBase's published benchmark (~309,000 tokens per 15s clip); for 1080p and 4K, no per-second multiplier is invented—enter actual <code>completion_tokens</code> from your task response to calculate clip USD.
       </p>
+      <p style="margin: 0 0 8px;">
+        <strong>Top-up vs. generation charges:</strong> Cost estimates and API snippets on this page cover generation charges only and exclude account deposits and card fees. If your balance or approved test credits do not cover a task, self-paid top-ups showed a $10 minimum deposit in a Dec 23, 2026 card checkout preview ($0.67 card fee, or $10.67 charged for $10 in credit). Amounts and other payment methods vary by account — check the <a href="https://api.hop-base.com/plugins/payment-epay/recharge" target="_blank" rel="noopener">live top-up page</a> for your current terms.
+      </p>
       <p style="margin: 0;">
         <strong>Disclosure:</strong> Open-source MIT utility maintained by <a href="https://github.com/detongz/video-api-cost-calculator" target="_blank" rel="noopener">detongz</a>.
         All list prices are synced live from <a href="https://api.hop-base.com/api/v1/models/pricing" target="_blank" rel="noopener">api.hop-base.com/api/v1/models/pricing</a>.
-        You can view the clean official catalog at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a> or sign up via our clearly disclosed partner/referral link at <a href="https://api.hop-base.com/login?inv=d8cb8ays" target="_blank" rel="noopener">api.hop-base.com/login?inv=d8cb8ays</a>.
+        You can view the clean official catalog at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a> or sign up via our disclosed partner/referral link at <a href="https://api.hop-base.com/login?inv=d8cb8ays" target="_blank" rel="noopener">api.hop-base.com/login?inv=d8cb8ays</a>. Using that partner link may earn the maintainer a referral commission from HopBase at no extra cost to you; you can also sign in without a referral code at <a href="https://api.hop-base.com/login" target="_blank" rel="noopener">api.hop-base.com/login</a>.
       </p>
     </section>
   </main>
@@ -1408,34 +1412,50 @@
         );
       }
 
-      var pyPayload = JSON.stringify(payload, null, 2);
+      var pyPayload = "json.loads(" + JSON.stringify(JSON.stringify(payload)) + ")";
       var idExtract = isBailian
-        ? 'data.get("output", {}).get("task_id") or data.get("id")'
-        : 'data.get("id") or data.get("task", {}).get("id")';
+        ? 'child(submit, "output").get("task_id") or submit.get("id")'
+        : 'child(submit, "task").get("id") or submit.get("id")';
       var statusExtract = isBailian
-        ? 'res.get("output", {}).get("task_status", "").lower()'
-        : 'res.get("status", "").lower()';
+        ? 'child(res, "output").get("task_status")'
+        : 'child(res, "task").get("status") or res.get("status")';
 
       return (
-        "import json, os, time, urllib.request\n\n" +
+        "import http.client, json, os, time, urllib.request\n\n" +
         'API_KEY = os.environ["HOPBASE_API_KEY"]\n' +
         'HEADERS = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}\n' +
         "PAYLOAD = " + pyPayload + "\n\n" +
+        "def child(obj, field):\n" +
+        "    value = obj.get(field)\n" +
+        "    return value if isinstance(value, dict) else {}\n\n" +
         "def http_json(url, body=None):\n" +
         "    data = json.dumps(body).encode() if body is not None else None\n" +
         "    req = urllib.request.Request(url, data=data, headers=HEADERS)\n" +
-        "    with urllib.request.urlopen(req, timeout=30) as r:\n" +
-        "        return json.loads(r.read().decode())\n\n" +
+        "    try:\n" +
+        "        with urllib.request.urlopen(req, timeout=30) as r:\n" +
+        "            obj = json.loads(r.read().decode())\n" +
+        '        if not isinstance(obj, dict): raise ValueError("Expected a JSON object.")\n' +
+        "        return obj\n" +
+        "    except (OSError, ValueError, http.client.HTTPException) as exc:\n" +
+        '        hint = "Check the console before resubmitting." if body is not None else f"Retry only GET {url}."\n' +
+        '        raise RuntimeError(hint) from exc\n\n' +
+        "# Run the submission once. Rerunning this script can create another paid task.\n" +
         'submit = http_json("' + submitUrl + '", PAYLOAD)\n' +
-        "task_id = " + idExtract.replace("data", "submit") + "\n" +
-        'print("Submitted task:", task_id)\n\n' +
-        "while True:\n" +
+        "task_id = " + idExtract + "\n" +
+        'if not isinstance(task_id, str) or not task_id.strip(): raise RuntimeError("Missing task ID. Check the console before retrying.")\n' +
+        'print("Submitted task:", task_id, flush=True)\n\n' +
+        "for attempt in range(120):\n" +
+        "    if attempt: time.sleep(5)\n" +
         '    res = http_json("' + pollTemplate.replace("{TASK_ID}", '{task_id}') + '".format(task_id=task_id))\n' +
         "    status = " + statusExtract + "\n" +
+        '    if not isinstance(status, str) or not status.strip():\n' +
+        '        raise RuntimeError(f"Missing status. Check task {task_id} without resubmitting.")\n' +
+        "    status = status.strip().lower()\n" +
         '    if status in ("completed", "succeeded", "failed", "cancelled"):\n' +
         '        print("Terminal status:", status, "Usage:", res.get("usage"))\n' +
         "        break\n" +
-        "    time.sleep(5)"
+        "else:\n" +
+        '    raise TimeoutError(f"Resume polling {task_id} without resubmitting.")'
       );
     }
 
