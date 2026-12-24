@@ -1,0 +1,726 @@
+#!/usr/bin/env python3
+"""Offline unit, mock, snippet, and link tests for video-api-cost-calculator.
+
+Zero third-party dependencies (Python 3.8+ stdlib; uses Node if available for JS tests).
+Run: python3 scripts/test_calculator.py
+"""
+
+import ast
+import contextlib
+import io
+import html
+import json
+import os
+import pathlib
+import py_compile
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.request
+from html.parser import HTMLParser
+from unittest import mock
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import sync_pricing  # noqa: E402
+import video_cost  # noqa: E402
+
+EXPECTED_PARTNER_URL = (
+    "https://api.hop-base.com/login?inv=d8cb8ays"
+    "&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26"
+)
+
+COMPETITOR_MODEL_IDS = {
+    "bytedance/seedance-2.6",
+    "bytedance/seedance-2.6-flash",
+    "seedance-2.6/text-to-video",
+    "seedance-2.6/image-to-video",
+    "seedance-2.6/reference-to-video",
+    "seedance-2.6-flash/text-to-video",
+    "seedance-2.6-flash/image-to-video",
+    "seedance-2.6-flash/reference-to-video",
+    "dreamina-seedance-2-6-261215",
+    "dreamina-seedance-2-6-flash-261215",
+}
+
+
+class PageInspector(HTMLParser):
+    def __init__(self):
+        super(PageInspector, self).__init__(convert_charrefs=True)
+        self.links = []
+        self.ids = set()
+        self.h1_count = 0
+        self.h2_count = 0
+        self.add_model_buttons = []
+        self.canonical = None
+        self.html_lang = None
+        self.ld_json_blobs = []
+        self.visible_chunks = []
+        self._skip_depth = 0
+        self._in_ld_json = False
+        self._ld_buf = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.html_lang = a.get("lang")
+        elif tag == "link" and a.get("rel") == "canonical":
+            self.canonical = a.get("href")
+        elif tag == "a":
+            self.links.append(a)
+        elif tag == "h1":
+            self.h1_count += 1
+        elif tag == "h2":
+            self.h2_count += 1
+        if "id" in a:
+            self.ids.add(a["id"])
+        if "data-add-model" in a:
+            self.add_model_buttons.append(a["data-add-model"])
+        if tag in ("script", "style"):
+            self._skip_depth += 1
+            if tag == "script" and a.get("type") == "application/ld+json":
+                self._in_ld_json = True
+                self._ld_buf = []
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self._skip_depth > 0:
+            self._skip_depth -= 1
+            if tag == "script" and self._in_ld_json:
+                self.ld_json_blobs.append("".join(self._ld_buf))
+                self._in_ld_json = False
+
+    def handle_data(self, data):
+        if self._in_ld_json:
+            self._ld_buf.append(data)
+        if self._skip_depth == 0 and data.strip():
+            self.visible_chunks.append(data)
+
+
+def norm_ws(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+
+class TagBalance(HTMLParser):
+    def __init__(self):
+        super(TagBalance, self).__init__()
+        self.stack = []
+        self.errors = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, self.getpos()))
+
+    def handle_startendtag(self, tag, attrs):
+        pass
+
+    def handle_endtag(self, tag):
+        if tag in VOID_TAGS:
+            return
+        if not self.stack:
+            self.errors.append(("extra_close", tag, self.getpos()))
+            return
+        open_tag, pos = self.stack.pop()
+        if open_tag != tag:
+            self.errors.append(("mismatch", open_tag, pos, tag, self.getpos()))
+
+
+class CalculatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog_path = REPO_ROOT / "data" / "video-pricing.json"
+        cls.catalog = json.loads(cls.catalog_path.read_text(encoding="utf-8"))
+        cls.models = cls.catalog["models"]
+        cls.by_id = {m["id"]: m for m in cls.models}
+        cls.bench = cls.catalog["seedance_2_6_market_benchmark"]
+        cls.index_html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        cls.ja_html = (REPO_ROOT / "ja" / "index.html").read_text(encoding="utf-8")
+
+    def test_01_py_compile(self):
+        with tempfile.TemporaryDirectory() as td:
+            for rel in ("video_cost.py", "scripts/sync_pricing.py", "scripts/test_calculator.py"):
+                src = str(REPO_ROOT / rel)
+                cfile = os.path.join(td, rel.replace("/", "_") + ".pyc")
+                py_compile.compile(src, cfile=cfile, doraise=True)
+
+    def test_02_models_purity_and_2_6_isolation(self):
+        self.assertEqual(self.catalog["model_count"], len(self.models))
+        self.assertEqual(len(self.by_id), len(self.models), "model IDs must be unique")
+        self.assertEqual(self.catalog["model_count"], 39)
+        self.assertEqual(len([m for m in self.models if m["platform"] == "seedance"]), 12)
+
+        for m in self.models:
+            self.assertTrue(m["id"])
+            self.assertNotIn(m["id"], COMPETITOR_MODEL_IDS)
+            self.assertFalse(sync_pricing.is_seedance_2_6_text(m["id"]), "HopBase has 0 Seedance 2.6 IDs on 2026-12-24")
+            self.assertIn(m["default_tier"], m["rates"])
+            self.assertTrue(m["rates"], "every model needs non-empty rates")
+            self.assertTrue(m["submit_endpoint"].startswith("POST https://api.hop-base.com/"))
+            self.assertIn("{task_id}", m["poll_endpoint"])
+
+        avail = self.bench["hopbase_availability"]
+        self.assertFalse(avail["listed_on_hopbase"])
+        self.assertEqual(avail["model_count"], 0)
+        self.assertEqual(avail["model_ids"], [])
+        self.assertEqual(avail["seedance_family_model_count"], 12)
+        self.assertEqual(avail["platform_entries_total"], 192)
+        self.assertEqual(avail["unique_model_ids_total"], 179)
+
+    def test_03_benchmark_exact_facts(self):
+        self.assertEqual(self.bench["competitor_prices_verified_at"], "2026-12-24")
+        offers = {o["id"]: o for o in self.bench["offers"]}
+        self.assertEqual(len(offers), 7)
+
+        rep = offers["replicate-seedance-2-6"]
+        self.assertEqual(rep["list_rate_per_s_usd"], 0.2527)
+        self.assertEqual(rep["list_5s_usd"], 1.2635)
+        self.assertEqual(rep["list_15s_usd"], 3.7905)
+        self.assertIsNone(rep["promo"])
+        self.assertIn("No 1080p", rep["other_tiers"])
+
+        hi = offers["hiapi-seedance-2-6"]
+        self.assertEqual(hi["status"], "online")
+        self.assertEqual(hi["list_rate_per_s_usd"], 0.361)
+        self.assertAlmostEqual(hi["list_5s_usd"], hi["list_rate_per_s_usd"] * 5, places=9)
+        self.assertAlmostEqual(hi["list_15s_usd"], hi["list_rate_per_s_usd"] * 15, places=9)
+        p = hi["promo"]
+        self.assertEqual(p["rate_per_s_usd"], 0.2888)
+        self.assertEqual(p["cost_5s_usd"], 1.444)
+        self.assertEqual(p["cost_15s_usd"], 4.332)
+        self.assertEqual(p["expires_at_utc"], "2026-12-26T04:13:24Z")
+        self.assertIn("2026-12-26T04:13:24Z", p["expiry_display"])
+        self.assertIn("12:13", p["expiry_display"])
+
+        bp = offers["byteplus-seedance-2-6"]
+        self.assertEqual(bp["list_rate_per_s_usd"], 0.25272)
+        self.assertAlmostEqual(bp["list_5s_usd"], 11.70 * 108000 / 1e6, places=9)
+        self.assertAlmostEqual(bp["list_15s_usd"], 11.70 * 324000 / 1e6, places=9)
+        self.assertEqual(bp["role"], "upstream_anchor")
+
+        repf = offers["replicate-seedance-2-6-flash"]
+        self.assertEqual(repf["list_rate_per_s_usd"], 0.1015)
+        self.assertEqual(repf["list_5s_usd"], 0.5075)
+        self.assertEqual(repf["list_15s_usd"], 1.5225)
+
+        bpf = offers["byteplus-seedance-2-6-flash"]
+        self.assertAlmostEqual(bpf["list_5s_usd"], 4.70 * 108000 / 1e6, places=9)
+        self.assertEqual(bpf["promo"]["rate_per_s_usd"], 0.081216)
+        self.assertAlmostEqual(bpf["promo"]["cost_5s_usd"], 3.76 * 108000 / 1e6, places=9)
+        self.assertAlmostEqual(bpf["promo"]["cost_15s_usd"], 3.76 * 324000 / 1e6, places=9)
+
+        hif = offers["hiapi-seedance-2-6-flash"]
+        self.assertEqual(hif["status"], "coming_soon")
+        self.assertIsNone(hif["list_rate_per_s_usd"])
+        self.assertIsNone(hif["list_5s_usd"])
+        self.assertIsNone(hif["list_15s_usd"])
+        self.assertIsNone(hif["promo"])
+
+        ort = offers["openrouter-seedance-2-6"]
+        self.assertEqual(ort["status"], "not_listed")
+
+        self.assertAlmostEqual(self.bench["summary"]["hiapi_list_markup_over_replicate_pct"], 42.86, places=2)
+        self.assertAlmostEqual(self.bench["summary"]["hiapi_promo_markup_over_replicate_pct"], 14.29, places=2)
+
+        self.assertEqual(self.bench["partner_cta"]["url"], EXPECTED_PARTNER_URL)
+        self.assertEqual(self.bench["partner_cta"]["top_up_short"], "$10 (~$10.67 w/ card fee)")
+
+    def test_04_generator_sync_and_idempotency(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            (root / "ja").mkdir()
+            (root / "data").mkdir()
+            for rel in ("index.html", "README.md", "llms.txt", "ja/index.html"):
+                shutil.copyfile(str(REPO_ROOT / rel), str(root / rel))
+
+            sync_pricing.update_index_html(root / "index.html", self.catalog)
+            sync_pricing.update_markdown_docs(root, self.catalog)
+            sync_pricing.update_ja_html(root / "ja" / "index.html", self.catalog)
+
+            snap1 = {}
+            for rel in ("index.html", "README.md", "llms.txt", "ja/index.html"):
+                got = (root / rel).read_bytes()
+                committed = (REPO_ROOT / rel).read_bytes()
+                self.assertEqual(got, committed, "{} differs from repo generator output".format(rel))
+                snap1[rel] = got
+
+            sync_pricing.update_index_html(root / "index.html", self.catalog)
+            sync_pricing.update_markdown_docs(root, self.catalog)
+            sync_pricing.update_ja_html(root / "ja" / "index.html", self.catalog)
+            for rel in ("index.html", "README.md", "llms.txt", "ja/index.html"):
+                self.assertEqual((root / rel).read_bytes(), snap1[rel], "{} not idempotent".format(rel))
+
+    def test_05_mock_sync_and_future_listed_branch(self):
+        # Self-contained mock payload built from committed catalog + synthetic chat platform group
+        raw_live = {"data": []}
+        by_plat = {}
+        for m in self.models:
+            by_plat.setdefault(m["platform"], []).append(
+                {
+                    "id": m["id"],
+                    "name": m["name"],
+                    "category": "video",
+                    "price_unit": m["price_unit"],
+                    "video_tokens": dict(m["rates"]),
+                    "vendor": m["vendor"],
+                    "series": m["series"],
+                    "deployment": m["deployment"],
+                }
+            )
+        for plat, items in by_plat.items():
+            raw_live["data"].append({"platform": plat, "models": items})
+        raw_live["data"].append({
+            "platform": "claude",
+            "models": [{"id": "claude-sonnet-5-5", "name": "Claude Sonnet", "category": "chat", "price_unit": "token"}],
+        })
+
+        seedance_grp = next(g for g in raw_live["data"] if g.get("platform") == "seedance")
+        before_models_n = len(sync_pricing.normalize_video_catalog(raw_live, fetched_date="2026-12-24")["models"])
+
+        future_item = {
+            "id": "dreamina-seedance-2-6-261215",
+            "name": "Seedance 2.6 (Overseas)",
+            "category": "video",
+            "price_unit": "token",
+            "video_tokens": {"720p_no_ref": 11.7, "1080p_no_ref": 12.8},
+            "vendor": "bytedance",
+        }
+        chat_item = {
+            "id": "some-seedance-2.6-nonvideo-chat",
+            "name": "Non-video decoy",
+            "category": "chat",
+            "price_unit": "token",
+            "video_tokens": {},
+        }
+        seedance_grp["models"].append(future_item)
+        seedance_grp["models"].append(chat_item)
+
+        cat_future = sync_pricing.normalize_video_catalog(raw_live, fetched_date="2026-12-25")
+        self.assertEqual(len(cat_future["models"]), before_models_n + 1, "only video items added to models")
+        self.assertNotIn(chat_item["id"], {m["id"] for m in cat_future["models"]})
+        avail_f = cat_future["seedance_2_6_market_benchmark"]["hopbase_availability"]
+        self.assertTrue(avail_f["listed_on_hopbase"])
+        self.assertEqual(avail_f["model_ids"], ["dreamina-seedance-2-6-261215"])
+        self.assertIn("dreamina-seedance-2-6-261215", avail_f["note"])
+        self.assertNotIn("do NOT top up", avail_f["note"])
+        # Competitor offer list is still strictly external, no HopBase ID injected into offers
+        all_offer_mids = [mid for o in cat_future["seedance_2_6_market_benchmark"]["offers"] for mid in o["model_ids"]]
+        self.assertNotIn("doubao-seedance-2-5-260628-a", all_offer_mids)
+        self.assertIn("bytedance/seedance-2.6", all_offer_mids)
+
+        html_f = sync_pricing.render_seedance26_html(cat_future)
+        self.assertIn("dreamina-seedance-2-6-261215", html_f)
+        self.assertIn("now returns Seedance 2.6 ID(s)", html_f)
+        md_f = sync_pricing.render_seedance26_markdown(cat_future)
+        self.assertIn("HopBase availability update (2026-12-25)", md_f)
+        ja_f = sync_pricing.render_seedance26_ja_html(cat_future)
+        self.assertIn("2.6 系 ID が追加されました", ja_f)
+        faq_f = sync_pricing.build_faq_items(cat_future)
+        self.assertIn("lists 1 Seedance 2.6-related model ID(s)", faq_f[-2]["a"])
+
+        # CLI --input writes catalog without network
+        with tempfile.TemporaryDirectory() as td:
+            inp = pathlib.Path(td) / "raw.json"
+            out = pathlib.Path(td) / "out.json"
+            inp.write_text(json.dumps(raw_live), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "scripts" / "sync_pricing.py"), "--input", str(inp), "--output", str(out), "--date", "2026-12-24"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            written = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(written["model_count"], before_models_n + 1)
+
+    def test_06_video_cost_cli_and_math(self):
+        for m in self.models:
+            r = video_cost.estimate_model(m, seconds=5, clips=100)
+            self.assertEqual(r["id"], m["id"])
+            if m["price_unit"] == "second":
+                self.assertEqual(r["basis"], "exact_per_second")
+                self.assertAlmostEqual(r["per_clip_usd"], round(5 * m["rates"][r["tier"]], 6), places=6)
+            else:
+                self.assertAlmostEqual(r["per_clip_usd"], round((5 * video_cost.SEEDANCE_BENCHMARK_TOK_PER_SEC_480_720 / 1e6) * m["rates"][r["tier"]], 6), places=5)
+
+        s25 = self.by_id["dreamina-seedance-2-5-260628"]
+        r1080 = video_cost.estimate_model(s25, seconds=10, clips=10, tier_override="1080p_no_ref")
+        self.assertIsNone(r1080["per_clip_usd"], "1080p token model must NOT fabricate a per-second multiplier")
+        self.assertIsNone(r1080["monthly_usd"])
+        rcustom = video_cost.estimate_model(s25, seconds=10, clips=10, tier_override="1080p_no_ref", custom_tokens=450000)
+        self.assertAlmostEqual(rcustom["per_clip_usd"], 0.45 * 11.7, places=6)
+        self.assertEqual(rcustom["basis"], "exact_custom_tokens")
+
+        cmds = [
+            ([], 0),
+            (["--json"], 0),
+            (["--list", "--vendor", "seedance"], 0),
+            (["--models", "does-not-exist-xyz"], 1),
+            (["--models", "kling-v4-5-preview", "--tier", "480p", "--seconds", "5", "--json"], 0),
+            (["--market-seedance26"], 0),
+            (["--market-seedance26", "--json"], 0),
+        ]
+        for extra, expected_rc in cmds:
+            proc = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "video_cost.py")] + extra,
+                cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(proc.returncode, expected_rc, "{} -> {}".format(extra, proc.stderr))
+            if extra == ["--json"]:
+                data = json.loads(proc.stdout)
+                self.assertEqual(len(data["results"]), 4)
+            elif extra == ["--list", "--vendor", "seedance"]:
+                self.assertIn("12 models", proc.stdout)
+                self.assertNotIn("2-6", proc.stdout)
+            elif extra == ["--market-seedance26"]:
+                for needle in ("$0.2527/s", "$0.1015/s", "2026-12-26T04:13:24Z", "0 Seedance 2.6", EXPECTED_PARTNER_URL, "$10 (~$10.67 w/ card fee)"):
+                    self.assertIn(needle, proc.stdout)
+            elif extra == ["--market-seedance26", "--json"]:
+                data = json.loads(proc.stdout)
+                self.assertEqual(data["hopbase_availability"]["model_count"], 0)
+
+        # Ensure video_cost load_catalog(live=False) never mixes competitors into by_id
+        cat = video_cost.load_catalog(live=False)
+        self.assertEqual(len({m["id"] for m in cat["models"]}), 39)
+
+    def test_07_js_full_app_boot_and_deeplink_filter(self):
+        # Extract the main application IIFE script (the last non-JSON inline <script>)
+        scripts = re.findall(r"<script>\s*(.*?)\s*</script>", self.index_html, flags=re.S)
+        self.assertTrue(scripts, "inline app script not found")
+        app_js = scripts[-1]
+        self.assertIn("(function () {", app_js)
+
+        harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const appJs = fs.readFileSync(0, 'utf8');
+const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+
+function runBoot(search) {
+  const els = {};
+  const replaced = [];
+  function mkEl(id) {
+    return {
+      id: id, innerHTML: '', textContent: '', value: '', disabled: false,
+      style: {},
+      classList: { toggle: function(){}, add: function(){}, remove: function(){} },
+      addEventListener: function(){},
+      getAttribute: function(){ return null; },
+      setAttribute: function(){},
+      hasAttribute: function(){ return false; },
+      closest: function(){ return null; },
+      scrollIntoView: function(){}
+    };
+  }
+  const document = {
+    getElementById: function(id) {
+      if (!els[id]) els[id] = mkEl(id);
+      return els[id];
+    },
+    querySelectorAll: function(){ return []; },
+    createElement: function(tag){ return mkEl(tag); },
+    body: { appendChild: function(){}, removeChild: function(){} }
+  };
+  els['embedded-pricing-data'] = mkEl('embedded-pricing-data');
+  els['embedded-pricing-data'].textContent = JSON.stringify(catalog);
+  const windowObj = {
+    location: { protocol: 'file:', search: search || '', pathname: '/video-api-cost-calculator/', href: 'https://detongz.github.io/video-api-cost-calculator/' + (search || '') },
+    history: { replaceState: function(a, b, u){ replaced.push(u); } }
+  };
+  const sandbox = {
+    window: windowObj,
+    document: document,
+    navigator: {},
+    URLSearchParams: URLSearchParams,
+    console: console,
+    setTimeout: function(){ return 0; },
+    isNaN: isNaN,
+    parseFloat: parseFloat,
+    parseInt: parseInt,
+    Number: Number,
+    Math: Math,
+    JSON: JSON
+  };
+  vm.runInNewContext(appJs, sandbox, { timeout: 5000 });
+  return {
+    badge: els['snapshot-badge'].textContent,
+    sync: els['sync-status'].textContent,
+    slotsHtml: els['slots-grid'].innerHTML,
+    chartHtml: els['chart-list'].innerHTML,
+    snippet: els['snippet-code'].textContent,
+    replacedLast: replaced.length ? replaced[replaced.length - 1] : null
+  };
+}
+
+const defaultRun = runBoot('');
+const evilSearch = '?models=bytedance/seedance-2.6,seedance-2.6/text-to-video,dreamina-seedance-2-5-260628&sec=5&clips=10';
+const evilRun = runBoot(evilSearch);
+process.stdout.write(JSON.stringify({ defaultRun: defaultRun, evilRun: evilRun }));
+"""
+        out = self._run_node_with_input(harness, app_js)
+        d = out["defaultRun"]
+        self.assertIn("39 Video Models", d["badge"])
+        self.assertIn("2026-12-24", d["badge"])
+        for mid in ("dreamina-seedance-2-5-260628", "dreamina-seedance-2-0-260128", "kling-v4", "wan3.0-video"):
+            self.assertIn(mid, d["slotsHtml"])
+        self.assertEqual(d["chartHtml"].count('class="chart-row"'), 4)
+        self.assertIn('"model":"dreamina-seedance-2-5-260628"', d["snippet"])
+
+        e = out["evilRun"]
+        self.assertNotIn("bytedance/seedance-2.6", e["slotsHtml"])
+        self.assertNotIn("seedance-2.6/text-to-video", e["slotsHtml"])
+        self.assertIn("dreamina-seedance-2-5-260628", e["slotsHtml"])
+        self.assertIsNotNone(e["replacedLast"])
+        params = dict(kv.split("=", 1) for kv in e["replacedLast"].split("?", 1)[1].split("&") if "=" in kv)
+        from urllib.parse import unquote_plus
+        self.assertEqual(unquote_plus(params["models"]), "dreamina-seedance-2-5-260628")
+
+    def _run_node_with_input(self, harness, stdin_text):
+        node_bin = shutil.which("node")
+        self.assertIsNotNone(node_bin, "node binary not found")
+        proc = subprocess.run(
+            [node_bin, "-e", harness, str(self.catalog_path)],
+            input=stdin_text, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(proc.returncode, 0, "node harness failed:\n" + proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_08_all_js_snippets_compile_and_mock_execute(self):
+        scripts = re.findall(r"<script>\s*(.*?)\s*</script>", self.index_html, flags=re.S)
+        app_js = scripts[-1]
+        start = app_js.index("function fmtUsd(")
+        end = app_js.index("function renderSnippet()")
+        pure_js = app_js[start:end]
+
+        harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const pureJs = fs.readFileSync(0, 'utf8');
+const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+const state = { sec: 5, clips: 100, customTokens: null };
+const SEEDANCE_BENCHMARK_TOK_PER_SEC = 309000 / 15;
+const sandbox = {
+  state: state,
+  SEEDANCE_BENCHMARK_TOK_PER_SEC: SEEDANCE_BENCHMARK_TOK_PER_SEC,
+  window: { location: { pathname: '/', search: '' }, history: { replaceState: function(){} } },
+  document: {},
+  URLSearchParams: URLSearchParams
+};
+vm.createContext(sandbox);
+vm.runInContext(pureJs, sandbox, { timeout: 5000 });
+
+const cases = [];
+let checkedEstimates = 0;
+for (const m of catalog.models) {
+  const tiersToTest = [m.default_tier];
+  for (const pref of ['720p_no_ref', '1080p_no_ref', '4k_no_ref', '1080p']) {
+    if (m.rates[pref] !== undefined && tiersToTest.indexOf(pref) === -1) tiersToTest.push(pref);
+  }
+  for (const tier of tiersToTest) {
+    state.sec = 5; state.customTokens = null;
+    const est5 = sandbox.estimateSlot(m, tier);
+    state.sec = 15;
+    const est15 = sandbox.estimateSlot(m, tier);
+    state.customTokens = 108000;
+    const estCustom = sandbox.estimateSlot(m, tier);
+    checkedEstimates += 3;
+    for (const e of [est5, est15, estCustom]) {
+      if (e.monthly !== null && (!isFinite(e.monthly) || e.monthly <= 0 || isNaN(e.perClip))) {
+        throw new Error('Bad estimate for ' + m.id + ' ' + tier);
+      }
+    }
+    cases.push({
+      modelId: m.id,
+      platform: m.platform,
+      priceUnit: m.price_unit,
+      tier: tier,
+      py: sandbox.buildSnippet(m, tier, 'python'),
+      curl: sandbox.buildSnippet(m, tier, 'curl'),
+      expectedSubmit: m.submit_endpoint.replace('POST ', ''),
+      expectedPollPrefix: m.poll_endpoint.replace('GET ', '').split('{task_id}')[0]
+    });
+  }
+}
+process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEstimates }));
+"""
+        result = self._run_node_with_input(harness, pure_js)
+        cases = result["cases"]
+        self.assertGreaterEqual(result["checkedEstimates"], 3 * len(self.models))
+        self.assertGreaterEqual(len(cases), len(self.models))
+
+        hopbase_ids = set(self.by_id.keys())
+        for c in cases:
+            self.assertIn(c["modelId"], hopbase_ids)
+            self.assertNotIn(c["modelId"], COMPETITOR_MODEL_IDS)
+            self.assertNotIn("seedance-2.6", c["modelId"])
+            # Python syntax compile + AST PAYLOAD check
+            tree = compile(c["py"], "<snippet:{}:{}>".format(c["modelId"], c["tier"]), "exec", ast.PyCF_ONLY_AST)
+            self.assertIsInstance(tree, ast.Module)
+
+            # Mock-execute snippet with urllib.request.urlopen patched and sockets disabled
+            calls = []
+            fake_task_id = "task_mock_" + str(len(calls) + 12345)
+            is_bailian = c["platform"] == "bailian"
+
+            class FakeResp(object):
+                def __init__(self, payload):
+                    self._b = json.dumps(payload).encode("utf-8")
+                def __enter__(self):
+                    return self
+                def __exit__(self, exc_type, exc, tb):
+                    return False
+                def read(self):
+                    return self._b
+
+            poll_count = {"n": 0}
+
+            def fake_urlopen(req, timeout=None, _calls=calls, _pc=poll_count, _bail=is_bailian):
+                url = req.get_full_url()
+                body = req.data
+                _calls.append((url, body))
+                if body is not None:
+                    if _bail:
+                        return FakeResp({"output": {"task_id": "mock_bailian_task_1"}})
+                    # Variant shapes to exercise child() fallback in snippets
+                    return FakeResp({"task": None, "id": "mock_top_task_2"})
+                _pc["n"] += 1
+                if _bail:
+                    status = "PENDING" if _pc["n"] == 1 else "SUCCEEDED"
+                    return FakeResp({"output": {"task_status": status}, "usage": {"cost_usd": 0.12}})
+                if _pc["n"] == 1:
+                    return FakeResp({"task": {"status": "processing"}})
+                return FakeResp({"task": {"status": "completed"}, "status": "completed", "usage": {"cost_usd": 0.34}})
+
+            env = {"HOPBASE_API_KEY": "sk-unit-test-mock-not-a-real-key"}
+            with mock.patch.object(urllib.request, "urlopen", side_effect=fake_urlopen), \
+                 mock.patch.object(time, "sleep", return_value=None), \
+                 mock.patch.dict(os.environ, env, clear=False), \
+                 mock.patch.object(socket.socket, "connect", side_effect=AssertionError("real network forbidden")), \
+                 mock.patch.object(socket, "create_connection", side_effect=AssertionError("real network forbidden")):
+                ns = {"__name__": "__snippet_unit_test__"}
+                with contextlib.redirect_stdout(io.StringIO()):
+                    exec(compile(c["py"], "<mock_exec>", "exec"), ns)
+                self.assertIn("task_id", ns, "snippet did not define task_id")
+                self.assertEqual(ns["task_id"], "mock_bailian_task_1" if is_bailian else "mock_top_task_2")
+
+            posts = [u for (u, b) in calls if b is not None]
+            gets = [u for (u, b) in calls if b is None]
+            self.assertEqual(len(posts), 1, "must submit exactly once")
+            self.assertEqual(posts[0], c["expectedSubmit"])
+            self.assertTrue(gets, "must poll at least once")
+            self.assertTrue(all(u.startswith(c["expectedPollPrefix"]) for u in gets), "poll URL mismatch: {}".format(gets))
+            body_bytes = [b for (u, b) in calls if b is not None][0]
+            payload = json.loads(body_bytes.decode("utf-8"))
+            self.assertEqual(payload["model"], c["modelId"])
+            self.assertGreaterEqual(payload.get("duration", 4), 4)
+
+            # cURL snippet sanity: single-quoted JSON body is valid JSON and model matches
+            m_json = re.search(r"-d '(\{.*\})'", c["curl"])
+            self.assertIsNotNone(m_json, "curl snippet missing -d JSON body")
+            cpayload = json.loads(m_json.group(1))
+            self.assertEqual(cpayload["model"], c["modelId"])
+            self.assertIn(c["expectedSubmit"], c["curl"])
+
+    def test_09_links_cta_jsonld_and_nojs(self):
+        deliverables = ["index.html", "ja/index.html", "README.md", "llms.txt", "data/video-pricing.json"]
+        for rel in deliverables:
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertEqual(txt.count("hop-base.com/?inv="), 0, rel)
+            self.assertEqual(txt.count("//login"), 0, rel)
+            self.assertIn("utm_campaign=video_api_cost_calc_seedance26", txt, rel)
+            self.assertIn("$10 (~$10.67 w/ card fee)", txt, rel)
+        # Raw full URL in text formats & JSON
+        for rel in ("README.md", "llms.txt", "data/video-pricing.json"):
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn(EXPECTED_PARTNER_URL, txt, rel)
+
+        for rel, html_text, base_dir, expected_lang in (
+            ("index.html", self.index_html, REPO_ROOT, "en"),
+            ("ja/index.html", self.ja_html, REPO_ROOT / "ja", "ja"),
+        ):
+            p = PageInspector()
+            p.feed(html_text)
+            tb = TagBalance()
+            tb.feed(html_text)
+            self.assertEqual(tb.errors, [], "tag mismatch in {}".format(rel))
+            self.assertEqual(tb.stack, [], "unclosed tags in {}: {}".format(rel, tb.stack))
+            self.assertEqual(p.html_lang, expected_lang)
+            self.assertEqual(p.h1_count, 1)
+            self.assertGreaterEqual(p.h2_count, 3)
+            if rel == "index.html":
+                self.assertEqual(p.canonical, "https://detongz.github.io/video-api-cost-calculator/")
+                self.assertEqual(len(p.add_model_buttons), len(self.models))
+                self.assertEqual(set(p.add_model_buttons), set(self.by_id.keys()))
+                for blob in p.ld_json_blobs:
+                    obj = json.loads(blob)
+                    self.assertIn(obj.get("@type"), ("WebApplication", "FAQPage"))
+                    if obj.get("@type") == "FAQPage":
+                        faq_entities = obj["mainEntity"]
+                        self.assertEqual(len(faq_entities), 5)
+
+                # Visible FAQ items match FAQPage JSON-LD verbatim (modulo whitespace/entities)
+                m_faq = re.search(r'<section id="faq".*?</section>', html_text, flags=re.S)
+                self.assertIsNotNone(m_faq)
+                faq_html = m_faq.group(0)
+                vis_qs = [norm_ws(html.unescape(x)) for x in re.findall(r'<strong[^>]*>(.*?)</strong>', faq_html, flags=re.S)]
+                vis_as = [norm_ws(html.unescape(x)) for x in re.findall(r'<p[^>]*>(.*?)</p>', faq_html, flags=re.S)]
+                self.assertEqual(len(vis_qs), len(faq_entities))
+                self.assertEqual(len(vis_as), len(faq_entities))
+                for q, a, ent in zip(vis_qs, vis_as, faq_entities):
+                    self.assertEqual(q, norm_ws(ent["name"]))
+                    self.assertEqual(a, norm_ws(ent["acceptedAnswer"]["text"]))
+
+            # Check links & anchors & sponsored rel
+            partner_hrefs = 0
+            for a in p.links:
+                href = a.get("href") or ""
+                rel_attr = a.get("rel") or ""
+                if "inv=d8cb8ays" in href:
+                    partner_hrefs += 1
+                    self.assertIn("sponsored", rel_attr.split())
+                    self.assertIn("noopener", rel_attr.split())
+                if href.startswith("#"):
+                    self.assertIn(href[1:], p.ids, "missing anchor {} in {}".format(href, rel))
+                elif href and not href.startswith(("http://", "https://", "mailto:", "?")):
+                    target = (base_dir / href.split("#", 1)[0]).resolve()
+                    self.assertTrue(target.exists(), "broken local link {} in {}".format(href, rel))
+            self.assertGreaterEqual(partner_hrefs, 2)
+            campaign_hrefs = [a for a in p.links if a.get("href") == EXPECTED_PARTNER_URL]
+            self.assertGreaterEqual(len(campaign_hrefs), 1, "exact campaign URL missing from <a href> in {}".format(rel))
+
+            visible_text = norm_ws(html.unescape(" ".join(p.visible_chunks)))
+            if rel == "index.html":
+                for needle in (
+                    "Seedance 2.6", "Seedance 2.6 Flash", "bytedance/seedance-2.6", "$0.2527/s",
+                    "$0.361/s", "$0.2888/s", "$0.1015/s", "$1.2635", "$1.805", "$1.444",
+                    "14.29%", "2026-12-26T04:13:24Z", "coming_soon", "$10 (~$10.67 w/ card fee)",
+                    "Partner disclosure", "0 Seedance 2.6",
+                ):
+                    self.assertIn(needle, visible_text, "no-JS visible text missing {}".format(needle))
+            else:
+                for needle in ("2026-12-26T04:13:24Z", "$0.2527", "$0.2888", "coming_soon", "$10 (~$10.67 w/ card fee)"):
+                    self.assertIn(needle, visible_text)
+
+        # README & llms FAQ / link basics
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("### Does HopBase have Seedance 2.6 or Seedance 2.6 Flash?", readme)
+        self.assertIn("### Is HiAPI's 20% off Seedance 2.6 promo cheaper than Replicate?", readme)
+        for rel in ("README.md", "llms.txt"):
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", txt):
+                url = m.group(1)
+                if not url.startswith(("http", "#")):
+                    self.assertTrue((REPO_ROOT / url.split("#", 1)[0]).exists(), "broken md link {} in {}".format(url, rel))
+
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(CalculatorTests)
+    runner = unittest.TextTestRunner(verbosity=2)
+    res = runner.run(suite)
+    sys.exit(0 if res.wasSuccessful() else 1)

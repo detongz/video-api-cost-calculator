@@ -10,6 +10,7 @@ Examples:
     python3 video_cost.py --models dreamina-seedance-2-5-260628 kling-v4 wan3.0-video MiniMax-H3 --seconds 10 --clips 1000
     python3 video_cost.py --list --vendor kling
     python3 video_cost.py --models dreamina-seedance-2-5-260628 --tier 1080p_no_ref --tokens 450000 --clips 100
+    python3 video_cost.py --market-seedance26
 """
 
 import argparse
@@ -161,6 +162,46 @@ def print_table(rows, headers):
     print(sep)
 
 
+def print_market_benchmark(bench):
+    avail = bench["hopbase_availability"]
+    print(
+        "Seedance 2.6 / 2.6 Flash Market Benchmark (competitor prices verified {})".format(
+            bench["competitor_prices_verified_at"]
+        )
+    )
+    print("HopBase availability ({}): {}".format(avail["checked_at"], avail["note"]))
+    print(
+        "Basis: 1280x720 @ 24fps = {:,} tok/s (5s = {:,}, 15s = {:,} tok), no video input, USD official list prices.".format(
+            bench["basis"]["tokens_per_second_720p"],
+            bench["basis"]["tokens_5s_720p"],
+            bench["basis"]["tokens_15s_720p"],
+        )
+    )
+    rows = []
+    for o in bench["offers"]:
+        if o["list_5s_usd"] is not None:
+            l5 = "$" + "{:.4f}".format(o["list_5s_usd"]).rstrip("0").rstrip(".")
+            l15 = "$" + "{:.4f}".format(o["list_15s_usd"]).rstrip("0").rstrip(".")
+        else:
+            l5 = l15 = "N/A"
+        if o["promo"]:
+            p = o["promo"]
+            promo_cell = "{}/5s, {}/15s".format(p["cost_5s_display"], p["cost_15s_display"])
+            exp = p["expiry_display"]
+        else:
+            promo_cell = "none"
+            exp = "-"
+        label = "{} ({})".format(o["provider"].split(" (")[0], o["series"].replace("Seedance ", ""))
+        rows.append([label, o["status"], o["list_rate_display"], l5, l15, promo_cell, exp])
+    print()
+    print_table(rows, ["Provider (Series)", "Status", "720p List Rate", "5s List", "15s List", "Promo 5s / 15s", "Promo Expiry"])
+    cta = bench["partner_cta"]
+    print()
+    print("Partner CTA (disclosed): {}".format(cta["url"]))
+    print("Minimum top-up: {}".format(cta.get("top_up_short", "$10 (~$10.67 w/ card fee)")))
+    print(cta["disclosure"])
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Calculate and compare official AI Video API list costs."
@@ -203,6 +244,11 @@ def main():
         help="Optional exact usage.completion_tokens per clip for token-billed Seedance models.",
     )
     parser.add_argument(
+        "--market-seedance26",
+        action="store_true",
+        help="Print the 2026-12-24 verified Seedance 2.6 / 2.6 Flash external market benchmark (Replicate/HiAPI/BytePlus); never treats them as HopBase models.",
+    )
+    parser.add_argument(
         "--live",
         action="store_true",
         help="Fetch live pricing directly from https://api.hop-base.com/api/v1/models/pricing.",
@@ -215,6 +261,18 @@ def main():
     args = parser.parse_args()
 
     catalog = load_catalog(live=args.live)
+
+    if args.market_seedance26:
+        bench = catalog.get("seedance_2_6_market_benchmark")
+        if not bench:
+            print("Error: catalog has no seedance_2_6_market_benchmark block.", file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps(bench, indent=2, ensure_ascii=False))
+        else:
+            print_market_benchmark(bench)
+        return 0
+
     by_id = {m["id"]: m for m in catalog["models"]}
 
     if args.list:

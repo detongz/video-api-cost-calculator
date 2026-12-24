@@ -1,6 +1,6 @@
 # AI Video API Cost Calculator
 
-Compare live official USD list prices across **38 AI video generation APIs** — **ByteDance Seedance 2.5 / 2.0**, **Kuaishou Kling 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, **Alibaba Wan 3.0 / HappyWan / HappyHorse 1.1**, and **MiniMax Hailuo H3** — in your browser or terminal.
+Compare live official USD list prices across **39 HopBase AI video generation APIs** — **ByteDance Seedance 2.5 / 2.0** (**no Seedance 2.6 on HopBase yet**), **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, **Alibaba Wan 3.0 / HappyWan / HappyHorse 1.1**, and **MiniMax Hailuo H3** — plus a verified **2026-12-24 Seedance 2.6 / 2.6 Flash competitor market benchmark** (Replicate, HiAPI, BytePlus upstream) in your browser, terminal, or JSON dataset.
 
 **Live Calculator (GitHub Pages):** https://detongz.github.io/video-api-cost-calculator/  
 **Machine-Readable Summary (`llms.txt`):** [`llms.txt`](llms.txt) · **Structured JSON:** [`data/video-pricing.json`](data/video-pricing.json)  
@@ -10,35 +10,109 @@ Compare live official USD list prices across **38 AI video generation APIs** —
 
 ## December 2026 Seedance 2.5 vs Kling 4.0 vs Wan 3.0 API Pricing & Billing Units
 
-Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-21`** (all 38 video model rates verified unchanged vs. `2026-12-17` snapshot). All figures are unmodified official USD list prices.
+Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-24`** (39 HopBase video models: 29 per-second, 10 per-1M-video-tokens; Seedance 2.6 IDs on HopBase: **0**). All figures are unmodified official USD list prices.
 
-| Model ID | Family | Billing Unit | Live Official Tier Rates (USD) | Est. 10s @ 720p/768p | Endpoint Path (Gotcha) |
+<!-- README_CATALOG_TABLE:START -->
+| Model ID | Family | Billing Unit | Live Official Tier Rates (USD) | Est. 10s @ Default Tier | Endpoint Path (Gotcha) |
 | --- | --- | --- | --- | --- | --- |
-| `dreamina-seedance-2-5-260628` | ByteDance Seedance | Per 1M video tokens | `480p`/`720p`: `$10.70` no-ref / `$6.40` ref · `1080p`: `$11.70` / `$7.00` · `4k`: `$4.70` / `$2.90` | `~$2.20` no-ref / `~$1.32` ref * | `POST /v1/video/generate` |
-| `dreamina-seedance-2-5-flash-261115` | ByteDance Seedance | Per 1M video tokens | `480p`/`720p`: `$7.00` no-ref / `$4.30` ref *(no 1080p/4K)* | `~$1.44` no-ref * | `POST /v1/video/generate` |
-| `dreamina-seedance-2-5-260628-sr` | ByteDance Seedance (SR) | **Per output second** | `1080p`: `$0.3804/s` (`$0.2324/s` ref) · `4k`: `$1.0304/s` (`$0.6244/s` ref) | `$3.80` @ 1080p *(exact)* | `POST /v1/video/generate` |
-| `dreamina-seedance-2-0-260128` | ByteDance Seedance | Per 1M video tokens | `480p`/`720p`: `$7.00` / `$4.30` · `1080p`: `$7.70` / `$4.70` · `4k`: `$4.00` / `$2.40` | `~$1.44` no-ref * | `POST /v1/video/generate` |
-| `doubao-seedance-2-5-260628-a` | ByteDance Seedance (CN) | Per 1M video tokens | `480p`/`720p`: `$10.294` / `$6.176` · `1080p`: `$11.324` / `$6.765` · `4k`: `$4.559` / `$2.794` | `~$2.12` no-ref * | `POST /v1/video/generate` |
-| `kling-v4` | Kuaishou Kling | Per output second | `720p`: `$0.1471/s` · `1080p`: `$0.2206/s` *(audio = silent)* | `$1.4706` *(exact)* | `POST /v1/video/generate` |
-| `kling-v4-flash` | Kuaishou Kling | Per output second | `720p`: `$0.0882/s` *(audio = silent)* | `$0.8824` *(exact)* | `POST /v1/video/generate` |
-| `kling-v3` | Kuaishou Kling | Per output second | `720p`: `$0.0882/s` silent / `$0.1324/s` audio · `1080p`: `$0.1176/s` silent / `$0.1765/s` audio · `4k`: `$0.4412/s` | `$0.8824` silent *(exact)* | `POST /v1/video/generate` |
-| `kling-avatar` | Kuaishou Kling | Per output second | `avatar_720p`: `$0.0588/s` · `avatar_1080p`: `$0.1176/s` | `$0.5882` *(exact)* | `POST /v1/video/generate` *(no `duration`)* |
-| `wan3.0-video` | Alibaba Wan | Per output second | `480p`: `$0.0441/s` · `720p`: `$0.0882/s` · `1080p`: `$0.1765/s` | `$0.8824` *(exact)* | `POST /api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
-| `wan3.0-video-prime` | Alibaba Wan | Per output second | `480p`: `$0.0662/s` · `720p`: `$0.1324/s` · `1080p`: `$0.2647/s` | `$1.3235` *(exact)* | `POST /api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
-| `happyhorse-1.1-t2v` | Alibaba HappyHorse | Per output second | `480p`: `$0.0662/s` · `720p`: `$0.1324/s` · `1080p`: `$0.1765/s` | `$1.3235` *(exact)* | `POST /api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
-| `MiniMax-H3` | MiniMax Hailuo | Per output second | `768p`: `$0.0800/s` · `2k`: `$0.1300/s` | `$0.8000` @ 768p *(exact)* | `POST /v1/video/generate` |
-| `MiniMax-H3-SelfHosted` | MiniMax Hailuo | Per output second | `480p`: `$0.0437/s` · `768p`: `$0.0551/s` · `1080p`: `$0.0735/s` · `2k`: `$0.0919/s` · `4k`: `$0.1103/s` | `$0.5515` @ 768p *(exact)* | `POST /v1/video/generate` |
+| `doubao-seedance-2-0-260128-a` | ByteDance Seedance | Per 1M video tokens | `1080p_no_ref: $7.500/1M tok · 1080p_with_ref: $4.559/1M tok · 480p_no_ref/720p_no_ref: $6.765/1M tok · 480p_with_ref/720p_with_ref: $4.118/1M tok` | `~$1.39` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `doubao-seedance-2-0-fast-260128-a` | ByteDance Seedance | Per 1M video tokens | `480p_no_ref/720p_no_ref: $5.441/1M tok · 480p_with_ref/720p_with_ref: $3.235/1M tok` | `~$1.12` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `doubao-seedance-2-0-mini-260615-a` | ByteDance Seedance | Per 1M video tokens | `480p_no_ref/720p_no_ref: $3.382/1M tok · 480p_with_ref/720p_with_ref: $2.059/1M tok` | `~$0.70` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `doubao-seedance-2-5-260628-a` | ByteDance Seedance | Per 1M video tokens | `1080p_no_ref: $11.324/1M tok · 1080p_with_ref: $6.765/1M tok · 480p_no_ref/720p_no_ref: $10.294/1M tok · 480p_with_ref/720p_with_ref: $6.176/1M tok · +2 more tiers` | `~$2.12` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `doubao-seedance-2-5-flash-261115-a` | ByteDance Seedance | Per 1M video tokens | `480p_no_ref/720p_no_ref: $6.765/1M tok · 480p_with_ref/720p_with_ref: $4.118/1M tok` | `~$1.39` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `dreamina-seedance-2-0-260128` | ByteDance Seedance | Per 1M video tokens | `1080p_no_ref: $7.700/1M tok · 1080p_with_ref: $4.700/1M tok · 480p_no_ref/720p_no_ref: $7.00/1M tok · 480p_with_ref/720p_with_ref: $4.300/1M tok · +2 more tiers` | `~$1.44` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `dreamina-seedance-2-0-260128-sr` | ByteDance Seedance | **Per output second** (SR upscaler) | `1080p_per_second: $0.2544/s · 1080p_with_ref_per_second: $0.1588/s · 4k_per_second: $0.7206/s · 4k_with_ref_per_second: $0.4412/s` | `$2.5441` @ `1080p_per_second` *(exact)* | `/v1/video/generate` |
+| `dreamina-seedance-2-0-fast-260128` | ByteDance Seedance | Per 1M video tokens | `480p_no_ref/720p_no_ref: $5.600/1M tok · 480p_with_ref/720p_with_ref: $3.300/1M tok` | `~$1.15` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `dreamina-seedance-2-0-mini-260615` | ByteDance Seedance | Per 1M video tokens | `480p_no_ref/720p_no_ref: $3.500/1M tok · 480p_with_ref/720p_with_ref: $2.100/1M tok` | `~$0.72` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `dreamina-seedance-2-5-260628` | ByteDance Seedance | Per 1M video tokens | `1080p_no_ref: $11.700/1M tok · 1080p_with_ref: $7.00/1M tok · 480p_no_ref/720p_no_ref: $10.700/1M tok · 480p_with_ref/720p_with_ref: $6.400/1M tok · +2 more tiers` | `~$2.20` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `dreamina-seedance-2-5-260628-sr` | ByteDance Seedance | **Per output second** (SR upscaler) | `1080p_per_second: $0.3804/s · 1080p_with_ref_per_second: $0.2324/s · 4k_per_second: $1.0304/s · 4k_with_ref_per_second: $0.6244/s` | `$3.8044` @ `1080p_per_second` *(exact)* | `/v1/video/generate` |
+| `dreamina-seedance-2-5-flash-261115` | ByteDance Seedance | Per 1M video tokens | `480p_no_ref/720p_no_ref: $7.00/1M tok · 480p_with_ref/720p_with_ref: $4.300/1M tok` | `~$1.44` no-ref @ `720p_no_ref` * | `/v1/video/generate` |
+| `kling-avatar` | Kuaishou Kling | Per output second | `avatar_1080p: $0.1176/s · avatar_720p: $0.0588/s` | `$0.5882` @ `avatar_720p` *(exact)* | `/v1/video/generate` |
+| `kling-lip-sync` | Kuaishou Kling | Per output second | `lip_sync: $0.0147/s` | `$0.1471` @ `lip_sync` *(exact)* | `/v1/video/generate` |
+| `kling-o1` | Kuaishou Kling | Per output second | `1080p_silent_noref: $0.1176/s · 1080p_silent_ref/2k_silent_noref/multi_elements_1080p: $0.1765/s · 2k_silent_ref/4k_silent_noref/multi_elements_2k: $0.2647/s · 4k_silent_ref/multi_elements_4k: $0.3971/s · +2 more tiers` | `$0.8824` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v1-6` | Kuaishou Kling | Per output second | `1080p_silent_noref: $0.1029/s · 2k_silent_noref/multi_elements_1080p: $0.1471/s · 4k_silent_noref: $0.2206/s · 720p_silent_noref: $0.0588/s · +3 more tiers` | `$0.5882` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v2-0` | Kuaishou Kling | Per output second | `1080p_silent_noref: $0.1029/s · 2k_silent_noref: $0.1471/s · 4k_silent_noref: $0.2206/s · 720p_silent_noref: $0.0588/s` | `$0.5882` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v2-1` | Kuaishou Kling | Per output second | `1080p_silent_noref: $0.1029/s · 2k_silent_noref: $0.1471/s · 4k_silent_noref: $0.2206/s · 720p_silent_noref: $0.0588/s` | `$0.5882` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v2-5-turbo` | Kuaishou Kling | Per output second | `1080p_silent_noref: $0.0735/s · 720p_silent_noref: $0.0441/s` | `$0.4412` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v2-6` | Kuaishou Kling | Per output second | `1080p_audio_noref: $0.1471/s · 1080p_silent_noref/motion_control_720p: $0.0735/s · 2k_audio_noref: $0.2206/s · 2k_silent_noref: $0.1103/s · +6 more tiers` | `$0.4412` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v2-6-motion-control` | Kuaishou Kling | Per output second | `motion_control_1080p: $0.1176/s · motion_control_720p: $0.0735/s` | `$0.7353` @ `motion_control_720p` *(exact)* | `/v1/video/generate` |
+| `kling-v3` | Kuaishou Kling | Per output second | `1080p_audio_noref/motion_control_1080p: $0.1765/s · 1080p_silent_noref: $0.1176/s · 2k_audio_noref: $0.2206/s · 2k_silent_noref: $0.1471/s · +5 more tiers` | `$0.8824` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v3-motion-control` | Kuaishou Kling | Per output second | `motion_control_1080p: $0.1765/s · motion_control_2k: $0.2647/s · motion_control_4k: $0.3971/s · motion_control_720p: $0.1324/s` | `$1.3235` @ `motion_control_720p` *(exact)* | `/v1/video/generate` |
+| `kling-v3-omni` | Kuaishou Kling | Per output second | `1080p_audio_noref/2k_silent_noref: $0.1471/s · 1080p_audio_ref/1080p_silent_ref/2k_audio_noref/multi_elements_1080p: $0.1765/s · 1080p_silent_noref/720p_audio_noref: $0.1176/s · 2k_audio_ref/2k_silent_ref/multi_elements_2k: $0.2206/s · +3 more tiers` | `$0.8824` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v3-turbo` | Kuaishou Kling | Per output second | `1080p_voice_noref: $0.1471/s · 2k_voice_noref: $0.1765/s · 4k_voice_noref: $0.2118/s · 720p_voice_noref: $0.1176/s` | `$1.1765` @ `720p_voice_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v4` | Kuaishou Kling | Per output second | `1080p_audio_noref/1080p_silent_noref: $0.2206/s · 720p_audio_noref/720p_silent_noref: $0.1471/s` | `$1.4706` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v4-5-preview` | Kuaishou Kling | Per output second | `1080p_audio_noref/1080p_silent_noref: $0.2206/s · 480p_audio_noref/480p_silent_noref: $0.0588/s` | `$2.2059` @ `1080p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `kling-v4-flash` | Kuaishou Kling | Per output second | `720p_audio_noref/720p_silent_noref: $0.0882/s` | `$0.8824` @ `720p_silent_noref` *(exact)* | `/v1/video/generate` |
+| `happyhorse-1.1-i2v` | Alibaba Wan / HappyHorse | Per output second | `1080p: $0.1765/s · 480p: $0.0662/s · 720p: $0.1324/s` | `$1.3235` @ `720p` *(exact)* | `/api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
+| `happyhorse-1.1-r2v` | Alibaba Wan / HappyHorse | Per output second | `1080p: $0.1765/s · 480p: $0.0662/s · 720p: $0.1324/s` | `$1.3235` @ `720p` *(exact)* | `/api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
+| `happyhorse-1.1-t2v` | Alibaba Wan / HappyHorse | Per output second | `1080p: $0.1765/s · 480p: $0.0662/s · 720p: $0.1324/s` | `$1.3235` @ `720p` *(exact)* | `/api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
+| `happywan` | Alibaba Wan / HappyHorse | Per output second | `1080p: $0.1765/s · 480p: $0.0441/s · 720p: $0.0882/s` | `$0.8824` @ `720p` *(exact)* | `/api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
+| `happywan-prime` | Alibaba Wan / HappyHorse | Per output second | `1080p: $0.2647/s · 480p: $0.0662/s · 720p: $0.1324/s` | `$1.3235` @ `720p` *(exact)* | `/api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
+| `wan3.0-video` | Alibaba Wan / HappyHorse | Per output second | `1080p: $0.1765/s · 480p: $0.0441/s · 720p: $0.0882/s` | `$0.8824` @ `720p` *(exact)* | `/api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
+| `wan3.0-video-prime` | Alibaba Wan / HappyHorse | Per output second | `1080p: $0.2647/s · 480p: $0.0662/s · 720p: $0.1324/s` | `$1.3235` @ `720p` *(exact)* | `/api/v1/services/aigc/video-generation/video-synthesis` **(no `/v1` base)** |
+| `MiniMax-H3` | MiniMax Hailuo | Per output second | `2k: $0.1300/s · 768p: $0.0800/s` | `$0.8000` @ `768p` *(exact)* | `/v1/video/generate` |
+| `MiniMax-H3-Max` | MiniMax Hailuo | Per output second | `480p: $0.0500/s · 768p: $0.0800/s` | `$0.8000` @ `768p` *(exact)* | `/v1/video/generate` |
+| `MiniMax-H3-SelfHosted` | MiniMax Hailuo | Per output second | `1080p: $0.0735/s · 2k: $0.0919/s · 480p: $0.0437/s · 4k: $0.1103/s · +1 more tiers` | `$0.5515` @ `768p` *(exact)* | `/v1/video/generate` |
+| `MiniMax-H3-SelfHosted-Lite` | MiniMax Hailuo | Per output second | `2k: $0.1300/s · 480p: $0.0500/s · 768p: $0.0800/s` | `$0.8000` @ `768p` *(exact)* | `/v1/video/generate` |
+<!-- README_CATALOG_TABLE:END -->
 
 *\* Seedance native models bill strictly by `usage.completion_tokens ÷ 1,000,000 × tier_rate`. The 10s 720p estimate above uses ByteDance / HopBase's published benchmark of `~309,000 tokens per 15s` (`~206,000 tok` for 10s) at 480p/720p only. No unverified 1080p/4K token multiplier is fabricated — pass your measured `--tokens` count from a task response for 1080p/4K clips.*
 
-> **Full 38-model dataset:** see [`data/video-pricing.json`](data/video-pricing.json) for every Kling 1.6–4.0, Motion Control, Lip Sync, HappyWan, Seedance China/Overseas, and MiniMax H3 tier.
+> **Full 39-model dataset:** see [`data/video-pricing.json`](data/video-pricing.json) for every Kling 1.6–4.5, Motion Control, Lip Sync, HappyWan, Seedance China/Overseas, and MiniMax H3 tier.
+
+---
+
+<!-- SEEDANCE26:START -->
+## Seedance 2.6 & 2.6 Flash API Pricing — Verified Market Benchmark (2026-12-24)
+
+> **HopBase availability (re-checked via `GET https://api.hop-base.com/api/v1/models/pricing` on 2026-12-24): 0 Seedance 2.6 / 2.6 Flash model IDs.** HopBase currently sells **Seedance 2.0, 2.5, and 2.5 Flash** only (12 Seedance IDs including 2 SR upscalers; 179 unique model IDs overall). **Do NOT top up on HopBase expecting to call Seedance 2.6** — for 2.6 today use Replicate or HiAPI below. `seedance_2_6_market_benchmark` in [`data/video-pricing.json`](data/video-pricing.json) stores this benchmark separately from `models` so neither the calculator nor the CLI ever emits a 2.6 call against HopBase.
+
+**Comparable basis (5s / 15s, 720p, no video reference input):** BytePlus official formula `tokens = (input_video_s + output_s) × W × H × fps ÷ 1024` with `1280×720` at `24 fps` gives **21,600 tokens/s** (`5s = 108,000` tokens, `15s = 324,000` tokens). Cross-checked against BytePlus official 5s examples (`$1.264` for 2.6, `$0.508` for 2.6 Flash) and Replicate published per-second prices. All figures are official USD list prices before group multipliers; limited-time promos are shown in their own column.
+
+| Provider / Series | Model ID(s) | Status | 720p No-Video-In List Rate | 5s List | 15s List | Promo & Discounted Price | Notes & Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Replicate (Seedance 2.6) | `bytedance/seedance-2.6` | online | `$0.2527/s` | $1.2635 | $3.7905 | None | non_video_in 4K $1.22/s; video_in (video reference input) 720p $1.0584/s, 4K $5.08/s. No 1080p option on Replicate 2.6 (resolution enum: 720p, 4k). Official model on Replicate, per output second (metric: video_output_duration_seconds), non_video_in tier. Duration 4–30s (or -1 smart duration, default 5). No public discount (current_description: null). [Source](https://replicate.com/bytedance/seedance-2.6) |
+| HiAPI (Seedance 2.6) | `seedance-2.6/text-to-video`<br>`seedance-2.6/image-to-video`<br>`seedance-2.6/reference-to-video` | online | `$0.361/s` | $1.805 | $5.415 | **20% off (Seedance 2.6 New Model Launch)**: `$0.2888/s` (5s `$1.444`, 15s `$4.332`) — Expires 2026-12-26T04:13:24Z (2026-12-26 12:13:24 BJT / UTC+8) | List 1080p $0.8888/s, 4K $1.4442/s; 20% off 1080p $0.71104/s, 4K $1.15536/s. All 3 routes online in models.json (pricing.from = 0.361 USD/s; $1 = 2,000 credits). List is +42.86% above Replicate list; even after 20% off, $0.2888/s is still +14.29% above Replicate's $0.2527/s list (+$0.1805 per 5s, +$0.5415 per 15s). reference-to-video also bills input reference video seconds (output + reference duration, <=30s cap); no-reference comparison uses t2v rate. [Source](https://hiapi.ai/en/models/seedance-2.6-text-to-video) · [Promo terms](https://hiapi.ai/en/promotions/seedance-2-6-launch) |
+| BytePlus ModelArk (official upstream anchor) (Seedance 2.6) | `dreamina-seedance-2-6-261215` | online *(upstream anchor)* | `$11.70/1M tok (= $0.25272/s @ 21,600 tok/s)` | $1.2636 (official 5s example $1.264) | $3.7908 | None | No video input list: 1080p $12.80/1M tok, 4K $5.20/1M tok (per-1M-token rate differs by resolution because token consumption scales with pixels). With video input list: 720p $7.00, 1080p $7.70, 4K $3.20 /1M tok. Upstream official USD token list anchor (not a reseller gateway). No video input = $11.70/1M tokens; official 5s example $1.264/video and $0.253/s cross-check the 21,600 tok/s formula. No list discount on standard 2.6. [Source](https://docs.byteplus.com/en/docs/modelark/model-pricing) |
+| Replicate (Seedance 2.6 Flash) | `bytedance/seedance-2.6-flash` | online | `$0.1015/s` | $0.5075 | $1.5225 | None | non_video_in 1080p $0.2041/s (no 4K tier); video_in 720p $0.4234/s, 1080p $0.8506/s. Resolution enum: 720p (default), 1080p. Official model on Replicate, non_video_in per output second; duration 4–30s (or -1). No public discount (current_description: null). [Source](https://replicate.com/bytedance/seedance-2.6-flash) |
+| BytePlus ModelArk (official upstream anchor) (Seedance 2.6 Flash) | `dreamina-seedance-2-6-flash-261215` | online *(upstream anchor)* | `$4.70/1M tok (= $0.10152/s @ 21,600 tok/s)` | $0.5076 (official 5s example $0.508) | $1.5228 | **Limited-time 20% off (BytePlus upstream only)**: `$3.76/1M tok (= $0.081216/s)` (5s `$0.40608`, 15s `$1.21824`) — Enterprise ends 2027-01-31 24:00 UTC+8; Individual ends 2027-01-14 24:00 UTC+8 | No video input list (original price): 480p $5.20, 1080p $4.20 /1M tok (20% off $4.16 and $3.36); with video input list: 480p $3.20, 720p $2.80, 1080p $2.50 /1M tok. Upstream official list anchor. List 720p is $4.70/1M tok (official 5s example $0.508/video, $0.102/s); 20% off brings 720p to $3.76/1M tok. Upstream promo prices are NOT available via HopBase or HiAPI. [Source](https://docs.byteplus.com/en/docs/modelark/model-pricing) |
+| HiAPI (Seedance 2.6 Flash) | `seedance-2.6-flash/text-to-video`<br>`seedance-2.6-flash/image-to-video`<br>`seedance-2.6-flash/reference-to-video` | coming_soon | `Not published (coming_soon)` | N/A | N/A | None | Not published (input: [] in models.json, no pricing spec table on model pages). All 3 Flash routes are availability='coming_soon' (page badge 'Coming soon'), no pricing field in models.json. HiAPI's 20% off promo explicitly excludes Flash. The $0.361/sec card shown in 'related models' is standard 2.6, NOT Flash pricing. [Source](https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video) |
+| OpenRouter (Seedance 2.6 & 2.6 Flash) | N/A | not_listed | `N/A (0 Seedance models)` | N/A | N/A | None | N/A GET https://openrouter.ai/api/v1/models returned 490 models on 2026-12-24; case-insensitive search of id and name for 'seedance' matched 0. Neither Seedance 2.6 nor 2.6 Flash is listed on OpenRouter. [Source](https://openrouter.ai/api/v1/models) |
+
+### HiAPI 20% Off Window vs. Replicate (12/24–12/26 Promo Check)
+
+- **Exact expiry:** `2026-12-26T04:13:24Z` = **2026-12-26 12:13:24 Beijing time (UTC+8)** (HiAPI `<time>` tag `2026-12-26T04:13:24.000Z`; badge text `Ends 2026-12-26`; window `2026-12-19T04:13:24Z` to `2026-12-26T04:13:24Z`).
+- **List price:** HiAPI 720p `$0.361/s` (5s `$1.805`, 15s `$5.415`) is **+42.86%** above Replicate `non_video_in` `$0.2527/s` (5s `$1.2635`, 15s `$3.7905`).
+- **20% off price:** HiAPI 720p `$0.2888/s` (5s `$1.444`, 15s `$4.332`) is **still +14.29% above Replicate list** (`+$0.1805`/5s, `+$0.5415`/15s).
+- **2.6 competitor list-price range (excl. promos):** **`$0.2527–$0.361/s`**, **5s `$1.2635–$1.805`**, **15s `$3.7905–$5.415`**. Including promos, the lowest 5s price customers can actually pay is still Replicate's `$1.2635` (HiAPI promo `$1.444` is higher).
+- **Scope & billing gotchas:** Promo covers `seedance-2.6` text/image/reference-to-video only (**excludes Flash**). HiAPI `reference-to-video` bills `output duration + total reference video duration` (capped at 30s); Replicate 2.6 has **no 1080p tier** (`720p` or `4k` only, unlike HiAPI/BytePlus).
+- **2.6 Flash market:** Replicate `bytedance/seedance-2.6-flash` is live at **`$0.1015/s`** (5s **`$0.5075`**, 15s **`$1.5225`**, no public discount; 1080p `$0.2041/s`). HiAPI 2.6 Flash is **`coming_soon` (unpriced, excluded from promo)** — ignore the `$0.361/sec` related-model card, which belongs to standard 2.6. OpenRouter has **0 Seedance models** (0 of 490).
+
+### Existing HopBase Seedance 2.5 / 2.0 Models (same 1280x720 token basis)
+
+Same `1280×720 @ 24fps` (`21,600 tok/s`) conversion, official USD list price (`720p_no_ref`, before group multiplier):
+
+| HopBase Model ID | 720p No-Ref Rate ($/1M tok) | 5s (108,000 tok) | 15s (324,000 tok) |
+| --- | --- | --- | --- |
+| `dreamina-seedance-2-5-260628` | $10.7/1M tok | $1.1556 | $3.4668 |
+| `dreamina-seedance-2-5-flash-261115` | $7/1M tok | $0.7560 | $2.2680 |
+| `dreamina-seedance-2-0-260128` | $7/1M tok | $0.7560 | $2.2680 |
+| `dreamina-seedance-2-0-fast-260128` | $5.6/1M tok | $0.6048 | $1.8144 |
+| `dreamina-seedance-2-0-mini-260615` | $3.5/1M tok | $0.3780 | $1.1340 |
+
+- **CLI check (market benchmark, never sent to HopBase):** `python3 video_cost.py --market-seedance26` (add `--json` for machine-readable output).
+- **Primary campaign CTA (partner referral link, disclosed):** [Open HopBase Console (Seedance 2.5 / 2.0 available now — no 2.6 yet)](https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26) — use for Seedance 2.5 / 2.0 or other listed HopBase models; **2.6 is not on HopBase yet**.
+- **Top-up vs. generation cost — minimum deposit $10 (~$10.67 w/ card fee):** Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods vary by account; check the live top-up page before paying: https://api.hop-base.com/plugins/payment-epay/recharge
+- **Partner disclosure:** Partner / referral link (disclosed): the maintainer may earn a referral commission from HopBase at no extra cost to you; your list pricing is unchanged. Clean official pricing: https://hop-base.com/pricing. Standard sign-in without a referral code: https://api.hop-base.com/login.
+- **Quickstart (Japanese):** [日本語クイックスタート](https://detongz.github.io/video-api-cost-calculator/ja/#seedance26) · **Raw JSON benchmark:** [`seedance_2_6_market_benchmark` in `video-pricing.json`](data/video-pricing.json)
+<!-- SEEDANCE26:END -->
 
 ---
 
 ## Critical Billing Unit & Endpoint Gotchas
 
 1. **Token-billed vs. per-second gotcha (do not compare raw numbers directly)**
-   - **Per-second models** (28 models: Kling, Alibaba Wan 3.0 / HappyHorse 1.1, MiniMax Hailuo H3, and **Seedance Super-Resolution `-sr`**) charge exact `duration_seconds × rate_per_second`.
+   - **Per-second models** (29 models: Kling, Alibaba Wan 3.0 / HappyHorse 1.1, MiniMax Hailuo H3, and **Seedance Super-Resolution `-sr`**) charge exact `duration_seconds × rate_per_second`.
    - **Video-token models** (10 models: native Seedance 2.5 & 2.0 China / Overseas) charge `usage.completion_tokens ÷ 1,000,000 × rate_per_1M_tokens`. That is why Seedance 2.5 `4k_no_ref` shows a *lower* per-1M-token price (`$4.70`) than `720p_no_ref` (`$10.70`) — 4K outputs generate far more video tokens per second. Always reconcile actual cost via `usage.cost_usd` in the task polling response.
 2. **Alibaba DashScope / Wan 3.0 base URL gotcha (no `/v1` suffix)**
    - `wan3.0-video`, `wan3.0-video-prime`, `happywan*`, and `happyhorse-1.1-*` mirror the official Alibaba DashScope API paths:
@@ -54,12 +128,12 @@ Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`
 
 ## Highlights
 
-- **100% live-verified official list prices (`2026-12-21`)** synced directly from `https://api.hop-base.com/api/v1/models/pricing` (`data/video-pricing.json`).
+- **100% live-verified official list prices (`2026-12-24`)** synced directly from `https://api.hop-base.com/api/v1/models/pricing` (`data/video-pricing.json`).
 - **Zero fabricated multipliers** — exact formulas shown verbatim in both web UI and CLI.
 - **Side-by-side 4-model workbench** with shareable deep-link URLs (`?models=...&tiers=...&sec=10&clips=100`).
 - **Copyable cURL & Python async polling snippets** mapped to each model's real endpoint.
 - **Zero-dependency Python 3.8+ CLI** (`video_cost.py`) and price sync script (`scripts/sync_pricing.py`).
-- **Static HTML + `FAQPage` JSON-LD + `llms.txt`** so search engines, no-JS browsers, and AI search agents read all 38 models and billing rules cleanly.
+- **Static HTML + `FAQPage` JSON-LD + `llms.txt`** so search engines, no-JS browsers, and AI search agents read all 39 HopBase models and billing rules cleanly, plus a static no-JS Seedance 2.6 market benchmark.
 
 ---
 
@@ -85,12 +159,15 @@ python3 video_cost.py \
   --tokens 450000 \
   --clips 500
 
-# List all 38 video models (or filter by vendor: seedance, kling, alibaba, minimax)
+# List all 39 HopBase video models (or filter by vendor: seedance, kling, alibaba, minimax)
 python3 video_cost.py --list
 python3 video_cost.py --list --vendor kling
 
 # Output JSON for CI / FinOps pipelines (or add --live to query the API directly)
 python3 video_cost.py --json
+
+# Print the verified 2026-12-24 Seedance 2.6 / 2.6 Flash market benchmark (never queried as a HopBase model)
+python3 video_cost.py --market-seedance26
 ```
 
 ---
@@ -103,6 +180,10 @@ python3 scripts/sync_pricing.py
 
 # Refresh both data/video-pricing.json AND the static fallback table in index.html
 python3 scripts/sync_pricing.py --update-html
+# ^ Regenerates data/video-pricing.json AND marked generated blocks in index.html, ja/index.html, README.md, llms.txt
+
+# Run offline unit / mock / link / snippet tests
+python3 scripts/test_calculator.py
 ```
 
 ---
@@ -113,7 +194,7 @@ python3 scripts/sync_pricing.py --update-html
 Because Seedance 2.5 bills per **video token**, not per second. A 4K clip outputs substantially more tokens per second than a 720p clip, so ByteDance sets a lower unit rate per 1M tokens (`$4.70` vs `$10.70` without video reference on overseas `dreamina-seedance-2-5-260628`). Always multiply by your actual `usage.completion_tokens` (or check `usage.cost_usd` in the task response) rather than assuming 4K is cheaper per second.
 
 ### What is the cheapest 720p/768p AI video API per second in December 2026?
-Among the 28 per-second models in the `2026-12-21` live catalog:
+Among the 29 per-second models in the `2026-12-24` live catalog:
 - `MiniMax-H3-SelfHosted` at `768p`: **`$0.0551/s`** (`$0.5515` / 10s; typical 3–6 min async render)
 - `kling-avatar` at `720p` (digital human only): **`$0.0588/s`** (`$0.5882` / 10s)
 - `MiniMax-H3` at `768p`: **`$0.0800/s`** (`$0.8000` / 10s)
@@ -123,7 +204,13 @@ Among the 28 per-second models in the `2026-12-21` live catalog:
 Alibaba Wan 3.0 and HappyHorse 1.1 mirror DashScope's native paths (`/api/v1/services/aigc/video-generation/video-synthesis` and `/api/v1/tasks/{task_id}`). Point your client base URL to `https://api.hop-base.com` **without** `/v1`, otherwise your request becomes `/v1/api/v1/...`.
 
 ### Does Kling 4.0 charge extra for audio generation?
-No. In the live `2026-12-21` catalog, `kling-v4` and `kling-v4-flash` list identical rates for `*_audio_noref` and `*_silent_noref` (`$0.1471/s` at 720p and `$0.2206/s` at 1080p for `kling-v4`; `$0.0882/s` at 720p for `kling-v4-flash`). By contrast, `kling-v3` charges more for audio at 720p/1080p/2K.
+No. In the live `2026-12-24` catalog, `kling-v4` and `kling-v4-flash` list identical rates for `*_audio_noref` and `*_silent_noref` (`$0.1471/s` at 720p and `$0.2206/s` at 1080p for `kling-v4`; `$0.0882/s` at 720p for `kling-v4-flash`). By contrast, `kling-v3` charges more for audio at 720p/1080p/2K.
+
+### Does HopBase have Seedance 2.6 or Seedance 2.6 Flash?
+No — as re-checked against `https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-24`**, HopBase lists **0** Seedance 2.6 or 2.6 Flash model IDs. Its Seedance family has **12** model IDs, all **Seedance 2.0, 2.5, 2.5 Flash, or SR upscalers**. Do not top up on HopBase expecting to call 2.6. For 2.6 today, Replicate lists `bytedance/seedance-2.6` at `$0.2527/s` and 2.6 Flash at `$0.1015/s` (see the benchmark table above).
+
+### Is HiAPI's 20% off Seedance 2.6 promo cheaper than Replicate?
+No. HiAPI 20% off drops 720p from `$0.361/s` list to `$0.2888/s` (5s `$1.805` → `$1.444`), which is **still 14.29% more expensive than Replicate's `$0.2527/s` list** (`$1.2635`/5s). The promo ends at **`2026-12-26T04:13:24Z`** (Beijing **`2026-12-26 12:13:24`**) and excludes 2.6 Flash, which is `coming_soon` and unpriced on HiAPI.
 
 ### How do I verify actual spend per generated video clip?
 Once an async video task reaches a terminal state (`completed` / `SUCCEEDED`), both `GET /v1/video/tasks/{task_id}` and `GET /api/v1/tasks/{task_id}` return `usage.cost_usd` (actual USD deducted from balance). Failed tasks rejected before output return `usage.cost_usd: 0`.

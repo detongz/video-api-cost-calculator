@@ -1,15 +1,16 @@
 {
   "schema_version": "1.0",
-  "fetched_at": "2026-12-21",
+  "fetched_at": "2026-12-24",
   "currency": "USD",
   "source_api": "https://api.hop-base.com/api/v1/models/pricing",
   "official_pricing_page": "https://hop-base.com/pricing",
   "notes": {
     "per_second": "Exact official list price in USD per output second. Formula: duration_seconds * rate_per_second.",
     "per_million_video_tokens": "Official list price in USD per 1,000,000 video tokens (Seedance). Exact formula: usage.completion_tokens / 1,000,000 * rate_per_1m_tokens. HopBase / ByteDance benchmark for 480p/720p standard clips is ~309,000 tokens per 15s (~20,600 tokens/s); 1080p and 4K consume more tokens per second and have no fixed published per-second multiplier.",
-    "seedance_benchmark_tokens_per_15s_480p_720p": 309000
+    "seedance_benchmark_tokens_per_15s_480p_720p": 309000,
+    "seedance_2_6_benchmark_scope": "seedance_2_6_market_benchmark holds external Replicate / HiAPI / BytePlus benchmark prices verified on 2026-12-24. They are NOT HopBase models and are excluded from `models` and `model_count`."
   },
-  "model_count": 38,
+  "model_count": 39,
   "models": [
     {
       "id": "doubao-seedance-2-0-260128-a",
@@ -577,6 +578,26 @@
       "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"
     },
     {
+      "id": "kling-v4-5-preview",
+      "name": "Kling 4.5 Preview",
+      "platform": "kling",
+      "family": "Kuaishou Kling",
+      "vendor": "kling",
+      "series": "kling-4",
+      "deployment": "managed",
+      "price_unit": "second",
+      "billing_model": "per_second",
+      "default_tier": "1080p_silent_noref",
+      "rates": {
+        "1080p_audio_noref": 0.22058823529411764,
+        "1080p_silent_noref": 0.22058823529411764,
+        "480p_audio_noref": 0.05882352941176471,
+        "480p_silent_noref": 0.05882352941176471
+      },
+      "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate",
+      "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"
+    },
+    {
       "id": "kling-v4-flash",
       "name": "Kling 4.0 Flash",
       "platform": "kling",
@@ -803,5 +824,333 @@
       "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate",
       "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"
     }
-  ]
+  ],
+  "seedance_2_6_market_benchmark": {
+    "benchmark_id": "seedance-2.6-market-2026-12-24",
+    "competitor_prices_verified_at": "2026-12-24",
+    "currency": "USD",
+    "scope": "External competitor and BytePlus upstream list prices for Seedance 2.6 and Seedance 2.6 Flash. These entries are benchmarks ONLY, not HopBase models, and are never merged into `models`.",
+    "basis": {
+      "scenario": "720p (1280x720, 16:9), 24 fps, no video reference input (non_video_in / t2v), USD list prices before group multipliers; promos listed separately.",
+      "token_formula": "tokens = (input_video_seconds + output_seconds) * width * height * fps / 1024; with no input video: 1280*720*24/1024 = 21,600 tokens/s.",
+      "tokens_per_second_720p": 21600,
+      "tokens_5s_720p": 108000,
+      "tokens_15s_720p": 324000,
+      "rounding_note": "Per-second gateway rates are shown as published; BytePlus per-token costs are exact to 4+ decimals and cross-checked against official 5s examples ($1.264 and $0.508)."
+    },
+    "hopbase_availability": {
+      "checked_at": "2026-12-24",
+      "source_api": "https://api.hop-base.com/api/v1/models/pricing",
+      "listed_on_hopbase": false,
+      "model_count": 0,
+      "model_ids": [],
+      "models_detail": [],
+      "seedance_family_model_count": 12,
+      "seedance_family_model_ids": [
+        "doubao-seedance-2-0-260128-a",
+        "doubao-seedance-2-0-fast-260128-a",
+        "doubao-seedance-2-0-mini-260615-a",
+        "doubao-seedance-2-5-260628-a",
+        "doubao-seedance-2-5-flash-261115-a",
+        "dreamina-seedance-2-0-260128",
+        "dreamina-seedance-2-0-260128-sr",
+        "dreamina-seedance-2-0-fast-260128",
+        "dreamina-seedance-2-0-mini-260615",
+        "dreamina-seedance-2-5-260628",
+        "dreamina-seedance-2-5-260628-sr",
+        "dreamina-seedance-2-5-flash-261115"
+      ],
+      "platform_entries_total": 192,
+      "unique_model_ids_total": 179,
+      "note": "HopBase currently lists 0 Seedance 2.6 / 2.6 Flash model IDs (12 Seedance IDs total, all Seedance 2.0 / 2.5 or SR upscalers). HopBase sells Seedance 2.0 and 2.5 only — do NOT top up on HopBase expecting to call Seedance 2.6.",
+      "short_label": "HopBase: Seedance 2.0 / 2.5 only — 0 Seedance 2.6 IDs"
+    },
+    "offers": [
+      {
+        "id": "replicate-seedance-2-6",
+        "provider": "Replicate",
+        "provider_ja": "Replicate",
+        "series": "Seedance 2.6",
+        "series_key": "seedance-2.6",
+        "model_ids": [
+          "bytedance/seedance-2.6"
+        ],
+        "status": "online",
+        "role": "competitor_gateway",
+        "price_unit": "second",
+        "list_rate_display": "$0.2527/s",
+        "list_rate_per_s_usd": 0.2527,
+        "list_5s_usd": 1.2635,
+        "list_15s_usd": 3.7905,
+        "list_5s_display": "$1.2635",
+        "list_15s_display": "$3.7905",
+        "promo": null,
+        "other_tiers": "non_video_in 4K $1.22/s; video_in (video reference input) 720p $1.0584/s, 4K $5.08/s. No 1080p option on Replicate 2.6 (resolution enum: 720p, 4k).",
+        "notes": "Official model on Replicate, per output second (metric: video_output_duration_seconds), non_video_in tier. Duration 4–30s (or -1 smart duration, default 5). No public discount (current_description: null).",
+        "source_url": "https://replicate.com/bytedance/seedance-2.6",
+        "promo_url": null
+      },
+      {
+        "id": "hiapi-seedance-2-6",
+        "provider": "HiAPI",
+        "provider_ja": "HiAPI",
+        "series": "Seedance 2.6",
+        "series_key": "seedance-2.6",
+        "model_ids": [
+          "seedance-2.6/text-to-video",
+          "seedance-2.6/image-to-video",
+          "seedance-2.6/reference-to-video"
+        ],
+        "status": "online",
+        "role": "competitor_gateway",
+        "price_unit": "second",
+        "list_rate_display": "$0.361/s",
+        "list_rate_per_s_usd": 0.361,
+        "list_5s_usd": 1.805,
+        "list_15s_usd": 5.415,
+        "list_5s_display": "$1.805",
+        "list_15s_display": "$5.415",
+        "promo": {
+          "label": "20% off (Seedance 2.6 New Model Launch)",
+          "rate_display": "$0.2888/s",
+          "rate_per_s_usd": 0.2888,
+          "cost_5s_usd": 1.444,
+          "cost_15s_usd": 4.332,
+          "cost_5s_display": "$1.444",
+          "cost_15s_display": "$4.332",
+          "expires_at_utc": "2026-12-26T04:13:24Z",
+          "starts_at_utc": "2026-12-19T04:13:24Z",
+          "expiry_display": "Expires 2026-12-26T04:13:24Z (2026-12-26 12:13:24 BJT / UTC+8)",
+          "window_text": "2026-12-19T04:13:24Z to 2026-12-26T04:13:24Z (<time> tags 2026-12-19T04:13:24.000Z / 2026-12-26T04:13:24.000Z); badge text says 'Ends 2026-12-26'. Beijing cutoff: 2026-12-26 12:13:24 (UTC+8).",
+          "scope_note": "Covers seedance-2.6 t2v / i2v / r2v only — does NOT cover 2.6 Flash."
+        },
+        "other_tiers": "List 1080p $0.8888/s, 4K $1.4442/s; 20% off 1080p $0.71104/s, 4K $1.15536/s. All 3 routes online in models.json (pricing.from = 0.361 USD/s; $1 = 2,000 credits).",
+        "notes": "List is +42.86% above Replicate list; even after 20% off, $0.2888/s is still +14.29% above Replicate's $0.2527/s list (+$0.1805 per 5s, +$0.5415 per 15s). reference-to-video also bills input reference video seconds (output + reference duration, <=30s cap); no-reference comparison uses t2v rate.",
+        "source_url": "https://hiapi.ai/en/models/seedance-2.6-text-to-video",
+        "promo_url": "https://hiapi.ai/en/promotions/seedance-2-6-launch"
+      },
+      {
+        "id": "byteplus-seedance-2-6",
+        "provider": "BytePlus ModelArk (official upstream anchor)",
+        "provider_ja": "BytePlus 公式 upstream（基準アンカー）",
+        "series": "Seedance 2.6",
+        "series_key": "seedance-2.6",
+        "model_ids": [
+          "dreamina-seedance-2-6-261215"
+        ],
+        "status": "online",
+        "role": "upstream_anchor",
+        "price_unit": "token",
+        "list_rate_display": "$11.70/1M tok (= $0.25272/s @ 21,600 tok/s)",
+        "list_rate_per_s_usd": 0.25272,
+        "list_5s_usd": 1.2636,
+        "list_15s_usd": 3.7908,
+        "list_5s_display": "$1.2636 (official 5s example $1.264)",
+        "list_15s_display": "$3.7908",
+        "promo": null,
+        "other_tiers": "No video input list: 1080p $12.80/1M tok, 4K $5.20/1M tok (per-1M-token rate differs by resolution because token consumption scales with pixels). With video input list: 720p $7.00, 1080p $7.70, 4K $3.20 /1M tok.",
+        "notes": "Upstream official USD token list anchor (not a reseller gateway). No video input = $11.70/1M tokens; official 5s example $1.264/video and $0.253/s cross-check the 21,600 tok/s formula. No list discount on standard 2.6.",
+        "source_url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+        "promo_url": null
+      },
+      {
+        "id": "replicate-seedance-2-6-flash",
+        "provider": "Replicate",
+        "provider_ja": "Replicate",
+        "series": "Seedance 2.6 Flash",
+        "series_key": "seedance-2.6-flash",
+        "model_ids": [
+          "bytedance/seedance-2.6-flash"
+        ],
+        "status": "online",
+        "role": "competitor_gateway",
+        "price_unit": "second",
+        "list_rate_display": "$0.1015/s",
+        "list_rate_per_s_usd": 0.1015,
+        "list_5s_usd": 0.5075,
+        "list_15s_usd": 1.5225,
+        "list_5s_display": "$0.5075",
+        "list_15s_display": "$1.5225",
+        "promo": null,
+        "other_tiers": "non_video_in 1080p $0.2041/s (no 4K tier); video_in 720p $0.4234/s, 1080p $0.8506/s. Resolution enum: 720p (default), 1080p.",
+        "notes": "Official model on Replicate, non_video_in per output second; duration 4–30s (or -1). No public discount (current_description: null).",
+        "source_url": "https://replicate.com/bytedance/seedance-2.6-flash",
+        "promo_url": null
+      },
+      {
+        "id": "byteplus-seedance-2-6-flash",
+        "provider": "BytePlus ModelArk (official upstream anchor)",
+        "provider_ja": "BytePlus 公式 upstream（基準アンカー）",
+        "series": "Seedance 2.6 Flash",
+        "series_key": "seedance-2.6-flash",
+        "model_ids": [
+          "dreamina-seedance-2-6-flash-261215"
+        ],
+        "status": "online",
+        "role": "upstream_anchor",
+        "price_unit": "token",
+        "list_rate_display": "$4.70/1M tok (= $0.10152/s @ 21,600 tok/s)",
+        "list_rate_per_s_usd": 0.10152,
+        "list_5s_usd": 0.5076,
+        "list_15s_usd": 1.5228,
+        "list_5s_display": "$0.5076 (official 5s example $0.508)",
+        "list_15s_display": "$1.5228",
+        "promo": {
+          "label": "Limited-time 20% off (BytePlus upstream only)",
+          "rate_display": "$3.76/1M tok (= $0.081216/s)",
+          "rate_per_s_usd": 0.081216,
+          "cost_5s_usd": 0.40608,
+          "cost_15s_usd": 1.21824,
+          "cost_5s_display": "$0.40608",
+          "cost_15s_display": "$1.21824",
+          "expires_at_utc": null,
+          "starts_at_utc": null,
+          "expiry_display": "Enterprise ends 2027-01-31 24:00 UTC+8; Individual ends 2027-01-14 24:00 UTC+8",
+          "window_text": "UTC+8: enterprise users 2026-12-22 21:00 to 2027-01-31 24:00; individual users 2026-12-22 21:00 to 2027-01-14 24:00. Page lists 'Original price $4.70 Limited-time 20% off' ($4.70 x 0.8 = $3.76).",
+          "scope_note": "BytePlus ModelArk upstream promo only (not HiAPI and not HopBase)."
+        },
+        "other_tiers": "No video input list (original price): 480p $5.20, 1080p $4.20 /1M tok (20% off $4.16 and $3.36); with video input list: 480p $3.20, 720p $2.80, 1080p $2.50 /1M tok.",
+        "notes": "Upstream official list anchor. List 720p is $4.70/1M tok (official 5s example $0.508/video, $0.102/s); 20% off brings 720p to $3.76/1M tok. Upstream promo prices are NOT available via HopBase or HiAPI.",
+        "source_url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+        "promo_url": null
+      },
+      {
+        "id": "hiapi-seedance-2-6-flash",
+        "provider": "HiAPI",
+        "provider_ja": "HiAPI",
+        "series": "Seedance 2.6 Flash",
+        "series_key": "seedance-2.6-flash",
+        "model_ids": [
+          "seedance-2.6-flash/text-to-video",
+          "seedance-2.6-flash/image-to-video",
+          "seedance-2.6-flash/reference-to-video"
+        ],
+        "status": "coming_soon",
+        "role": "competitor_gateway",
+        "price_unit": null,
+        "list_rate_display": "Not published (coming_soon)",
+        "list_rate_per_s_usd": null,
+        "list_5s_usd": null,
+        "list_15s_usd": null,
+        "list_5s_display": "N/A",
+        "list_15s_display": "N/A",
+        "promo": null,
+        "other_tiers": "Not published (input: [] in models.json, no pricing spec table on model pages).",
+        "notes": "All 3 Flash routes are availability='coming_soon' (page badge 'Coming soon'), no pricing field in models.json. HiAPI's 20% off promo explicitly excludes Flash. The $0.361/sec card shown in 'related models' is standard 2.6, NOT Flash pricing.",
+        "source_url": "https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video",
+        "promo_url": null
+      },
+      {
+        "id": "openrouter-seedance-2-6",
+        "provider": "OpenRouter",
+        "provider_ja": "OpenRouter",
+        "series": "Seedance 2.6 & 2.6 Flash",
+        "series_key": "both",
+        "model_ids": [],
+        "status": "not_listed",
+        "role": "competitor_gateway",
+        "price_unit": null,
+        "list_rate_display": "N/A (0 Seedance models)",
+        "list_rate_per_s_usd": null,
+        "list_5s_usd": null,
+        "list_15s_usd": null,
+        "list_5s_display": "N/A",
+        "list_15s_display": "N/A",
+        "promo": null,
+        "other_tiers": "N/A",
+        "notes": "GET https://openrouter.ai/api/v1/models returned 490 models on 2026-12-24; case-insensitive search of id and name for 'seedance' matched 0. Neither Seedance 2.6 nor 2.6 Flash is listed on OpenRouter.",
+        "source_url": "https://openrouter.ai/api/v1/models",
+        "promo_url": null
+      }
+    ],
+    "summary": {
+      "seedance_2_6_list_range_per_s_display": "$0.2527–$0.361/s",
+      "seedance_2_6_list_range_5s_display": "$1.2635 – $1.805",
+      "seedance_2_6_list_range_15s_display": "$3.7905 – $5.415",
+      "seedance_2_6_effective_lowest_note": "Even counting limited-time promos as current out-of-pocket price, the lowest 5s 720p price is still Replicate's $1.2635 list (HiAPI promo $1.444 is higher).",
+      "seedance_2_6_flash_list_range_5s_display": "$0.5075 – $0.5076",
+      "seedance_2_6_flash_list_range_15s_display": "$1.5225 – $1.5228",
+      "hiapi_list_markup_over_replicate_pct": 42.86,
+      "hiapi_promo_markup_over_replicate_pct": 14.29,
+      "key_takeaways": [
+        "HiAPI 20% off is real (-20% off its own $0.361/s list to $0.2888/s) but still 14.29% pricier than Replicate list ($0.2527/s); expires 2026-12-26T04:13:24Z (2026-12-26 12:13 BJT).",
+        "Seedance 2.6 Flash is live on Replicate at $0.1015/s (5s $0.5075, 15s $1.5225); HiAPI Flash is coming_soon with no price; OpenRouter has 0 Seedance models.",
+        "Upstream BytePlus 2.6 Flash list ($4.70/1M tok, 5s $0.5076) is 32.86% cheaper than HopBase's existing overseas Seedance 2.5 Flash ($7.00/1M tok, 5s $0.7560 at 108,000 tok), while standard 2.6 ($11.70/1M) is only ~9.34% above 2.5 ($10.70/1M, 5s $1.1556)."
+      ]
+    },
+    "hopbase_currently_available_alternatives": [
+      {
+        "id": "dreamina-seedance-2-5-260628",
+        "name": "Seedance 2.5 (Overseas)",
+        "tier": "720p_no_ref",
+        "rate_per_1m_usd": 10.7,
+        "rate_display": "$10.7/1M tok",
+        "cost_5s_usd": 1.1556,
+        "cost_5s_display": "$1.1556",
+        "cost_15s_usd": 3.4668,
+        "cost_15s_display": "$3.4668"
+      },
+      {
+        "id": "dreamina-seedance-2-5-flash-261115",
+        "name": "Seedance 2.5 Flash (Overseas)",
+        "tier": "720p_no_ref",
+        "rate_per_1m_usd": 7,
+        "rate_display": "$7/1M tok",
+        "cost_5s_usd": 0.756,
+        "cost_5s_display": "$0.7560",
+        "cost_15s_usd": 2.268,
+        "cost_15s_display": "$2.2680"
+      },
+      {
+        "id": "dreamina-seedance-2-0-260128",
+        "name": "Seedance 2.0 (260128)",
+        "tier": "720p_no_ref",
+        "rate_per_1m_usd": 7,
+        "rate_display": "$7/1M tok",
+        "cost_5s_usd": 0.756,
+        "cost_5s_display": "$0.7560",
+        "cost_15s_usd": 2.268,
+        "cost_15s_display": "$2.2680"
+      },
+      {
+        "id": "dreamina-seedance-2-0-fast-260128",
+        "name": "Seedance 2.0 Fast (260128)",
+        "tier": "720p_no_ref",
+        "rate_per_1m_usd": 5.6,
+        "rate_display": "$5.6/1M tok",
+        "cost_5s_usd": 0.6048,
+        "cost_5s_display": "$0.6048",
+        "cost_15s_usd": 1.8144,
+        "cost_15s_display": "$1.8144"
+      },
+      {
+        "id": "dreamina-seedance-2-0-mini-260615",
+        "name": "Seedance 2.0 Mini (260615)",
+        "tier": "720p_no_ref",
+        "rate_per_1m_usd": 3.5,
+        "rate_display": "$3.5/1M tok",
+        "cost_5s_usd": 0.378,
+        "cost_5s_display": "$0.3780",
+        "cost_15s_usd": 1.134,
+        "cost_15s_display": "$1.1340"
+      }
+    ],
+    "partner_cta": {
+      "url": "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26",
+      "label": "Open HopBase Console (Seedance 2.5 / 2.0 available now — no 2.6 yet)",
+      "disclosure": "Partner / referral link (disclosed): the maintainer may earn a referral commission from HopBase at no extra cost to you; your list pricing is unchanged. Clean official pricing: https://hop-base.com/pricing. Standard sign-in without a referral code: https://api.hop-base.com/login.",
+      "top_up_short": "$10 (~$10.67 w/ card fee)",
+      "top_up_detail": "Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods vary by account; check the live top-up page before paying: https://api.hop-base.com/plugins/payment-epay/recharge"
+    },
+    "sources": [
+      "https://replicate.com/bytedance/seedance-2.6",
+      "https://replicate.com/bytedance/seedance-2.6-flash",
+      "https://hiapi.ai/en/promotions/seedance-2-6-launch",
+      "https://hiapi.ai/en/models/seedance-2.6-text-to-video",
+      "https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video",
+      "https://hiapi.ai/docs/models.json",
+      "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "https://openrouter.ai/api/v1/models"
+    ]
+  }
 }

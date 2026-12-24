@@ -274,6 +274,7 @@
     <a href="#openai">OpenAI 互換</a>
     <a href="#video">動画 API</a>
     <a href="#pricing">ライブ料金</a>
+    <a href="#seedance26">2.6 料金比較</a>
     <a href="#troubleshoot">401/404 対処</a>
   </div>
 </nav>
@@ -483,6 +484,40 @@ done</code></pre>
     </div>
     <p class="note">注：動画モデルは公開 JSON の <code>input</code> / <code>output</code> が <code>0</code> になっており、金額は <code>video_tokens</code> 内に格納されています。上表は小数第4位まで丸めた値（元の生の値は公開 JSON を参照）です。Seedance 海外 2.5 の 1080p / 4K はグループが対応している場合のみ有効です。</p>
   </section>
+
+  <!-- SEEDANCE26_JA:START -->
+  <section class="card" id="seedance26" aria-labelledby="seedance26-heading">
+    <h2 id="seedance26-heading">5.5 Seedance 2.6 / 2.6 Flash 料金相場（2026-12-24 実測）</h2>
+    <div class="callout warn">
+      <p><strong>重要：HopBase で Seedance 2.6 / 2.6 Flash はまだ販売されていません（0 件）。</strong>2026-12-24 時点の公開 pricing API では、Seedance 系は 2.0 / 2.5（および SR 超分）のみ計 12 ID、2.6 系は <strong>0 ID</strong> です。<strong>2.6 が使えると思って HopBase にチャージしないでください。</strong>HopBase で今すぐ使えるのは Seedance 2.5 / 2.5 Flash / 2.0 です。</p>
+    </div>
+    <p>2026-12-24 に各社公開ページ・公開 JSON を <code>curl</code> で実測した <strong>720p・動画参照なし（no video input）・公式リスト価格（USD）</strong>の比較です。換算基準：BytePlus 公式式より <code>1280×720×24fps÷1024 = 21,600 tokens/s</code>（5 秒 = 108,000 tokens、15 秒 = 324,000 tokens）。</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>提供元 / シリーズ</th><th>モデル ID</th><th>状態</th><th>720p リスト単価</th><th>5 秒リスト</th><th>15 秒リスト</th><th>割引・備考</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Replicate</strong><br>Seedance 2.6</td><td><code>bytedance/seedance-2.6</code></td><td>online（提供中）</td><td>$0.2527/s</td><td>$1.2635</td><td>$3.7905</td><td style="white-space:normal;">公開割引なし<br>1080p なし（720p / 4K のみ）。video_in は 720p $1.0584/s。<br><a href="https://replicate.com/bytedance/seedance-2.6" target="_blank" rel="noopener">出典リンク</a></td></tr>
+          <tr><td><strong>HiAPI</strong><br>Seedance 2.6</td><td><code>seedance-2.6/text-to-video</code><br><code>seedance-2.6/image-to-video</code><br><code>seedance-2.6/reference-to-video</code></td><td>online（提供中）</td><td>$0.361/s</td><td>$1.805</td><td>$5.415</td><td style="white-space:normal;"><strong>20% off (Seedance 2.6 New Model Launch)</strong>：$0.2888/s（5秒 $1.444 / 15秒 $4.332）<br>Expires 2026-12-26T04:13:24Z (2026-12-26 12:13:24 BJT / UTC+8)<br>リストは Replicate より +42.86% 高く、20% off 後も +14.29% 高い。<br><a href="https://hiapi.ai/en/models/seedance-2.6-text-to-video" target="_blank" rel="noopener">出典リンク</a></td></tr>
+          <tr><td><strong>BytePlus 公式 upstream（基準アンカー）</strong><br>Seedance 2.6</td><td><code>dreamina-seedance-2-6-261215</code></td><td>online（提供中）</td><td>$11.70/1M tok (= $0.25272/s @ 21,600 tok/s)</td><td>$1.2636 (official 5s example $1.264)</td><td>$3.7908</td><td style="white-space:normal;">公開割引なし<br>upstream 公式トークン建て基準値（再販ゲートウェイではない）。5 秒公式例 $1.264。<br><a href="https://docs.byteplus.com/en/docs/modelark/model-pricing" target="_blank" rel="noopener">出典リンク</a></td></tr>
+          <tr><td><strong>Replicate</strong><br>Seedance 2.6 Flash</td><td><code>bytedance/seedance-2.6-flash</code></td><td>online（提供中）</td><td>$0.1015/s</td><td>$0.5075</td><td>$1.5225</td><td style="white-space:normal;">公開割引なし<br>720p / 1080p（4K なし）。1080p は $0.2041/s。<br><a href="https://replicate.com/bytedance/seedance-2.6-flash" target="_blank" rel="noopener">出典リンク</a></td></tr>
+          <tr><td><strong>BytePlus 公式 upstream（基準アンカー）</strong><br>Seedance 2.6 Flash</td><td><code>dreamina-seedance-2-6-flash-261215</code></td><td>online（提供中）</td><td>$4.70/1M tok (= $0.10152/s @ 21,600 tok/s)</td><td>$0.5076 (official 5s example $0.508)</td><td>$1.5228</td><td style="white-space:normal;"><strong>Limited-time 20% off (BytePlus upstream only)</strong>：$3.76/1M tok (= $0.081216/s)（5秒 $0.40608 / 15秒 $1.21824）<br>Enterprise ends 2027-01-31 24:00 UTC+8; Individual ends 2027-01-14 24:00 UTC+8<br>upstream のみ 20% off（HiAPI・HopBase の価格ではない）。5 秒公式例 $0.508。<br><a href="https://docs.byteplus.com/en/docs/modelark/model-pricing" target="_blank" rel="noopener">出典リンク</a></td></tr>
+          <tr><td><strong>HiAPI</strong><br>Seedance 2.6 Flash</td><td><code>seedance-2.6-flash/text-to-video</code><br><code>seedance-2.6-flash/image-to-video</code><br><code>seedance-2.6-flash/reference-to-video</code></td><td>coming_soon（未公開・価格なし）</td><td>Not published (coming_soon)</td><td>N/A</td><td>N/A</td><td style="white-space:normal;">公開割引なし<br>3 ルート全て coming_soon・価格未公表。20% off 対象外（$0.361/s は標準 2.6 の値）。<br><a href="https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video" target="_blank" rel="noopener">出典リンク</a></td></tr>
+          <tr><td><strong>OpenRouter</strong><br>Seedance 2.6 &amp; 2.6 Flash</td><td><code>N/A</code></td><td>未掲載</td><td>N/A (0 Seedance models)</td><td>N/A</td><td>N/A</td><td style="white-space:normal;">公開割引なし<br>全 490 モデル中 Seedance は 0 件（2.6 / 2.6 Flash とも未掲載）。<br><a href="https://openrouter.ai/api/v1/models" target="_blank" rel="noopener">出典リンク</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout info">
+      <p><strong>HiAPI 20% off の期限：</strong><code>2026-12-26T04:13:24Z</code> まで（<strong>北京時間 2026-12-26 12:13:24 / 日本時間 13:13:24 JST</strong>）。折後 720p は <code>$0.2888/s</code>（5 秒 $1.444）ですが、Replicate リスト <code>$0.2527/s</code>（5 秒 $1.2635）よりまだ <strong>14.29% 高い</strong>点に注意してください。対象は 2.6 の t2v / i2v / r2v のみで、2.6 Flash は対象外です。</p>
+    </div>
+    <p>
+      <a class="cta-btn" href="https://api.hop-base.com/login?inv=d8cb8ays&amp;utm_source=github&amp;utm_medium=tool&amp;utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">HopBase コンソールを開く（利用可能は Seedance 2.5 / 2.0、2.6 は未提供） ↗</a>
+    </p>
+    <p class="note"><strong>最低チャージ額と手数料：</strong>生成料金とは別に、残高が不足する場合のカード自己入金は <strong>$10 (~$10.67 w/ card fee)</strong>（10 ドル残高に対し手数料 0.67 ドルで 10.67 ドル請求、2026-12-23 カード決済プレビュー時点）と表示されました。金額はアカウントや支払い方法により異なります。生成見積もりだけで最低入金額・手数料が不要になるわけではありません。</p>
+    <div class="disclosure">
+      <strong>紹介リンク・利益関係の開示：</strong>上のボタンはパートナー紹介リンク（<code>inv=d8cb8ays</code>）です。ご利用者の料金は変わりませんが、運営者に紹介報酬が支払われる場合があります。紹介コードなしの標準ログイン: <a href="https://api.hop-base.com/login" rel="noopener">https://api.hop-base.com/login</a>、公式料金ページ: <a href="https://hop-base.com/pricing" rel="noopener">https://hop-base.com/pricing</a>。
+    </div>
+  </section>
+<!-- SEEDANCE26_JA:END -->
 
   <section class="card" id="troubleshoot">
     <h2>6. 401・404 が出たらまずこれだけ見る</h2>
