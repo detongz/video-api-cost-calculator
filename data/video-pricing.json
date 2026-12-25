@@ -1154,11 +1154,11 @@
       }
     ],
     "partner_cta": {
-      "url": "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26",
+      "url": "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26",
       "label": "Open HopBase Console (Seedance 2.5 / 2.0 available now — no 2.6 yet)",
       "disclosure": "Partner / referral link (disclosed): the maintainer may earn a referral commission from HopBase at no extra cost to you; your list pricing is unchanged. Clean official pricing: https://hop-base.com/pricing. Clean link without referral code: https://api.hop-base.com/login",
       "top_up_short": "$10 (~$10.67 w/ card fee)",
-      "top_up_detail": "Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods vary by account; sign in to the console to check the live top-up page before paying: https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26"
+      "top_up_detail": "Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods vary by account; sign in to the console to check the live top-up page before paying: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26"
     },
     "sources": [
       "https://replicate.com/bytedance/seedance-2.6",

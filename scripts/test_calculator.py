@@ -33,7 +33,7 @@ import sync_pricing  # noqa: E402
 import video_cost  # noqa: E402
 
 EXPECTED_PARTNER_URL = (
-    "https://api.hop-base.com/login?inv=d8cb8ays"
+    "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
     "&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26"
 )
 
@@ -875,11 +875,13 @@ function bootOnce(search, storage) {
 
         def parse_q(href):
             from urllib.parse import parse_qs, urlsplit
-            self.assertTrue(href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"), "bad CTA prefix: " + href)
+            self.assertTrue(href.startswith("https://api.hop-base.com/login?tab=register&inv=d8cb8ays"), "bad CTA prefix: " + href)
             self.assertNotIn(bad_sub_a, href)
             self.assertNotIn(bad_sub_b, href)
             qs = parse_qs(urlsplit(href).query)
-            return {k: v[0] for k, v in qs.items()}
+            q = {k: v[0] for k, v in qs.items()}
+            self.assertEqual(q.get("tab"), "register")
+            return q
 
         v1 = out["visit1"]
         self.assertEqual(v1["setCount"], 1, "first_touch must be written exactly once")
@@ -961,8 +963,8 @@ function bootOnce(search, storage) {
                 href = a.get("href") or ""
                 if "inv=" in href:
                     self.assertTrue(
-                        href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
-                        "partner link must use exact console /login?inv= first param in {}: {}".format(rel, href),
+                        href.startswith("https://api.hop-base.com/login?tab=register&inv=d8cb8ays"),
+                        "partner link must use console /login?tab=register&inv= URL in {}: {}".format(rel, href),
                     )
                     self.assertIn("sponsored", (a.get("rel") or "").split())
                     self.assertIn("noopener", (a.get("rel") or "").split())
@@ -991,6 +993,9 @@ function bootOnce(search, storage) {
         self.assertIn(cmd, self.index_html)
         self.assertNotIn("//login", self.index_html)
         self.assertNotIn("hop-base.com/" + "?inv=", self.index_html)
+        self.assertIn("Check Terms → Google / GitHub 1-click", self.index_html)
+        self.assertIn("利用規約にチェック → Google / GitHub で登録", self.ja_html)
+        self.assertIn("Check Terms → Google / GitHub 1-click", (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
     def test_12_clean_login_and_no_recharge_links(self):
         from urllib.parse import parse_qs, urlsplit
 
@@ -999,7 +1004,7 @@ function bootOnce(search, storage) {
             txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
             self.assertNotIn("recharge", txt.lower(), rel + " must not contain any recharge direct-link or promo copy")
             self.assertNotIn("payment-epay", txt.lower(), rel + " must not contain payment-epay URLs")
-            for m in re.finditer(r"https://api\.hop-base\.com/login(?!\?inv=)", txt):
+            for m in re.finditer(r"https://api\.hop-base\.com/login(?![?/\w])", txt):
                 ctx = txt[max(0, m.start() - 80):m.start()].lower()
                 self.assertIn(
                     "clean link without referral code", ctx,
@@ -1018,7 +1023,7 @@ function bootOnce(search, storage) {
                     href = html.unescape(raw_href)
                     if "hop-base" in href:
                         self.assertTrue(
-                            href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
+                            href.startswith("https://api.hop-base.com/login?tab=register&inv=d8cb8ays"),
                             "{} <{}> quick link must go straight to inv console login: {}".format(rel, tag_name, href),
                         )
                         self.assertIn("utm_", href)
@@ -1043,11 +1048,12 @@ function bootOnce(search, storage) {
                     else:
                         cta_link_count += 1
                         self.assertTrue(
-                            href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
-                            "CTA login link must keep inv as first param: " + href,
+                            href.startswith("https://api.hop-base.com/login?tab=register&inv=d8cb8ays"),
+                            "CTA login link must keep tab=register and inv params: " + href,
                         )
                         qs = {k: v[0] for k, v in parse_qs(urlsplit(href).query).items()}
                         self.assertEqual(qs.get("inv"), "d8cb8ays")
+                        self.assertEqual(qs.get("tab"), "register")
                         self.assertTrue(qs.get("utm_source"), "static CTA missing utm_source")
                         self.assertTrue(qs.get("utm_medium"), "static CTA missing utm_medium")
                         self.assertTrue(qs.get("utm_campaign"), "static CTA missing utm_campaign")
@@ -1056,7 +1062,7 @@ function bootOnce(search, storage) {
 
                 if "btn" in " ".join(classes) and href.startswith("http"):
                     self.assertTrue(
-                        href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
+                        href.startswith("https://api.hop-base.com/login?tab=register&inv=d8cb8ays"),
                         "external button must point straight to inv login: " + href,
                     )
 
