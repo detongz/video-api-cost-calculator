@@ -176,7 +176,14 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(avail["unique_model_ids_total"], 179)
 
     def test_03_benchmark_exact_facts(self):
-        self.assertEqual(self.bench["competitor_prices_verified_at"], "2026-12-24")
+        self.assertEqual(self.catalog["fetched_at"], "2026-12-25")
+        self.assertEqual(self.bench["competitor_prices_verified_at"], "2026-12-25")
+        k45 = self.by_id["kling-v4-5-preview"]["rates"]
+        self.assertAlmostEqual(k45["1080p_silent_noref"], 0.22058823529411764, places=12)
+        self.assertAlmostEqual(k45["480p_silent_noref"], 0.05882352941176471, places=12)
+        s25_rates = self.by_id["dreamina-seedance-2-5-260628"]["rates"]
+        self.assertEqual(s25_rates["720p_no_ref"], 10.7)
+        self.assertEqual(s25_rates["1080p_no_ref"], 11.7)
         offers = {o["id"]: o for o in self.bench["offers"]}
         self.assertEqual(len(offers), 7)
 
@@ -218,11 +225,18 @@ class CalculatorTests(unittest.TestCase):
         self.assertAlmostEqual(bpf["promo"]["cost_15s_usd"], 3.76 * 324000 / 1e6, places=9)
 
         hif = offers["hiapi-seedance-2-6-flash"]
-        self.assertEqual(hif["status"], "coming_soon")
-        self.assertIsNone(hif["list_rate_per_s_usd"])
-        self.assertIsNone(hif["list_5s_usd"])
-        self.assertIsNone(hif["list_15s_usd"])
-        self.assertIsNone(hif["promo"])
+        self.assertEqual(hif["status"], "online")
+        self.assertEqual(hif["list_rate_per_s_usd"], 0.0907)
+        self.assertEqual(hif["list_5s_usd"], 0.4535)
+        self.assertEqual(hif["list_15s_usd"], 1.3605)
+        hp = hif["promo"]
+        self.assertEqual(hp["rate_per_s_usd"], 0.07256)
+        self.assertEqual(hp["cost_5s_usd"], 0.3628)
+        self.assertEqual(hp["cost_15s_usd"], 1.0884)
+        self.assertEqual(hp["expires_at_utc"], "2026-12-31T15:37:21Z")
+        self.assertEqual(hif["promo_url"], "https://hiapi.ai/en/promotions/seedance-2-6-flash-launch")
+        self.assertAlmostEqual(self.bench["summary"]["hiapi_flash_list_diff_vs_replicate_pct"], -10.64, places=2)
+        self.assertAlmostEqual(self.bench["summary"]["hiapi_flash_promo_diff_vs_replicate_pct"], -28.51, places=2)
 
         ort = offers["openrouter-seedance-2-6"]
         self.assertEqual(ort["status"], "not_listed")
@@ -466,7 +480,7 @@ process.stdout.write(JSON.stringify({ defaultRun: defaultRun, evilRun: evilRun }
         out = self._run_node_with_input(harness, app_js)
         d = out["defaultRun"]
         self.assertIn("39 Video Models", d["badge"])
-        self.assertIn("2026-12-24", d["badge"])
+        self.assertIn("2026-12-25", d["badge"])
         for mid in ("dreamina-seedance-2-5-260628", "dreamina-seedance-2-0-260128", "kling-v4", "wan3.0-video"):
             self.assertIn(mid, d["slotsHtml"])
         self.assertEqual(d["chartHtml"].count('class="chart-row"'), 4)
@@ -699,12 +713,12 @@ process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEst
                 for needle in (
                     "Seedance 2.6", "Seedance 2.6 Flash", "bytedance/seedance-2.6", "$0.2527/s",
                     "$0.361/s", "$0.2888/s", "$0.1015/s", "$1.2635", "$1.805", "$1.444",
-                    "14.29%", "2026-12-26T04:13:24Z", "coming_soon", "$10 (~$10.67 w/ card fee)",
-                    "Partner disclosure", "0 Seedance 2.6",
+                    "14.29%", "2026-12-26T04:13:24Z", "$0.0907/s", "$0.07256/s", "2026-12-31T15:37:21Z",
+                    "$10 (~$10.67 w/ card fee)", "Partner disclosure", "0 Seedance 2.6",
                 ):
                     self.assertIn(needle, visible_text, "no-JS visible text missing {}".format(needle))
             else:
-                for needle in ("2026-12-26T04:13:24Z", "$0.2527", "$0.2888", "coming_soon", "$10 (~$10.67 w/ card fee)"):
+                for needle in ("2026-12-26T04:13:24Z", "$0.2527", "$0.2888", "$0.0907/s", "$0.07256/s", "2026-12-31T15:37:21Z", "$10 (~$10.67 w/ card fee)"):
                     self.assertIn(needle, visible_text)
 
         # README & llms FAQ / link basics
@@ -717,6 +731,266 @@ process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEst
                 url = m.group(1)
                 if not url.startswith(("http", "#")):
                     self.assertTrue((REPO_ROOT / url.split("#", 1)[0]).exists(), "broken md link {} in {}".format(url, rel))
+
+    def test_10_first_touch_attribution_and_cta_passthrough(self):
+        scripts = re.findall(r"<script>\s*(.*?)\s*</script>", self.index_html, flags=re.S)
+        app_js = scripts[-1]
+
+        static_hrefs = [
+            html.unescape(m.group(1))
+            for m in re.finditer(r'<a\b[^>]*\bhref="([^"]+)"', self.index_html)
+        ]
+        inv_hrefs = [h for h in static_hrefs if "api.hop-base.com/login" in h and "inv=" in h]
+        plain_login_hrefs = [h for h in static_hrefs if h == "https://api.hop-base.com/login"]
+        self.assertGreaterEqual(len(inv_hrefs), 3)
+        self.assertGreaterEqual(len(plain_login_hrefs), 1)
+
+        harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const appJs = fs.readFileSync(0, 'utf8');
+const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+const initialHrefs = JSON.parse(process.argv[2]);
+
+function makeStorage(initialData, throwOnWrite) {
+  const data = Object.assign({}, initialData || {});
+  const counters = { get: 0, set: 0 };
+  return {
+    counters: counters,
+    data: data,
+    getItem: function(k) { counters.get++; return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+    setItem: function(k, v) {
+      if (throwOnWrite) throw new Error('SecurityError: storage blocked');
+      counters.set++;
+      data[k] = String(v);
+    }
+  };
+}
+
+function bootOnce(search, storage) {
+  const els = {};
+  const listeners = {};
+  const copied = [];
+  const anchors = initialHrefs.map(function(h) {
+    return {
+      attrs: { href: h },
+      getAttribute: function(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; },
+      setAttribute: function(k, v) { this.attrs[k] = String(v); }
+    };
+  });
+  function mkEl(id) {
+    return {
+      id: id, innerHTML: '', textContent: '', value: '', disabled: false,
+      style: {},
+      classList: { toggle: function(){}, add: function(){}, remove: function(){} },
+      addEventListener: function(type, fn) { listeners[id + ':' + type] = fn; },
+      getAttribute: function(){ return null; },
+      setAttribute: function(){},
+      hasAttribute: function(){ return false; },
+      closest: function(){ return null; },
+      scrollIntoView: function(){},
+      select: function(){}
+    };
+  }
+  const document = {
+    getElementById: function(id) {
+      if (!els[id]) els[id] = mkEl(id);
+      return els[id];
+    },
+    querySelectorAll: function(sel) {
+      if (sel === 'a[href*="api.hop-base.com/login"]') return anchors;
+      return [];
+    },
+    createElement: function(tag){ return mkEl('created-' + tag); },
+    execCommand: function(){ return false; },
+    body: { appendChild: function(){}, removeChild: function(){} }
+  };
+  els['embedded-pricing-data'] = mkEl('embedded-pricing-data');
+  els['embedded-pricing-data'].textContent = JSON.stringify(catalog);
+
+  const windowObj = {
+    location: { protocol: 'file:', search: search || '', pathname: '/video-api-cost-calculator/', href: 'https://detongz.github.io/video-api-cost-calculator/' + (search || '') },
+    history: { replaceState: function(){} },
+    localStorage: storage
+  };
+  const sandbox = {
+    window: windowObj,
+    document: document,
+    navigator: { clipboard: { writeText: function(t) { copied.push(t); return Promise.resolve(); } } },
+    URLSearchParams: URLSearchParams,
+    console: console,
+    setTimeout: function(){ return 0; },
+    isNaN: isNaN,
+    parseFloat: parseFloat,
+    parseInt: parseInt,
+    Number: Number,
+    Math: Math,
+    JSON: JSON
+  };
+  vm.runInNewContext(appJs, sandbox, { timeout: 5000 });
+
+  if (listeners['btn-copy-models-check:click']) {
+    const btnEl = els['btn-copy-models-check'];
+    listeners['btn-copy-models-check:click'].call(btnEl);
+  }
+
+  const invFinal = [];
+  const nonInvFinal = [];
+  for (const a of anchors) {
+    const h = a.getAttribute('href');
+    if ((a.attrs._orig || initialHrefs[anchors.indexOf(a)]).indexOf('inv=') !== -1) invFinal.push(h);
+    else nonInvFinal.push(h);
+  }
+  return new Promise(function(resolve) {
+    Promise.resolve().then(function() {
+      resolve({
+        storedRaw: storage.data['first_touch'],
+        setCount: storage.counters.set,
+        invFinal: invFinal,
+        nonInvFinal: nonInvFinal,
+        copied: copied,
+        modelsCmdText: els['models-check-cmd'].textContent,
+        replacedUrl: null
+      });
+    });
+  });
+}
+
+(async function() {
+  const results = {};
+  const sharedStorage = makeStorage(null, false);
+  results.visit1 = await bootOnce('?utm_source=x&utm_medium=cpc&utm_campaign=s26&utm_content=ad1&idea=ideaA&hook=hookB&models=dreamina-seedance-2-5-260628&sec=5', sharedStorage);
+  results.visit2 = await bootOnce('?utm_source=should_not_win&idea=other', sharedStorage);
+  results.noParams = await bootOnce('', makeStorage(null, false));
+  results.partial = await bootOnce('?hook=h-only', makeStorage(null, false));
+  results.blockedStorage = await bootOnce('?utm_source=private', makeStorage(null, true));
+  process.stdout.write(JSON.stringify(results));
+})().catch(function(e) { console.error(e && e.stack || e); process.exit(1); });
+"""
+        out = self._run_node_with_input_json_arg(harness, app_js, static_hrefs)
+
+        keys = ("utm_source", "utm_medium", "utm_campaign", "utm_content", "idea", "hook")
+        bad_sub_a = "//login"
+        bad_sub_b = "hop-base.com/" + "?inv="
+
+        def parse_q(href):
+            from urllib.parse import parse_qs, urlsplit
+            self.assertTrue(href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"), "bad CTA prefix: " + href)
+            self.assertNotIn(bad_sub_a, href)
+            self.assertNotIn(bad_sub_b, href)
+            qs = parse_qs(urlsplit(href).query)
+            return {k: v[0] for k, v in qs.items()}
+
+        v1 = out["visit1"]
+        self.assertEqual(v1["setCount"], 1, "first_touch must be written exactly once")
+        t1 = json.loads(v1["storedRaw"])
+        expected1 = {
+            "utm_source": "x", "utm_medium": "cpc", "utm_campaign": "s26",
+            "utm_content": "ad1", "idea": "ideaA", "hook": "hookB",
+        }
+        for k, val in expected1.items():
+            self.assertEqual(t1[k], val)
+        self.assertEqual(len(v1["invFinal"]), len(inv_hrefs))
+        for h in v1["invFinal"]:
+            q = parse_q(h)
+            self.assertEqual(q["inv"], "d8cb8ays")
+            for k, val in expected1.items():
+                self.assertEqual(q.get(k), val, "CTA missing {} in {}".format(k, h))
+            self.assertNotIn("models", q)
+        self.assertIn("https://api.hop-base.com/login", v1["nonInvFinal"], "clean non-inv login link must stay untouched")
+        self.assertEqual(v1["copied"], ["curl -sS https://api.hop-base.com/v1/models -H \"Authorization: Bearer $HOPBASE_API_KEY\""])
+        self.assertIn("https://api.hop-base.com/v1/models", v1["modelsCmdText"])
+        self.assertNotIn("/video/generate", v1["modelsCmdText"])
+
+        v2 = out["visit2"]
+        self.assertEqual(v2["setCount"], 1, "returning visit must NOT call setItem again (total writes across both visits stays 1)")
+        t2 = json.loads(v2["storedRaw"])
+        self.assertEqual(t2, t1, "first_touch stored object changed on second visit")
+        for h in v2["invFinal"]:
+            q = parse_q(h)
+            self.assertEqual(q["utm_source"], "x")
+            self.assertEqual(q["idea"], "ideaA")
+
+        v0 = out["noParams"]
+        self.assertEqual(v0["setCount"], 1)
+        t0 = json.loads(v0["storedRaw"])
+        for k in keys:
+            self.assertEqual(t0[k], "unknown")
+        for h in v0["invFinal"]:
+            q = parse_q(h)
+            for k in keys:
+                self.assertEqual(q.get(k), "unknown")
+
+        vp = out["partial"]
+        tp = json.loads(vp["storedRaw"])
+        self.assertEqual(tp["hook"], "h-only")
+        for k in keys:
+            if k != "hook":
+                self.assertEqual(tp[k], "unknown")
+        for h in vp["invFinal"]:
+            q = parse_q(h)
+            self.assertEqual(q["hook"], "h-only")
+            self.assertEqual(q["utm_source"], "unknown")
+
+        vb = out["blockedStorage"]
+        self.assertEqual(vb["setCount"], 0, "blocked storage must fail closed without crashing")
+        for h in vb["invFinal"]:
+            q = parse_q(h)
+            self.assertEqual(q["utm_source"], "private")
+
+    def _run_node_with_input_json_arg(self, harness, stdin_text, arg_json):
+        node_bin = shutil.which("node")
+        self.assertIsNotNone(node_bin, "node binary not found")
+        proc = subprocess.run(
+            [node_bin, "-e", harness, str(self.catalog_path), json.dumps(arg_json)],
+            input=stdin_text, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(proc.returncode, 0, "node harness failed:\n" + proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_11_pricing_formula_and_preflight_funnel_visible(self):
+        self.assertIn("first_touch", self.index_html)
+        self.assertIn("localStorage", self.index_html)
+        self.assertIn('FIRST_TOUCH_STORAGE_KEY = "first_touch"', self.index_html)
+        self.assertIn("first_touch", self.ja_html)
+
+        for rel, html_text in (("index.html", self.index_html), ("ja/index.html", self.ja_html)):
+            p = PageInspector()
+            p.feed(html_text)
+            for a in p.links:
+                href = a.get("href") or ""
+                if "inv=" in href:
+                    self.assertTrue(
+                        href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
+                        "partner link must use exact console /login?inv= first param in {}: {}".format(rel, href),
+                    )
+                    self.assertIn("sponsored", (a.get("rel") or "").split())
+                    self.assertIn("noopener", (a.get("rel") or "").split())
+
+        p = PageInspector()
+        p.feed(self.index_html)
+        visible_text = norm_ws(html.unescape(" ".join(p.visible_chunks)))
+        for needle in (
+            "2026-12-25",
+            "list_price × group_multiplier",
+            "HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison",
+            "一键复制 0 计费 GET /v1/models 自检命令",
+            "防二扣提醒（盲重试=2×扣费）",
+            "盲重试=2×扣费",
+        ):
+            self.assertIn(needle, visible_text, "visible no-JS text missing: " + needle)
+
+        self.assertIn('id="pricing-formula-note"', self.index_html)
+        self.assertIn('id="results-next-step"', self.index_html)
+        self.assertIn('id="btn-copy-models-check"', self.index_html)
+        self.assertIn('id="models-check-cmd"', self.index_html)
+        self.assertLess(self.index_html.index('id="slots-grid"'), self.index_html.index('id="results-next-step"'))
+        self.assertLess(self.index_html.index('id="results-next-step"'), self.index_html.index('id="catalog"'))
+
+        cmd = "curl -sS https://api.hop-base.com/v1/models -H \"Authorization: Bearer $HOPBASE_API_KEY\""
+        self.assertIn(cmd, self.index_html)
+        self.assertNotIn("//login", self.index_html)
+        self.assertNotIn("hop-base.com/" + "?inv=", self.index_html)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,16 @@
 {
   "schema_version": "1.0",
-  "fetched_at": "2026-12-24",
+  "fetched_at": "2026-12-25",
   "currency": "USD",
   "source_api": "https://api.hop-base.com/api/v1/models/pricing",
   "official_pricing_page": "https://hop-base.com/pricing",
   "notes": {
-    "per_second": "Exact official list price in USD per output second. Formula: duration_seconds * rate_per_second.",
+    "price_formula": "list_price × group_multiplier (calculator displays list_price at group_multiplier = 1.0; actual group discount is shown in the signed-in Model Plaza)",
+    "price_verified_at": "2026-12-25",
+    "per_second": "Exact official list price in USD per output second. List formula: duration_seconds * rate_per_second (charged = list_price × group_multiplier).",
     "per_million_video_tokens": "Official list price in USD per 1,000,000 video tokens (Seedance). Exact formula: usage.completion_tokens / 1,000,000 * rate_per_1m_tokens. HopBase / ByteDance benchmark for 480p/720p standard clips is ~309,000 tokens per 15s (~20,600 tokens/s); 1080p and 4K consume more tokens per second and have no fixed published per-second multiplier.",
     "seedance_benchmark_tokens_per_15s_480p_720p": 309000,
-    "seedance_2_6_benchmark_scope": "seedance_2_6_market_benchmark holds external Replicate / HiAPI / BytePlus benchmark prices verified on 2026-12-24. They are NOT HopBase models and are excluded from `models` and `model_count`."
+    "seedance_2_6_benchmark_scope": "seedance_2_6_market_benchmark holds external Replicate / HiAPI / BytePlus benchmark prices verified on 2026-12-25. They are NOT HopBase models and are excluded from `models` and `model_count`."
   },
   "model_count": 39,
   "models": [
@@ -826,8 +828,8 @@
     }
   ],
   "seedance_2_6_market_benchmark": {
-    "benchmark_id": "seedance-2.6-market-2026-12-24",
-    "competitor_prices_verified_at": "2026-12-24",
+    "benchmark_id": "seedance-2.6-market-2026-12-25",
+    "competitor_prices_verified_at": "2026-12-25",
     "currency": "USD",
     "scope": "External competitor and BytePlus upstream list prices for Seedance 2.6 and Seedance 2.6 Flash. These entries are benchmarks ONLY, not HopBase models, and are never merged into `models`.",
     "basis": {
@@ -839,7 +841,7 @@
       "rounding_note": "Per-second gateway rates are shown as published; BytePlus per-token costs are exact to 4+ decimals and cross-checked against official 5s examples ($1.264 and $0.508)."
     },
     "hopbase_availability": {
-      "checked_at": "2026-12-24",
+      "checked_at": "2026-12-25",
       "source_api": "https://api.hop-base.com/api/v1/models/pricing",
       "listed_on_hopbase": false,
       "model_count": 0,
@@ -921,8 +923,8 @@
           "expires_at_utc": "2026-12-26T04:13:24Z",
           "starts_at_utc": "2026-12-19T04:13:24Z",
           "expiry_display": "Expires 2026-12-26T04:13:24Z (2026-12-26 12:13:24 BJT / UTC+8)",
-          "window_text": "2026-12-19T04:13:24Z to 2026-12-26T04:13:24Z (<time> tags 2026-12-19T04:13:24.000Z / 2026-12-26T04:13:24.000Z); badge text says 'Ends 2026-12-26'. Beijing cutoff: 2026-12-26 12:13:24 (UTC+8).",
-          "scope_note": "Covers seedance-2.6 t2v / i2v / r2v only — does NOT cover 2.6 Flash."
+          "window_text": "2026-12-19T04:13:24Z to 2026-12-26T04:13:24Z (<time> tags 2026-12-19T04:13:24.000Z / 2026-12-26T04:13:24.000Z); promo page range text 'Dec 19, 2026 - Dec 26, 2026'. Beijing cutoff: 2026-12-26 12:13:24 (UTC+8).",
+          "scope_note": "Covers seedance-2.6 t2v / i2v / r2v only — Flash has its own separate 20% off promo."
         },
         "other_tiers": "List 1080p $0.8888/s, 4K $1.4442/s; 20% off 1080p $0.71104/s, 4K $1.15536/s. All 3 routes online in models.json (pricing.from = 0.361 USD/s; $1 = 2,000 credits).",
         "notes": "List is +42.86% above Replicate list; even after 20% off, $0.2888/s is still +14.29% above Replicate's $0.2527/s list (+$0.1805 per 5s, +$0.5415 per 15s). reference-to-video also bills input reference video seconds (output + reference duration, <=30s cap); no-reference comparison uses t2v rate.",
@@ -1025,20 +1027,33 @@
           "seedance-2.6-flash/image-to-video",
           "seedance-2.6-flash/reference-to-video"
         ],
-        "status": "coming_soon",
+        "status": "online",
         "role": "competitor_gateway",
-        "price_unit": null,
-        "list_rate_display": "Not published (coming_soon)",
-        "list_rate_per_s_usd": null,
-        "list_5s_usd": null,
-        "list_15s_usd": null,
-        "list_5s_display": "N/A",
-        "list_15s_display": "N/A",
-        "promo": null,
-        "other_tiers": "Not published (input: [] in models.json, no pricing spec table on model pages).",
-        "notes": "All 3 Flash routes are availability='coming_soon' (page badge 'Coming soon'), no pricing field in models.json. HiAPI's 20% off promo explicitly excludes Flash. The $0.361/sec card shown in 'related models' is standard 2.6, NOT Flash pricing.",
+        "price_unit": "second",
+        "list_rate_display": "$0.0907/s",
+        "list_rate_per_s_usd": 0.0907,
+        "list_5s_usd": 0.4535,
+        "list_15s_usd": 1.3605,
+        "list_5s_display": "$0.4535",
+        "list_15s_display": "$1.3605",
+        "promo": {
+          "label": "20% off (Seedance 2.6 Flash Launch)",
+          "rate_display": "$0.07256/s",
+          "rate_per_s_usd": 0.07256,
+          "cost_5s_usd": 0.3628,
+          "cost_15s_usd": 1.0884,
+          "cost_5s_display": "$0.3628",
+          "cost_15s_display": "$1.0884",
+          "expires_at_utc": "2026-12-31T15:37:21Z",
+          "starts_at_utc": "2026-12-24T15:37:21Z",
+          "expiry_display": "Expires 2026-12-31T15:37:21Z (2026-12-31 23:37:21 BJT / UTC+8)",
+          "window_text": "2026-12-24T15:37:21Z to 2026-12-31T15:37:21Z (<time> tags 2026-12-24T15:37:21.000Z / 2026-12-31T15:37:21.000Z; promo page range text 'Dec 24, 2026 - Dec 31, 2026'). Beijing cutoff: 2026-12-31 23:37:21 (UTC+8).",
+          "scope_note": "Covers all 3 HiAPI Seedance 2.6 Flash routes (t2v / i2v / r2v) at 20% off; separate from the standard 2.6 promo."
+        },
+        "other_tiers": "List 480p $0.0577/s, 1080p $0.1962/s; 20% off 480p $0.04616/s, 1080p $0.15696/s. r2v with reference video URLs list $0.0352/$0.059/$0.117 (20% off $0.02816/$0.0472/$0.0936). models.json pricing.from ($0.0577 t2v/i2v, $0.0352 r2v) is the starting tier, not 720p.",
+        "notes": "NEW vs 2026-12-24 baseline: all 3 Flash routes moved from coming_soon to online (native 1080p, 4–30s; -1 auto duration at 720p only; changelog 2026-12-24T15:34:42Z). Even list $0.0907/s is 10.64% below Replicate Flash $0.1015/s; with 20% off, $0.07256/s is 28.51% below Replicate list (5s saves $0.1447, 15s saves $0.4341); 1080p promo $0.15696/s is 23.10% below Replicate 1080p $0.2041/s.",
         "source_url": "https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video",
-        "promo_url": null
+        "promo_url": "https://hiapi.ai/en/promotions/seedance-2-6-flash-launch"
       },
       {
         "id": "openrouter-seedance-2-6",
@@ -1058,7 +1073,7 @@
         "list_15s_display": "N/A",
         "promo": null,
         "other_tiers": "N/A",
-        "notes": "GET https://openrouter.ai/api/v1/models returned 490 models on 2026-12-24; case-insensitive search of id and name for 'seedance' matched 0. Neither Seedance 2.6 nor 2.6 Flash is listed on OpenRouter.",
+        "notes": "GET https://openrouter.ai/api/v1/models returned 489 models on 2026-12-25; case-insensitive search of id and name for 'seedance' matched 0. Neither Seedance 2.6 nor 2.6 Flash is listed on OpenRouter.",
         "source_url": "https://openrouter.ai/api/v1/models",
         "promo_url": null
       }
@@ -1067,15 +1082,18 @@
       "seedance_2_6_list_range_per_s_display": "$0.2527–$0.361/s",
       "seedance_2_6_list_range_5s_display": "$1.2635 – $1.805",
       "seedance_2_6_list_range_15s_display": "$3.7905 – $5.415",
-      "seedance_2_6_effective_lowest_note": "Even counting limited-time promos as current out-of-pocket price, the lowest 5s 720p price is still Replicate's $1.2635 list (HiAPI promo $1.444 is higher).",
-      "seedance_2_6_flash_list_range_5s_display": "$0.5075 – $0.5076",
-      "seedance_2_6_flash_list_range_15s_display": "$1.5225 – $1.5228",
+      "seedance_2_6_effective_lowest_note": "For standard Seedance 2.6, even counting limited-time promos as current out-of-pocket price, the lowest 5s 720p price is still Replicate's $1.2635 list (HiAPI promo $1.444 is higher).",
+      "seedance_2_6_flash_list_range_per_s_display": "$0.0907–$0.10152/s (720p equivalent)",
+      "seedance_2_6_flash_list_range_5s_display": "$0.4535 – $0.5076",
+      "seedance_2_6_flash_list_range_15s_display": "$1.3605 – $1.5228",
       "hiapi_list_markup_over_replicate_pct": 42.86,
       "hiapi_promo_markup_over_replicate_pct": 14.29,
+      "hiapi_flash_list_diff_vs_replicate_pct": -10.64,
+      "hiapi_flash_promo_diff_vs_replicate_pct": -28.51,
       "key_takeaways": [
-        "HiAPI 20% off is real (-20% off its own $0.361/s list to $0.2888/s) but still 14.29% pricier than Replicate list ($0.2527/s); expires 2026-12-26T04:13:24Z (2026-12-26 12:13 BJT).",
-        "Seedance 2.6 Flash is live on Replicate at $0.1015/s (5s $0.5075, 15s $1.5225); HiAPI Flash is coming_soon with no price; OpenRouter has 0 Seedance models.",
-        "Upstream BytePlus 2.6 Flash list ($4.70/1M tok, 5s $0.5076) is 32.86% cheaper than HopBase's existing overseas Seedance 2.5 Flash ($7.00/1M tok, 5s $0.7560 at 108,000 tok), while standard 2.6 ($11.70/1M) is only ~9.34% above 2.5 ($10.70/1M, 5s $1.1556)."
+        "Standard Seedance 2.6: HiAPI 20% off ($0.361/s -> $0.2888/s) is still 14.29% pricier than Replicate list ($0.2527/s); expires 2026-12-26T04:13:24Z (2026-12-26 12:13 BJT).",
+        "HiAPI Seedance 2.6 Flash is NEWLY online (was coming_soon on 12/24): 720p list $0.0907/s is already 10.64% below Replicate Flash $0.1015/s, and its separate 20% off promo ($0.07256/s) is 28.51% below Replicate until 2026-12-31T15:37:21Z (2026-12-31 23:37 BJT).",
+        "HopBase serves Seedance 2.0 / 2.5 only (0 Seedance 2.6 IDs); OpenRouter has 0 Seedance models (0 of 489); BytePlus upstream promos are not available on HopBase or HiAPI."
       ]
     },
     "hopbase_currently_available_alternatives": [
@@ -1146,6 +1164,7 @@
       "https://replicate.com/bytedance/seedance-2.6",
       "https://replicate.com/bytedance/seedance-2.6-flash",
       "https://hiapi.ai/en/promotions/seedance-2-6-launch",
+      "https://hiapi.ai/en/promotions/seedance-2-6-flash-launch",
       "https://hiapi.ai/en/models/seedance-2.6-text-to-video",
       "https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video",
       "https://hiapi.ai/docs/models.json",

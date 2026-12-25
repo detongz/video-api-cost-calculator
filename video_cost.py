@@ -246,7 +246,7 @@ def main():
     parser.add_argument(
         "--market-seedance26",
         action="store_true",
-        help="Print the 2026-12-24 verified Seedance 2.6 / 2.6 Flash external market benchmark (Replicate/HiAPI/BytePlus); never treats them as HopBase models.",
+        help="Print the 2026-12-25 verified Seedance 2.6 / 2.6 Flash external market benchmark (Replicate/HiAPI/BytePlus); never treats them as HopBase models.",
     )
     parser.add_argument(
         "--live",

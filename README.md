@@ -1,6 +1,6 @@
 # AI Video API Cost Calculator
 
-Compare live official USD list prices across **39 HopBase AI video generation APIs** — **ByteDance Seedance 2.5 / 2.0** (**no Seedance 2.6 on HopBase yet**), **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, **Alibaba Wan 3.0 / HappyWan / HappyHorse 1.1**, and **MiniMax Hailuo H3** — plus a verified **2026-12-24 Seedance 2.6 / 2.6 Flash competitor market benchmark** (Replicate, HiAPI, BytePlus upstream) in your browser, terminal, or JSON dataset.
+Compare live official USD list prices across **39 HopBase AI video generation APIs** — **ByteDance Seedance 2.5 / 2.0** (**no Seedance 2.6 on HopBase yet**), **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, **Alibaba Wan 3.0 / HappyWan / HappyHorse 1.1**, and **MiniMax Hailuo H3** — plus a verified **2026-12-25 Seedance 2.6 / 2.6 Flash competitor market benchmark** (Replicate, HiAPI, BytePlus upstream) in your browser, terminal, or JSON dataset.
 
 **Live Calculator (GitHub Pages):** https://detongz.github.io/video-api-cost-calculator/  
 **Machine-Readable Summary (`llms.txt`):** [`llms.txt`](llms.txt) · **Structured JSON:** [`data/video-pricing.json`](data/video-pricing.json)  
@@ -10,7 +10,7 @@ Compare live official USD list prices across **39 HopBase AI video generation AP
 
 ## December 2026 Seedance 2.5 vs Kling 4.0 vs Wan 3.0 API Pricing & Billing Units
 
-Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-24`** (39 HopBase video models: 29 per-second, 10 per-1M-video-tokens; Seedance 2.6 IDs on HopBase: **0**). All figures are unmodified official USD list prices.
+Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-25`** (39 HopBase video models: 29 per-second, 10 per-1M-video-tokens; Seedance 2.6 IDs on HopBase: **0**). All figures are unmodified official USD list prices.
 
 <!-- README_CATALOG_TABLE:START -->
 | Model ID | Family | Billing Unit | Live Official Tier Rates (USD) | Est. 10s @ Default Tier | Endpoint Path (Gotcha) |
@@ -63,9 +63,9 @@ Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`
 ---
 
 <!-- SEEDANCE26:START -->
-## Seedance 2.6 & 2.6 Flash API Pricing — Verified Market Benchmark (2026-12-24)
+## Seedance 2.6 & 2.6 Flash API Pricing — Verified Market Benchmark (2026-12-25)
 
-> **HopBase availability (re-checked via `GET https://api.hop-base.com/api/v1/models/pricing` on 2026-12-24): 0 Seedance 2.6 / 2.6 Flash model IDs.** HopBase currently sells **Seedance 2.0, 2.5, and 2.5 Flash** only (12 Seedance IDs including 2 SR upscalers; 179 unique model IDs overall). **Do NOT top up on HopBase expecting to call Seedance 2.6** — for 2.6 today use Replicate or HiAPI below. `seedance_2_6_market_benchmark` in [`data/video-pricing.json`](data/video-pricing.json) stores this benchmark separately from `models` so neither the calculator nor the CLI ever emits a 2.6 call against HopBase.
+> **HopBase availability (re-checked via `GET https://api.hop-base.com/api/v1/models/pricing` on 2026-12-25): 0 Seedance 2.6 / 2.6 Flash model IDs.** HopBase currently sells **Seedance 2.0, 2.5, and 2.5 Flash** only (12 Seedance IDs including 2 SR upscalers; 179 unique model IDs overall). **Do NOT top up on HopBase expecting to call Seedance 2.6** — for 2.6 today use Replicate or HiAPI below. `seedance_2_6_market_benchmark` in [`data/video-pricing.json`](data/video-pricing.json) stores this benchmark separately from `models` so neither the calculator nor the CLI ever emits a 2.6 call against HopBase.
 
 **Comparable basis (5s / 15s, 720p, no video reference input):** BytePlus official formula `tokens = (input_video_s + output_s) × W × H × fps ÷ 1024` with `1280×720` at `24 fps` gives **21,600 tokens/s** (`5s = 108,000` tokens, `15s = 324,000` tokens). Cross-checked against BytePlus official 5s examples (`$1.264` for 2.6, `$0.508` for 2.6 Flash) and Replicate published per-second prices. All figures are official USD list prices before group multipliers; limited-time promos are shown in their own column.
 
@@ -76,17 +76,19 @@ Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`
 | BytePlus ModelArk (official upstream anchor) (Seedance 2.6) | `dreamina-seedance-2-6-261215` | online *(upstream anchor)* | `$11.70/1M tok (= $0.25272/s @ 21,600 tok/s)` | $1.2636 (official 5s example $1.264) | $3.7908 | None | No video input list: 1080p $12.80/1M tok, 4K $5.20/1M tok (per-1M-token rate differs by resolution because token consumption scales with pixels). With video input list: 720p $7.00, 1080p $7.70, 4K $3.20 /1M tok. Upstream official USD token list anchor (not a reseller gateway). No video input = $11.70/1M tokens; official 5s example $1.264/video and $0.253/s cross-check the 21,600 tok/s formula. No list discount on standard 2.6. [Source](https://docs.byteplus.com/en/docs/modelark/model-pricing) |
 | Replicate (Seedance 2.6 Flash) | `bytedance/seedance-2.6-flash` | online | `$0.1015/s` | $0.5075 | $1.5225 | None | non_video_in 1080p $0.2041/s (no 4K tier); video_in 720p $0.4234/s, 1080p $0.8506/s. Resolution enum: 720p (default), 1080p. Official model on Replicate, non_video_in per output second; duration 4–30s (or -1). No public discount (current_description: null). [Source](https://replicate.com/bytedance/seedance-2.6-flash) |
 | BytePlus ModelArk (official upstream anchor) (Seedance 2.6 Flash) | `dreamina-seedance-2-6-flash-261215` | online *(upstream anchor)* | `$4.70/1M tok (= $0.10152/s @ 21,600 tok/s)` | $0.5076 (official 5s example $0.508) | $1.5228 | **Limited-time 20% off (BytePlus upstream only)**: `$3.76/1M tok (= $0.081216/s)` (5s `$0.40608`, 15s `$1.21824`) — Enterprise ends 2027-01-31 24:00 UTC+8; Individual ends 2027-01-14 24:00 UTC+8 | No video input list (original price): 480p $5.20, 1080p $4.20 /1M tok (20% off $4.16 and $3.36); with video input list: 480p $3.20, 720p $2.80, 1080p $2.50 /1M tok. Upstream official list anchor. List 720p is $4.70/1M tok (official 5s example $0.508/video, $0.102/s); 20% off brings 720p to $3.76/1M tok. Upstream promo prices are NOT available via HopBase or HiAPI. [Source](https://docs.byteplus.com/en/docs/modelark/model-pricing) |
-| HiAPI (Seedance 2.6 Flash) | `seedance-2.6-flash/text-to-video`<br>`seedance-2.6-flash/image-to-video`<br>`seedance-2.6-flash/reference-to-video` | coming_soon | `Not published (coming_soon)` | N/A | N/A | None | Not published (input: [] in models.json, no pricing spec table on model pages). All 3 Flash routes are availability='coming_soon' (page badge 'Coming soon'), no pricing field in models.json. HiAPI's 20% off promo explicitly excludes Flash. The $0.361/sec card shown in 'related models' is standard 2.6, NOT Flash pricing. [Source](https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video) |
-| OpenRouter (Seedance 2.6 & 2.6 Flash) | N/A | not_listed | `N/A (0 Seedance models)` | N/A | N/A | None | N/A GET https://openrouter.ai/api/v1/models returned 490 models on 2026-12-24; case-insensitive search of id and name for 'seedance' matched 0. Neither Seedance 2.6 nor 2.6 Flash is listed on OpenRouter. [Source](https://openrouter.ai/api/v1/models) |
+| HiAPI (Seedance 2.6 Flash) | `seedance-2.6-flash/text-to-video`<br>`seedance-2.6-flash/image-to-video`<br>`seedance-2.6-flash/reference-to-video` | online | `$0.0907/s` | $0.4535 | $1.3605 | **20% off (Seedance 2.6 Flash Launch)**: `$0.07256/s` (5s `$0.3628`, 15s `$1.0884`) — Expires 2026-12-31T15:37:21Z (2026-12-31 23:37:21 BJT / UTC+8) | List 480p $0.0577/s, 1080p $0.1962/s; 20% off 480p $0.04616/s, 1080p $0.15696/s. r2v with reference video URLs list $0.0352/$0.059/$0.117 (20% off $0.02816/$0.0472/$0.0936). models.json pricing.from ($0.0577 t2v/i2v, $0.0352 r2v) is the starting tier, not 720p. NEW vs 2026-12-24 baseline: all 3 Flash routes moved from coming_soon to online (native 1080p, 4–30s; -1 auto duration at 720p only; changelog 2026-12-24T15:34:42Z). Even list $0.0907/s is 10.64% below Replicate Flash $0.1015/s; with 20% off, $0.07256/s is 28.51% below Replicate list (5s saves $0.1447, 15s saves $0.4341); 1080p promo $0.15696/s is 23.10% below Replicate 1080p $0.2041/s. [Source](https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video) · [Promo terms](https://hiapi.ai/en/promotions/seedance-2-6-flash-launch) |
+| OpenRouter (Seedance 2.6 & 2.6 Flash) | N/A | not_listed | `N/A (0 Seedance models)` | N/A | N/A | None | N/A GET https://openrouter.ai/api/v1/models returned 489 models on 2026-12-25; case-insensitive search of id and name for 'seedance' matched 0. Neither Seedance 2.6 nor 2.6 Flash is listed on OpenRouter. [Source](https://openrouter.ai/api/v1/models) |
 
-### HiAPI 20% Off Window vs. Replicate (12/24–12/26 Promo Check)
+### HiAPI 20% Off Windows vs. Replicate (2026-12-25 Promo Check)
 
-- **Exact expiry:** `2026-12-26T04:13:24Z` = **2026-12-26 12:13:24 Beijing time (UTC+8)** (HiAPI `<time>` tag `2026-12-26T04:13:24.000Z`; badge text `Ends 2026-12-26`; window `2026-12-19T04:13:24Z` to `2026-12-26T04:13:24Z`).
-- **List price:** HiAPI 720p `$0.361/s` (5s `$1.805`, 15s `$5.415`) is **+42.86%** above Replicate `non_video_in` `$0.2527/s` (5s `$1.2635`, 15s `$3.7905`).
-- **20% off price:** HiAPI 720p `$0.2888/s` (5s `$1.444`, 15s `$4.332`) is **still +14.29% above Replicate list** (`+$0.1805`/5s, `+$0.5415`/15s).
-- **2.6 competitor list-price range (excl. promos):** **`$0.2527–$0.361/s`**, **5s `$1.2635–$1.805`**, **15s `$3.7905–$5.415`**. Including promos, the lowest 5s price customers can actually pay is still Replicate's `$1.2635` (HiAPI promo `$1.444` is higher).
-- **Scope & billing gotchas:** Promo covers `seedance-2.6` text/image/reference-to-video only (**excludes Flash**). HiAPI `reference-to-video` bills `output duration + total reference video duration` (capped at 30s); Replicate 2.6 has **no 1080p tier** (`720p` or `4k` only, unlike HiAPI/BytePlus).
-- **2.6 Flash market:** Replicate `bytedance/seedance-2.6-flash` is live at **`$0.1015/s`** (5s **`$0.5075`**, 15s **`$1.5225`**, no public discount; 1080p `$0.2041/s`). HiAPI 2.6 Flash is **`coming_soon` (unpriced, excluded from promo)** — ignore the `$0.361/sec` related-model card, which belongs to standard 2.6. OpenRouter has **0 Seedance models** (0 of 490).
+- **Standard 2.6 exact expiry:** `2026-12-26T04:13:24Z` = **2026-12-26 12:13:24 Beijing time (UTC+8)** (HiAPI `<time>` tag `2026-12-26T04:13:24.000Z`; range text `Dec 19, 2026 - Dec 26, 2026`; window `2026-12-19T04:13:24Z` to `2026-12-26T04:13:24Z`).
+- **Standard 2.6 list price:** HiAPI 720p `$0.361/s` (5s `$1.805`, 15s `$5.415`) is **+42.86%** above Replicate `non_video_in` `$0.2527/s` (5s `$1.2635`, 15s `$3.7905`).
+- **Standard 2.6 20% off price:** HiAPI 720p `$0.2888/s` (5s `$1.444`, 15s `$4.332`) is **still +14.29% above Replicate list** (`+$0.1805`/5s, `+$0.5415`/15s).
+- **2.6 competitor list-price range (excl. promos):** **`$0.2527–$0.361/s`**, **5s `$1.2635–$1.805`**, **15s `$3.7905–$5.415`**. Including standard promos, the lowest 5s 2.6 price is still Replicate's `$1.2635` (HiAPI standard promo `$1.444` is higher).
+- **Scope & billing gotchas:** Standard 2.6 promo covers `seedance-2.6` text/image/reference-to-video only. Standard `reference-to-video` bills `output duration + total reference video duration` (capped at 30s); Replicate 2.6 has **no 1080p tier** (`720p` or `4k` only, unlike HiAPI/BytePlus).
+- **NEW — 2.6 Flash on HiAPI (was `coming_soon` on 12/24, now `online`):** All 3 HiAPI Flash routes are live with native 1080p and 4–30s, under a **separate 20% off launch promo** ending **`2026-12-31T15:37:21Z`** (**2026-12-31 23:37:21 BJT**, `<time>` `2026-12-31T15:37:21.000Z`).
+- **2.6 Flash price war flip:** Replicate `bytedance/seedance-2.6-flash` is **`$0.1015/s`** at 720p `non_video_in` (5s **`$0.5075`**, 15s **`$1.5225`**, no public discount; 1080p `$0.2041/s`). HiAPI Flash 720p **list `$0.0907/s`** is already **10.64% cheaper** than Replicate, and **20% off `$0.07256/s`** (5s **`$0.3628`**, 15s **`$1.0884`**) is **28.51% cheaper** (1080p promo `$0.15696/s` is **23.10% cheaper** than Replicate 1080p). Caution: `models.json` `pricing.from` (`$0.0577` t2v/i2v, `$0.0352` r2v) is the starting tier, **not 720p**.
+- **OpenRouter:** **0 Seedance models** (0 of 489 on 2026-12-25).
 
 ### Existing HopBase Seedance 2.5 / 2.0 Models (same 1280x720 token basis)
 
@@ -128,7 +130,11 @@ Same `1280×720 @ 24fps` (`21,600 tok/s`) conversion, official USD list price (`
 
 ## Highlights
 
-- **100% live-verified official list prices (`2026-12-24`)** synced directly from `https://api.hop-base.com/api/v1/models/pricing` (`data/video-pricing.json`).
+- **100% live-verified official list prices (`2026-12-25`)** synced directly from `https://api.hop-base.com/api/v1/models/pricing` (`data/video-pricing.json`).
+- **Explicit pricing formula & group multiplier:** `list_price × group_multiplier` — this calculator displays official `list_price` at `group_multiplier = 1.0` (per-second: `duration_seconds × list_price × group_multiplier`; Seedance tokens: `usage.completion_tokens ÷ 1,000,000 × list_price × group_multiplier`). Your account/group discount factor (`group_multiplier`) is quoted per customer and shown in the signed-in Model Plaza; HopBase Usage CSV reconciles `official cost × discount ÷ exchange rate = charged amount`.
+- **Honest availability note:** HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison.
+- **0-billing preflight check:** `curl -sS https://api.hop-base.com/v1/models -H "Authorization: Bearer $HOPBASE_API_KEY"` lists model IDs available to your API key's groups without creating a generation task (`0` generation tokens billed). Confirm access to IDs like `dreamina-seedance-2-5-260628` or `kling-v4-5-preview` before submitting paid jobs.
+- **Anti-double-charge warning (防二扣提醒 — 盲重试=2×扣费):** HopBase docs state **video tasks cannot be cancelled**, while failed video tasks are never billed (`usage.cost_usd` = `0` on unbilled failures). Blindly re-submitting `POST /v1/video/generate` after a client timeout creates a second task and can charge 2× (and each in-flight submit reserves estimated balance). Save `task_id` and resume `GET` polling instead. The web page persists first-touch UTM/`idea`/`hook` parameters in `localStorage` (`first_touch`, first-write-wins, `unknown` when absent) and passes them through to all partner CTA buttons pointing to `https://api.hop-base.com/login?inv=d8cb8ays`.
 - **Zero fabricated multipliers** — exact formulas shown verbatim in both web UI and CLI.
 - **Side-by-side 4-model workbench** with shareable deep-link URLs (`?models=...&tiers=...&sec=10&clips=100`).
 - **Copyable cURL & Python async polling snippets** mapped to each model's real endpoint.
@@ -166,7 +172,7 @@ python3 video_cost.py --list --vendor kling
 # Output JSON for CI / FinOps pipelines (or add --live to query the API directly)
 python3 video_cost.py --json
 
-# Print the verified 2026-12-24 Seedance 2.6 / 2.6 Flash market benchmark (never queried as a HopBase model)
+# Print the verified 2026-12-25 Seedance 2.6 / 2.6 Flash market benchmark (never queried as a HopBase model)
 python3 video_cost.py --market-seedance26
 ```
 
@@ -194,7 +200,7 @@ python3 scripts/test_calculator.py
 Because Seedance 2.5 bills per **video token**, not per second. A 4K clip outputs substantially more tokens per second than a 720p clip, so ByteDance sets a lower unit rate per 1M tokens (`$4.70` vs `$10.70` without video reference on overseas `dreamina-seedance-2-5-260628`). Always multiply by your actual `usage.completion_tokens` (or check `usage.cost_usd` in the task response) rather than assuming 4K is cheaper per second.
 
 ### What is the cheapest 720p/768p AI video API per second in December 2026?
-Among the 29 per-second models in the `2026-12-24` live catalog:
+Among the 29 per-second models in the `2026-12-25` live catalog:
 - `MiniMax-H3-SelfHosted` at `768p`: **`$0.0551/s`** (`$0.5515` / 10s; typical 3–6 min async render)
 - `kling-avatar` at `720p` (digital human only): **`$0.0588/s`** (`$0.5882` / 10s)
 - `MiniMax-H3` at `768p`: **`$0.0800/s`** (`$0.8000` / 10s)
@@ -204,13 +210,15 @@ Among the 29 per-second models in the `2026-12-24` live catalog:
 Alibaba Wan 3.0 and HappyHorse 1.1 mirror DashScope's native paths (`/api/v1/services/aigc/video-generation/video-synthesis` and `/api/v1/tasks/{task_id}`). Point your client base URL to `https://api.hop-base.com` **without** `/v1`, otherwise your request becomes `/v1/api/v1/...`.
 
 ### Does Kling 4.0 charge extra for audio generation?
-No. In the live `2026-12-24` catalog, `kling-v4` and `kling-v4-flash` list identical rates for `*_audio_noref` and `*_silent_noref` (`$0.1471/s` at 720p and `$0.2206/s` at 1080p for `kling-v4`; `$0.0882/s` at 720p for `kling-v4-flash`). By contrast, `kling-v3` charges more for audio at 720p/1080p/2K.
+No. In the live `2026-12-25` catalog, `kling-v4` and `kling-v4-flash` list identical rates for `*_audio_noref` and `*_silent_noref` (`$0.1471/s` at 720p and `$0.2206/s` at 1080p for `kling-v4`; `$0.0882/s` at 720p for `kling-v4-flash`). By contrast, `kling-v3` charges more for audio at 720p/1080p/2K.
 
 ### Does HopBase have Seedance 2.6 or Seedance 2.6 Flash?
-No — as re-checked against `https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-24`**, HopBase lists **0** Seedance 2.6 or 2.6 Flash model IDs. Its Seedance family has **12** model IDs, all **Seedance 2.0, 2.5, 2.5 Flash, or SR upscalers**. Do not top up on HopBase expecting to call 2.6. For 2.6 today, Replicate lists `bytedance/seedance-2.6` at `$0.2527/s` and 2.6 Flash at `$0.1015/s` (see the benchmark table above).
+No — as re-checked against `https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-25`**, HopBase lists **0** Seedance 2.6 or 2.6 Flash model IDs. Its Seedance family has **12** model IDs, all **Seedance 2.0, 2.5, 2.5 Flash, or SR upscalers**. Do not top up on HopBase expecting to call 2.6. For 2.6 today, Replicate lists `bytedance/seedance-2.6` at `$0.2527/s` and 2.6 Flash at `$0.1015/s` (see the benchmark table above).
 
 ### Is HiAPI's 20% off Seedance 2.6 promo cheaper than Replicate?
-No. HiAPI 20% off drops 720p from `$0.361/s` list to `$0.2888/s` (5s `$1.805` → `$1.444`), which is **still 14.29% more expensive than Replicate's `$0.2527/s` list** (`$1.2635`/5s). The promo ends at **`2026-12-26T04:13:24Z`** (Beijing **`2026-12-26 12:13:24`**) and excludes 2.6 Flash, which is `coming_soon` and unpriced on HiAPI.
+For **standard Seedance 2.6, No**: HiAPI 20% off drops 720p from `$0.361/s` list to `$0.2888/s` (5s `$1.805` → `$1.444`), which is **still 14.29% more expensive than Replicate's `$0.2527/s` list** (`$1.2635`/5s). That promo ends at **`2026-12-26T04:13:24Z`** (Beijing **`2026-12-26 12:13:24`**).
+
+**For Seedance 2.6 Flash, Yes — HiAPI Flash is now live and cheaper:** as of `2026-12-25`, all three HiAPI Flash routes moved from `coming_soon` to `online` (native 1080p, 4–30s) with their own separate **20% off** promo (`2026-12-24T15:37:21Z` → **`2026-12-31T15:37:21Z`**, Beijing **`2026-12-31 23:37:21`**). HiAPI Flash 720p list `$0.0907/s` is already **10.64% below** Replicate Flash's `$0.1015/s`, and the 20% off price **`$0.07256/s`** (5s `$0.3628`, 15s `$1.0884`) is **28.51% below** Replicate's 720p list.
 
 ### How do I verify actual spend per generated video clip?
 Once an async video task reaches a terminal state (`completed` / `SUCCEEDED`), both `GET /v1/video/tasks/{task_id}` and `GET /api/v1/tasks/{task_id}` return `usage.cost_usd` (actual USD deducted from balance). Failed tasks rejected before output return `usage.cost_usd: 0`.
