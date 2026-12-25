@@ -1070,6 +1070,229 @@ function bootOnce(search, storage) {
             self.assertGreaterEqual(cta_link_count, 2)
 
 
+    def test_13_nano_banana_3_batch_calculator(self):
+        section = self.index_html.split('id="nano-banana-3-batch"', 1)[1].split('id="deepseek-peak-clock"', 1)[0]
+        for needle in (
+            'id="nb3-count"', 'id="nb3-tier"', 'id="nb3-total"', 'id="nb3-curl-code"',
+            "$0.0336", "$0.0504", "$0.1134", "4 个必 400 参数", "all-or-nothing",
+            "mask", 'background: "transparent"', "stream: true", "n ≤ 10", "n ≤ 5", "n ≤ 2",
+            "Check Terms → Google / GitHub 1-click", EXPECTED_PARTNER_URL, "usage.cost_usd",
+        ):
+            self.assertIn(needle, section)
+        self.assertEqual(re.findall(r"<script[^>]+src=", self.index_html), [])
+        for tag in re.findall(r"<a\b[^>]*>", section):
+            if "api.hop-base.com/login" in tag:
+                self.assertIn('href="' + EXPECTED_PARTNER_URL + '"', tag)
+                self.assertIn("sponsored", tag)
+                self.assertIn("noopener", tag)
+
+        scripts = re.findall(r"<script>\s*(.*?)\s*</script>", self.index_html, flags=re.S)
+        app_js = scripts[-1]
+        harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const appJs = fs.readFileSync(0, 'utf8');
+const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+
+const els = {};
+const listeners = {};
+function mkEl(id) {
+  return {
+    id: id, innerHTML: '', textContent: '', value: '', disabled: false,
+    style: {},
+    classList: { toggle: function(){}, add: function(){}, remove: function(){} },
+    addEventListener: function(type, fn) { listeners[id + ':' + type] = fn; (this._fns = this._fns || {})[type] = fn; },
+    getAttribute: function(k) { return this.attrs && this.attrs[k] !== undefined ? this.attrs[k] : null; },
+    setAttribute: function(){},
+    hasAttribute: function(){ return false; },
+    closest: function(){ return null; },
+    scrollIntoView: function(){}
+  };
+}
+const presetBtns = [1, 10, 25, 100, 1000].map(function(v) {
+  const el = mkEl('preset-' + v);
+  el.attrs = { 'data-nb3-preset': String(v) };
+  return el;
+});
+const anchors = [];
+const document = {
+  getElementById: function(id) { if (!els[id]) els[id] = mkEl(id); return els[id]; },
+  querySelectorAll: function(sel) {
+    if (sel === 'a[href*="api.hop-base.com/login"]') return anchors;
+    if (sel === '[data-nb3-preset]') return presetBtns;
+    return [];
+  },
+  createElement: function(tag) { return mkEl(tag); },
+  body: { appendChild: function(){}, removeChild: function(){} }
+};
+els['embedded-pricing-data'] = mkEl('embedded-pricing-data');
+els['embedded-pricing-data'].textContent = JSON.stringify(catalog);
+const windowObj = {
+  location: { protocol: 'file:', search: '', pathname: '/video-api-cost-calculator/', href: 'https://detongz.github.io/video-api-cost-calculator/' },
+  history: { replaceState: function(){} }
+};
+const sandbox = {
+  window: windowObj, document: document, navigator: {}, URLSearchParams: URLSearchParams,
+  console: console, setTimeout: function(){ return 0; }, isNaN: isNaN, isFinite: isFinite,
+  parseFloat: parseFloat, parseInt: parseInt, Number: Number, Math: Math, JSON: JSON
+};
+vm.runInNewContext(appJs, sandbox, { timeout: 5000 });
+const api = windowObj.CostCalcMicroTools;
+const pure = {
+  defaultCase: api.computeNanoBananaBatch(25, '1K'),
+  k2Case: api.computeNanoBananaBatch(7, '2K'),
+  k4Case: api.computeNanoBananaBatch(5, '4K'),
+  maxCase: api.computeNanoBananaBatch(1000, '1K'),
+  zeroClamp: api.computeNanoBananaBatch(0, '1K'),
+  negClamp: api.computeNanoBananaBatch(-5, '1K'),
+  overClamp: api.computeNanoBananaBatch(5000, '4K'),
+  badTier: api.computeNanoBananaBatch('abc', '8K'),
+  curl4k: api.buildNb3Curl('4K', 999)
+};
+els['nb3-count'].value = '37';
+els['nb3-tier'].value = '2K';
+listeners['nb3-count:input']();
+const afterInput = {
+  total: els['nb3-total'].textContent,
+  curl: els['nb3-curl-code'].textContent,
+  plan: els['nb3-plan-text'].textContent
+};
+presetBtns[4]._fns.click();
+afterInput.afterPresetTotal = els['nb3-total'].textContent;
+afterInput.afterPresetCount = els['nb3-count'].value;
+process.stdout.write(JSON.stringify({ pure: pure, afterInput: afterInput }));
+"""
+        out = self._run_node_with_input(harness, app_js)
+        p = out["pure"]
+        self.assertAlmostEqual(p["defaultCase"]["totalUsd"], 25 * 0.0336, places=9)
+        self.assertEqual(p["defaultCase"]["maxN"], 10)
+        self.assertEqual(p["defaultCase"]["batchCount"], 3)
+        self.assertEqual(p["defaultCase"]["batchPlanText"], "10 + 10 + 5")
+        self.assertEqual(p["defaultCase"]["recommendedN"], 10)
+        self.assertAlmostEqual(p["k2Case"]["totalUsd"], 7 * 0.0504, places=9)
+        self.assertEqual(p["k2Case"]["maxN"], 5)
+        self.assertEqual(p["k2Case"]["batchPlanText"], "5 + 2")
+        self.assertAlmostEqual(p["k4Case"]["totalUsd"], 5 * 0.1134, places=9)
+        self.assertEqual(p["k4Case"]["maxN"], 2)
+        self.assertEqual(p["k4Case"]["batchPlanText"], "2 + 2 + 1")
+        self.assertEqual(p["maxCase"]["batchCount"], 100)
+        self.assertAlmostEqual(p["maxCase"]["totalUsd"], 33.6, places=9)
+        self.assertEqual(p["zeroClamp"]["count"], 1)
+        self.assertEqual(p["negClamp"]["count"], 1)
+        self.assertEqual(p["overClamp"]["count"], 1000)
+        self.assertEqual(p["overClamp"]["maxN"], 2)
+        self.assertEqual(p["overClamp"]["batchCount"], 500)
+        self.assertEqual(p["badTier"]["tier"], "1K")
+        self.assertIn('"size":"4K"', p["curl4k"])
+        self.assertIn('"n":2', p["curl4k"])
+        for bad_field in ('"mask"', '"background"', '"stream"'):
+            self.assertNotIn(bad_field, p["curl4k"])
+
+        ai = out["afterInput"]
+        self.assertEqual(ai["total"], "$1.8648")
+        self.assertIn('"size":"2K"', ai["curl"])
+        self.assertIn('"n":5', ai["curl"])
+        self.assertIn("8 requests", ai["plan"])
+        self.assertEqual(ai["afterPresetCount"], "1000")
+        self.assertEqual(ai["afterPresetTotal"], "$50.4000")
+
+    def test_14_deepseek_peak_offpeak_clock(self):
+        section = self.index_html.split('id="deepseek-peak-clock"', 1)[1].split('id="catalog"', 1)[0]
+        for needle in (
+            'id="ds-status-label"', 'id="ds-utc8-now"', 'id="ds-next-switch"',
+            "PEAK 1x", "OFF-PEAK 0.5x", "官方公开时段政策", "not an exclusive HopBase promotion",
+            "09:00–12:00", "14:00–18:00", "DeepSeek 官方公开时段政策",
+            "Check Terms → Google / GitHub 1-click", EXPECTED_PARTNER_URL, "usage.cost_usd",
+        ):
+            self.assertIn(needle, section)
+        for tag in re.findall(r"<a\b[^>]*>", section):
+            if "api.hop-base.com/login" in tag:
+                self.assertIn('href="' + EXPECTED_PARTNER_URL + '"', tag)
+                self.assertIn("sponsored", tag)
+                self.assertIn("noopener", tag)
+
+        from datetime import datetime, timedelta, timezone
+        tz = timezone(timedelta(hours=8))
+
+        def ms(y, m, d, hh, mm, ss=0):
+            return int(datetime(y, m, d, hh, mm, ss, tzinfo=tz).timestamp() * 1000)
+
+        # 2026-12-21 is Monday; 2026-12-26 Saturday; 2026-12-27 Sunday
+        self.assertEqual(datetime(2026, 12, 21).weekday(), 0)
+        cases = [
+            {"name": "mon_before_peak", "ms": ms(2026, 12, 21, 8, 59, 59), "peak": False, "next_in": 1},
+            {"name": "mon_peak_start", "ms": ms(2026, 12, 21, 9, 0, 0), "peak": True, "next_in": 3 * 3600},
+            {"name": "mon_morning_end", "ms": ms(2026, 12, 21, 11, 59, 59), "peak": True, "next_in": 1},
+            {"name": "mon_lunch_start", "ms": ms(2026, 12, 21, 12, 0, 0), "peak": False, "next_in": 2 * 3600},
+            {"name": "mon_lunch_end", "ms": ms(2026, 12, 21, 13, 59, 59), "peak": False, "next_in": 1},
+            {"name": "mon_pm_start", "ms": ms(2026, 12, 21, 14, 0, 0), "peak": True, "next_in": 4 * 3600},
+            {"name": "mon_pm_end", "ms": ms(2026, 12, 21, 17, 59, 59), "peak": True, "next_in": 1},
+            {"name": "mon_evening", "ms": ms(2026, 12, 21, 18, 0, 0), "peak": False, "next_in": 15 * 3600},
+            {"name": "sat_morning", "ms": ms(2026, 12, 26, 10, 0, 0), "peak": False, "next_in": 47 * 3600},
+            {"name": "sun_late", "ms": ms(2026, 12, 27, 23, 59, 59), "peak": False, "next_in": 9 * 3600 + 1},
+        ]
+        scripts = re.findall(r"<script>\s*(.*?)\s*</script>", self.index_html, flags=re.S)
+        app_js = scripts[-1]
+        harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const appJs = fs.readFileSync(0, 'utf8');
+const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+const cases = JSON.parse(process.argv[2]);
+function mkEl(id) {
+  return {
+    id: id, innerHTML: '', textContent: '', value: '', disabled: false, style: {},
+    classList: { toggle: function(){}, add: function(){}, remove: function(){} },
+    addEventListener: function(){}, getAttribute: function(){ return null; },
+    setAttribute: function(){}, hasAttribute: function(){ return false; },
+    closest: function(){ return null; }, scrollIntoView: function(){}
+  };
+}
+const els = {};
+const document = {
+  getElementById: function(id) { if (!els[id]) els[id] = mkEl(id); return els[id]; },
+  querySelectorAll: function(){ return []; },
+  createElement: function(tag) { return mkEl(tag); },
+  body: { appendChild: function(){}, removeChild: function(){} }
+};
+els['embedded-pricing-data'] = mkEl('embedded-pricing-data');
+els['embedded-pricing-data'].textContent = JSON.stringify(catalog);
+const windowObj = {
+  location: { protocol: 'file:', search: '', pathname: '/', href: 'https://detongz.github.io/video-api-cost-calculator/' },
+  history: { replaceState: function(){} }
+};
+const sandbox = {
+  window: windowObj, document: document, navigator: {}, URLSearchParams: URLSearchParams,
+  console: console, setTimeout: function(){ return 0; }, isNaN: isNaN, isFinite: isFinite,
+  parseFloat: parseFloat, parseInt: parseInt, Number: Number, Math: Math, JSON: JSON
+};
+vm.runInNewContext(appJs, sandbox, { timeout: 5000 });
+const api = windowObj.CostCalcMicroTools;
+const out = cases.map(function(c) { return api.getDeepSeekWindow(c.ms); });
+process.stdout.write(JSON.stringify({
+  windows: out,
+  bootLabel: els['ds-status-label'].textContent,
+  bootUtc8: els['ds-utc8-now'].textContent
+}));
+"""
+        proc = subprocess.run(
+            [shutil.which("node"), "-e", harness, str(self.catalog_path), json.dumps(cases)],
+            input=app_js, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        res = json.loads(proc.stdout)
+        self.assertIn(res["bootLabel"], ("PEAK 1x", "OFF-PEAK 0.5x"))
+        self.assertIn("UTC+8", res["bootUtc8"])
+        for c, w in zip(cases, res["windows"]):
+            self.assertEqual(w["isPeak"], c["peak"], c["name"])
+            self.assertEqual(w["label"], "PEAK 1x" if c["peak"] else "OFF-PEAK 0.5x", c["name"])
+            self.assertEqual(w["multiplier"], 1 if c["peak"] else 0.5, c["name"])
+            self.assertEqual(w["nextSwitchInSec"], c["next_in"], c["name"])
+            expected_out = 1.1764705882352942 if c["peak"] else 0.5882352941176471
+            self.assertAlmostEqual(w["rates"]["output"], expected_out, places=12)
+            self.assertIn("UTC+8", w["utc8Text"])
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(CalculatorTests)
     runner = unittest.TextTestRunner(verbosity=2)

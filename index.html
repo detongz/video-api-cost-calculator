@@ -654,6 +654,8 @@
       </div>
       <nav class="nav-links" aria-label="Primary">
         <a href="#calculator">Calculator</a>
+        <a href="#nano-banana-3-batch">Nano Banana 3</a>
+        <a href="#deepseek-peak-clock">DeepSeek Peak Clock</a>
         <a href="#seedance-2-6-market">Seedance 2.6 Prices</a>
         <a href="#snippets">API Snippets</a>
         <a href="#catalog">39-Model Catalog</a>
@@ -802,6 +804,121 @@
           <strong>客户端超时、断连或没看到响应时，盲目重新 POST 提交 = 新建第 2 个任务，两单都成功就是 2× 扣费。</strong>正确做法：保存首次返回的 <code>task_id</code>（<code>vt…</code>），中断后只继续轮询 <code>GET /v1/video/tasks/{task_id}</code>（Bailian 路径为 <code>GET /api/v1/tasks/{task_id}</code>）直到终态（<code>completed</code> / <code>failed</code>），并核对响应里的 <code>usage.cost_usd</code>。不要在未查清首个任务状态前重复下单。
         </p>
       </div>
+    </section>
+
+    <!-- Nano Banana 3 Batch Calculator (pure frontend, zero external CDN) -->
+    <section class="panel" id="nano-banana-3-batch" aria-label="Nano Banana 3 batch cost calculator">
+      <h2 class="section-title">
+        <span>Nano Banana 3 Batch Calculator (<code>gemini-nano-banana-3</code>)</span>
+        <span class="badge badge-live">Feed rates verified live 2026-12-25</span>
+      </h2>
+      <p class="control-hint" style="margin:0 0 14px;font-size:0.85rem;">
+        Per-image reference tiers from HopBase's live public pricing feed (<code>GET https://api.hop-base.com/api/v1/models/pricing</code>, <code>image</code> field):
+        <strong>1K $0.0336 · 2K $0.0504 · 4K $0.1134</strong>. Final charge follows <code>list_price × group_multiplier</code> and your key group billing mode; reconcile real spend via <code>usage.cost_usd</code>.
+      </p>
+      <div class="controls-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+        <div class="control-group">
+          <label for="nb3-count">Total Images (1–1000 张)</label>
+          <input type="number" class="input-num" id="nb3-count" min="1" max="1000" step="1" value="25" inputmode="numeric">
+          <div class="pill-row" style="margin-top:8px;margin-bottom:0;">
+            <button type="button" class="pill" data-nb3-preset="1">1</button>
+            <button type="button" class="pill" data-nb3-preset="10">10</button>
+            <button type="button" class="pill" data-nb3-preset="25">25</button>
+            <button type="button" class="pill" data-nb3-preset="100">100</button>
+            <button type="button" class="pill" data-nb3-preset="1000">1000</button>
+          </div>
+          <p class="control-hint" id="nb3-count-hint">Enter a whole number between 1 and 1000.</p>
+        </div>
+        <div class="control-group">
+          <label for="nb3-tier">Resolution Tier (清晰度档位)</label>
+          <select class="select-box" id="nb3-tier">
+            <option value="1K" selected>1K — $0.0336 / image (n ≤ 10 per request)</option>
+            <option value="2K">2K — $0.0504 / image (n ≤ 5 per request)</option>
+            <option value="4K">4K — $0.1134 / image (n ≤ 2 per request)</option>
+          </select>
+          <p class="control-hint">Per-request <code>n</code> caps: <strong>1K ≤ 10 · 2K ≤ 5 · 4K ≤ 2</strong> (API range <code>n: 1–10</code>; exceeding a tier cap returns <code>400</code>). For <code>8K</code> ($0.3402 in feed), general docs cap <code>n ≤ 1</code> and the model card lists <code>1K/2K/4K</code>.</p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:14px;">
+        <div class="disclosure" style="margin-bottom:0;">
+          <p style="margin:0 0 6px;font-size:0.8rem;color:var(--text-muted);">Estimated Total List Cost (未含分组倍率)</p>
+          <p style="margin:0;font-size:1.7rem;font-weight:700;color:var(--text);font-family:var(--mono);" id="nb3-total">$0.8400</p>
+          <p style="margin:6px 0 0;font-size:0.82rem;" id="nb3-formula">25 images × $0.0336 (1K) = $0.8400 (≈ $0.84)</p>
+          <p style="margin:8px 0 0;font-size:0.8rem;" id="nb3-batch-summary">建议分批 n ≤ 10：每批 n=10，共 3 个请求（10 + 10 + 5）</p>
+        </div>
+        <div class="disclosure" style="margin-bottom:0;">
+          <p style="margin:0 0 6px;font-size:0.8rem;color:var(--text-muted);">Batch Plan &amp; Copy-Paste Payload (一键抄安全批次)</p>
+          <p style="margin:0;font-size:0.9rem;" id="nb3-plan-text">3 requests · max n=10 per batch · last batch n=5 · all-or-nothing per request</p>
+          <pre class="code-block" style="margin:8px 0 8px;"><code id="nb3-curl-code">curl -sS https://api.hop-base.com/v1/images/generations -H "Authorization: Bearer $HOPBASE_API_KEY" -H "Content-Type: application/json" -d '{"model":"gemini-nano-banana-3","prompt":"A studio product photo of a ceramic mug","size":"1K","n":10}'</code></pre>
+          <div class="btn-row">
+            <button type="button" class="btn" id="nb3-copy-btn">Copy Batch 1 cURL (Safe n)</button>
+            <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">Run Nano Banana 3 on HopBase ↗</a>
+          </div>
+          <p class="control-hint" style="margin-top:6px;">Check Terms → Google / GitHub 1-click · Partner referral link (<code>inv=d8cb8ays</code>, disclosed; clean link without referral code is in the page disclosure below). For 2K/4K or high concurrency add HTTP header <code>Prefer: respond-async</code> and poll <code>GET /v1/images/tasks?task_id=...</code> (query param, never path).</p>
+        </div>
+      </div>
+      <div class="disclosure" style="margin:14px 0 0;border-color:rgba(251,113,133,0.4);">
+        <p style="margin:0 0 8px;"><strong style="color:var(--amber);">4 个必 400 参数（提交即拒，未生成不计费 / 400 before generation is unbilled）</strong> — 请求打到 <code>POST /v1/images/generations</code>（OpenAI Images JSON，必填非空 <code>prompt</code>，切勿发 Gemini <code>:generateContent</code> 体）时：</p>
+        <ul style="margin:0 0 10px 20px;padding:0;">
+          <li><strong>1) <code>mask</code></strong>：不支持局部蒙版字段，传任意 <code>mask</code> 返回 <code>400</code>；改用自然语言在 <code>prompt</code> 里描述要改的区域。</li>
+          <li><strong>2) <code>background: "transparent"</code></strong>：不支持透明背景，返回 <code>400</code>。</li>
+          <li><strong>3) <code>stream: true</code></strong>：图像接口不支持流式输出，返回 <code>400</code>；省略或传 <code>false</code>，异步用请求头 <code>Prefer: respond-async</code>。</li>
+          <li><strong>4) 超档位上限的 <code>n</code></strong>：<code>1K</code> 时 <code>n &gt; 10</code>、<code>2K</code> 时 <code>n &gt; 5</code>、<code>4K</code> 时 <code>n &gt; 2</code>（或超出 API 总范围 <code>1–10</code>）直接返回 <code>400</code>。大批量按上方 <code>n ≤ 10/5/2</code> 拆成多次请求。</li>
+        </ul>
+        <p style="margin:0 0 6px;font-size:0.85rem;"><strong>Group &amp; endpoint traps:</strong> <code>size</code> / <code>image_size</code> 取 <code>1K</code>/<code>2K</code>/<code>4K</code>（显式档位超出模型支持上限也返 <code>400</code>；<code>image_size</code> 优先于 <code>size</code>）。<code>Gemini Value (AI Studio)</code> 组按交付图片张数计费且支持 <code>POST /v1/images/edits</code>；<code>Gemini Official Direct (Enterprise)</code> 组按 token 计费（input $1.50 / cached $0.075 / image output $30 per 1M tok）且调 <code>/v1/images/edits</code> 返 <code>404</code>（在该组把参考图 <code>image</code>/<code>images</code> 直接放进 <code>/v1/images/generations</code>）。</p>
+        <p style="margin:0;font-size:0.85rem;"><strong>All-or-nothing 失败不扣费（官方原文规则）：</strong>官方参数表对 <code>n</code> 的说明为 <em>"Generated in parallel. All or nothing: if any image fails, the whole request fails and is not billed"</em> — 同一请求内图片并行生成，任一失败则整单失败、不返回部分结果也不扣费（all-or-nothing）。下单前仍建议先用 <code>$0</code> <code>GET /v1/models</code> 确认 key 分组与模型 ID，最终以响应或终态任务里的 <code>usage.cost_usd</code> 为准（未扣费 <code>failed</code> 任务为 <code>0</code>）。</p>
+      </div>
+    </section>
+
+    <!-- DeepSeek V4.1 Flash Realtime Peak / Off-Peak Clock (pure frontend, zero external CDN) -->
+    <section class="panel" id="deepseek-peak-clock" aria-label="DeepSeek V4.1 Flash live peak and off-peak clock">
+      <h2 class="section-title">
+        <span>DeepSeek V4.1 Flash Realtime Peak / Off-Peak Clock (实时峰谷钟)</span>
+        <span class="badge" id="ds-policy-badge">DeepSeek Official Public Policy · 官方公开时段政策</span>
+      </h2>
+      <p class="control-hint" style="margin:0 0 12px;font-size:0.85rem;">
+        <strong>Policy note:</strong> This schedule follows <strong>DeepSeek's official public peak/off-peak time policy (DeepSeek 官方公开时段政策)</strong> — it is <strong>not an exclusive HopBase promotion</strong>, not a limited-time campaign, and not a coupon.
+      </p>
+      <div class="two-col" style="margin-bottom:12px;">
+        <div class="disclosure" style="margin-bottom:0;border-color:rgba(52,211,153,0.45);">
+          <p style="margin:0 0 6px;font-size:0.8rem;color:var(--text-muted);">Current Window Right Now (按当前北京时间判定)</p>
+          <p style="margin:0;font-size:1.8rem;font-weight:800;font-family:var(--mono);color:var(--green);" id="ds-status-label">OFF-PEAK 0.5x</p>
+          <p style="margin:8px 0 0;font-size:0.86rem;font-family:var(--mono);" id="ds-utc8-now">UTC+8 (Beijing): --</p>
+          <p style="margin:4px 0 0;font-size:0.8rem;color:var(--text-muted);" id="ds-local-now">Your browser local time: --</p>
+          <p style="margin:8px 0 0;font-size:0.86rem;font-weight:600;" id="ds-next-switch">Next window switch: --</p>
+        </div>
+        <div class="disclosure" style="margin-bottom:0;">
+          <p style="margin:0 0 6px;font-size:0.8rem;color:var(--text-muted);">UTC+8 (Beijing) Windows &amp; Multiplier</p>
+          <ul style="margin:0 0 8px 18px;padding:0;font-size:0.88rem;">
+            <li><strong>PEAK 1x (原价时段):</strong> Mon–Fri <code>09:00–12:00</code> and <code>14:00–18:00</code> UTC+8 (weekday daytime working hours).</li>
+            <li><strong>OFF-PEAK 0.5x (半价时段):</strong> all other weekday hours (before 09:00, 12:00–14:00, after 18:00) <strong>and all weekend hours</strong> (Sat 00:00 – Mon 09:00 continuous off-peak except boundary).</li>
+          </ul>
+          <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">Billing uses the <strong>request completion timestamp</strong> converted to UTC+8. Rates below are DeepSeek official list prices per 1M tokens (CNY ¥2 / ¥0.04 / ¥8 at FX 6.8, live-verified 2026-12-25); HopBase key group rate (<code>group_multiplier</code>) applies on top.</p>
+        </div>
+      </div>
+      <div class="controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <div class="control-group" style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;">
+          <p style="margin:0 0 4px;font-size:0.78rem;color:var(--text-muted);">PEAK 1x official list / 1M tok</p>
+          <p style="margin:0;font-size:0.9rem;font-family:var(--mono);">In $0.2941 · Cached $0.005882<br>Out $1.1765</p>
+        </div>
+        <div class="control-group" style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;">
+          <p style="margin:0 0 4px;font-size:0.78rem;color:var(--text-muted);">OFF-PEAK 0.5x official list / 1M tok</p>
+          <p style="margin:0;font-size:0.9rem;font-family:var(--mono);color:var(--green);">In $0.1471 · Cached $0.002941<br>Out $0.5882</p>
+        </div>
+        <div class="control-group">
+          <label for="ds-out-tokens">Estimate Output Tokens (本次输出 tokens)</label>
+          <input type="number" class="input-num" id="ds-out-tokens" min="1" step="1000" value="1000000">
+          <p class="control-hint" id="ds-estimate-line" style="margin-top:6px;color:var(--text);font-weight:600;">At OFF-PEAK 0.5x (current): $0.5882 official list output</p>
+        </div>
+      </div>
+      <p class="control-hint" style="margin:10px 0 12px;font-size:0.82rem;">
+        Applies to DeepSeek V4.1 Flash IDs: <code>deepseek-v4.1-flash</code>, <code>deepseek-v4.1-flash-1017</code>, <code>deepseek-v4.1-flash-1214</code>, and Singapore <code>deepseek-v4.1-flash-1017-sg</code> (exact <code>-sg</code> suffix required; key needs its matching group — SG needs <code>DeepSeek Singapore Data Center</code>). <code>deepseek-v4-pro*</code> and flat-rate V4 Flash SKUs do not follow off-peak. Non-streaming responses carry <code>usage.cost_usd</code>; SSE streaming omits it — reconcile via Console Usage CSV.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">Run DeepSeek V4.1 Flash on HopBase ↗</a>
+        <a href="https://detongz.github.io/video-api-arena/#spotlight" target="_blank" rel="noopener" class="proof-link" style="align-self:center;font-size:0.85rem;">Open DeepSeek V4.1 SG payload runner in API Arena ↗</a>
+      </div>
+      <p class="control-hint" style="margin-top:6px;">Check Terms → Google / GitHub 1-click · Official clean pricing page: <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a> (clean link without referral code for sign-in is in the disclosure below).</p>
     </section>
 
     <!-- Full 39-model static + filterable catalog -->
@@ -1986,6 +2103,248 @@
       });
     }
 
+    var NB3_TIERS = {
+      "1K": { rate: 0.0336, maxN: 10 },
+      "2K": { rate: 0.0504, maxN: 5 },
+      "4K": { rate: 0.1134, maxN: 2 }
+    };
+    var DS_PEAK_RATES = {
+      input: 0.29411764705882354,
+      cached: 0.0058823529411764705,
+      output: 1.1764705882352942
+    };
+
+    function computeNanoBananaBatch(countInput, tierInput) {
+      var tier = Object.prototype.hasOwnProperty.call(NB3_TIERS, tierInput) ? tierInput : "1K";
+      var spec = NB3_TIERS[tier];
+      var raw = Number(countInput);
+      var finite = typeof isFinite === "function" ? isFinite(raw) : !isNaN(raw);
+      var inRange = finite && raw >= 1 && raw <= 1000 && Math.floor(raw) === raw;
+      var count = 25;
+      if (finite) {
+        if (raw < 1) count = 1;
+        else if (raw > 1000) count = 1000;
+        else count = Math.floor(raw);
+      }
+      var maxN = spec.maxN;
+      var recommendedN = Math.min(maxN, count);
+      var sizes = [];
+      var rem = count;
+      while (rem > 0) {
+        var b = Math.min(maxN, rem);
+        sizes.push(b);
+        rem -= b;
+      }
+      var totalUsd = count * spec.rate;
+      return {
+        tier: tier,
+        unitRate: spec.rate,
+        maxN: maxN,
+        count: count,
+        inRange: inRange,
+        totalUsd: totalUsd,
+        recommendedN: recommendedN,
+        batchCount: sizes.length,
+        lastBatchN: sizes.length ? sizes[sizes.length - 1] : 0,
+        batchSizes: sizes,
+        batchPlanText: sizes.join(" + ")
+      };
+    }
+
+    function buildNb3Curl(tier, n) {
+      var t = Object.prototype.hasOwnProperty.call(NB3_TIERS, tier) ? tier : "1K";
+      var safeN = Math.max(1, Math.min(NB3_TIERS[t].maxN, Math.floor(Number(n) || 1)));
+      return 'curl -sS https://api.hop-base.com/v1/images/generations -H "Authorization: Bearer $HOPBASE_API_KEY" -H "Content-Type: application/json" -d \'{"model":"gemini-nano-banana-3","prompt":"A studio product photo of a ceramic mug","size":"' + t + '","n":' + safeN + '}\'';
+    }
+
+    function isDeepSeekPeakAt(epochMs) {
+      var bj = new Date(epochMs + 8 * 3600 * 1000);
+      var day = bj.getUTCDay();
+      if (day < 1 || day > 5) return false;
+      var s = bj.getUTCHours() * 3600 + bj.getUTCMinutes() * 60 + bj.getUTCSeconds();
+      return (s >= 9 * 3600 && s < 12 * 3600) || (s >= 14 * 3600 && s < 18 * 3600);
+    }
+
+    function formatBjTime(epochMs) {
+      var bj = new Date(epochMs + 8 * 3600 * 1000);
+      var names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      function pad(v) { return (v < 10 ? "0" : "") + v; }
+      return bj.getUTCFullYear() + "-" + pad(bj.getUTCMonth() + 1) + "-" + pad(bj.getUTCDate()) +
+        " " + pad(bj.getUTCHours()) + ":" + pad(bj.getUTCMinutes()) + ":" + pad(bj.getUTCSeconds()) +
+        " UTC+8 (" + names[bj.getUTCDay()] + ")";
+    }
+
+    function formatDurationShort(totalSec) {
+      var s = Math.max(0, Math.floor(totalSec));
+      var d = Math.floor(s / 86400);
+      var h = Math.floor((s % 86400) / 3600);
+      var m = Math.floor((s % 3600) / 60);
+      if (d > 0) return d + "d " + h + "h";
+      if (h > 0) return h + "h " + m + "m";
+      return Math.max(1, m) + "m";
+    }
+
+    function getDeepSeekWindow(epochMs) {
+      var nowMs = Number(epochMs);
+      if (!isFinite(nowMs)) nowMs = Date.now();
+      var isPeak = isDeepSeekPeakAt(nowMs);
+      var multiplier = isPeak ? 1 : 0.5;
+      var bj = new Date(nowMs + 8 * 3600 * 1000);
+      var bjMidnightUtcMs = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate(), 0, 0, 0) - 8 * 3600 * 1000;
+      var boundariesSec = [9 * 3600, 12 * 3600, 14 * 3600, 18 * 3600];
+      var nextSwitchMs = null;
+      for (var dayOffset = 0; dayOffset <= 8 && nextSwitchMs === null; dayOffset++) {
+        for (var i = 0; i < boundariesSec.length; i++) {
+          var cand = bjMidnightUtcMs + dayOffset * 86400 * 1000 + boundariesSec[i] * 1000;
+          if (cand > nowMs && isDeepSeekPeakAt(cand) !== isPeak) {
+            nextSwitchMs = cand;
+            break;
+          }
+        }
+      }
+      var rates = {
+        input: DS_PEAK_RATES.input * multiplier,
+        cached: DS_PEAK_RATES.cached * multiplier,
+        output: DS_PEAK_RATES.output * multiplier
+      };
+      return {
+        isPeak: isPeak,
+        label: isPeak ? "PEAK 1x" : "OFF-PEAK 0.5x",
+        multiplier: multiplier,
+        utc8Text: formatBjTime(nowMs),
+        nextSwitchMs: nextSwitchMs,
+        nextSwitchBjText: nextSwitchMs !== null ? formatBjTime(nextSwitchMs) : "--",
+        nextSwitchInSec: nextSwitchMs !== null ? Math.max(0, Math.floor((nextSwitchMs - nowMs) / 1000)) : 0,
+        nextSwitchInText: nextSwitchMs !== null ? formatDurationShort((nextSwitchMs - nowMs) / 1000) : "--",
+        rates: rates
+      };
+    }
+
+    if (typeof window !== "undefined") {
+      window.CostCalcMicroTools = {
+        NB3_TIERS: NB3_TIERS,
+        computeNanoBananaBatch: computeNanoBananaBatch,
+        buildNb3Curl: buildNb3Curl,
+        getDeepSeekWindow: getDeepSeekWindow
+      };
+    }
+
+    function initMicroTools() {
+      if (typeof document === "undefined" || !document.getElementById) return;
+      var countEl = document.getElementById("nb3-count");
+      var tierEl = document.getElementById("nb3-tier");
+      var lastNb3 = computeNanoBananaBatch(25, "1K");
+
+      function renderNb3() {
+        var rawCount = countEl && countEl.value !== "" && countEl.value !== undefined ? countEl.value : 25;
+        var rawTier = tierEl && tierEl.value ? tierEl.value : "1K";
+        lastNb3 = computeNanoBananaBatch(rawCount, rawTier);
+        var totalEl = document.getElementById("nb3-total");
+        if (totalEl) totalEl.textContent = "$" + lastNb3.totalUsd.toFixed(4);
+        var formulaEl = document.getElementById("nb3-formula");
+        if (formulaEl) {
+          formulaEl.textContent = lastNb3.count + " images × $" + lastNb3.unitRate.toFixed(4) + " (" + lastNb3.tier + ") = $" +
+            lastNb3.totalUsd.toFixed(4) + " (≈ $" + lastNb3.totalUsd.toFixed(2) + ")";
+        }
+        var hintEl = document.getElementById("nb3-count-hint");
+        if (hintEl) {
+          hintEl.textContent = lastNb3.inRange
+            ? "Enter a whole number between 1 and 1000."
+            : "Input clamped to " + lastNb3.count + " (supported range 1–1000).";
+        }
+        var batchSummaryEl = document.getElementById("nb3-batch-summary");
+        if (batchSummaryEl) {
+          batchSummaryEl.textContent = "建议分批 n ≤ " + lastNb3.maxN + "：每批最多 n=" + lastNb3.maxN +
+            "，共 " + lastNb3.batchCount + " 个请求（批次 n: " + lastNb3.batchPlanText + "）";
+        }
+        var planEl = document.getElementById("nb3-plan-text");
+        if (planEl) {
+          planEl.textContent = lastNb3.batchCount + " requests · recommended per-request n=" + lastNb3.recommendedN +
+            " (tier cap " + lastNb3.maxN + ") · last batch n=" + lastNb3.lastBatchN +
+            " · split: " + lastNb3.batchPlanText + " · all-or-nothing per request";
+        }
+        var curlEl = document.getElementById("nb3-curl-code");
+        if (curlEl) curlEl.textContent = buildNb3Curl(lastNb3.tier, lastNb3.recommendedN);
+      }
+
+      if (countEl && countEl.addEventListener) {
+        countEl.addEventListener("input", renderNb3);
+        countEl.addEventListener("change", renderNb3);
+      }
+      if (tierEl && tierEl.addEventListener) {
+        tierEl.addEventListener("change", renderNb3);
+        tierEl.addEventListener("input", renderNb3);
+      }
+      if (document.querySelectorAll) {
+        var presets = document.querySelectorAll("[data-nb3-preset]");
+        Array.prototype.forEach.call(presets || [], function (btn) {
+          if (!btn || !btn.addEventListener) return;
+          btn.addEventListener("click", function () {
+            if (countEl) countEl.value = btn.getAttribute("data-nb3-preset");
+            renderNb3();
+          });
+        });
+      }
+      var copyNb3Btn = document.getElementById("nb3-copy-btn");
+      if (copyNb3Btn && copyNb3Btn.addEventListener) {
+        copyNb3Btn.addEventListener("click", function () {
+          var cmd = buildNb3Curl(lastNb3.tier, lastNb3.recommendedN);
+          var btn = this;
+          function done(ok) {
+            btn.textContent = ok ? "Copied Safe cURL ✓" : "Select cURL above to copy";
+            if (typeof setTimeout === "function") {
+              setTimeout(function () { btn.textContent = "Copy Batch 1 cURL (Safe n)"; }, 1800);
+            }
+          }
+          if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).then(function () { done(true); }, function () { done(false); });
+          } else {
+            done(false);
+          }
+        });
+      }
+
+      function renderDsClock() {
+        var nowMs = Date.now();
+        var w = getDeepSeekWindow(nowMs);
+        var labelEl = document.getElementById("ds-status-label");
+        if (labelEl) {
+          labelEl.textContent = w.label;
+          labelEl.style.color = w.isPeak ? "#fbbf24" : "#34d399";
+        }
+        var utc8El = document.getElementById("ds-utc8-now");
+        if (utc8El) utc8El.textContent = "UTC+8 (Beijing): " + w.utc8Text;
+        var localEl = document.getElementById("ds-local-now");
+        if (localEl) {
+          var localStr;
+          try { localStr = new Date(nowMs).toLocaleString(); } catch (e) { localStr = String(nowMs); }
+          localEl.textContent = "Your browser local time: " + localStr;
+        }
+        var nextEl = document.getElementById("ds-next-switch");
+        if (nextEl) {
+          nextEl.textContent = "Next switch → " + (w.isPeak ? "OFF-PEAK 0.5x" : "PEAK 1x") +
+            " at " + w.nextSwitchBjText + " (in " + w.nextSwitchInText + ")";
+        }
+        var tokEl = document.getElementById("ds-out-tokens");
+        var rawTok = tokEl && tokEl.value !== "" && tokEl.value !== undefined ? Number(tokEl.value) : 1000000;
+        if (!isFinite(rawTok) || rawTok < 0) rawTok = 0;
+        if (rawTok > 1e12) rawTok = 1e12;
+        var curOut = (rawTok / 1000000) * w.rates.output;
+        var peakOut = (rawTok / 1000000) * DS_PEAK_RATES.output;
+        var estEl = document.getElementById("ds-estimate-line");
+        if (estEl) {
+          estEl.textContent = "Current " + w.label + ": $" + curOut.toFixed(4) + " official list output (" + String(rawTok) +
+            " tok); at PEAK 1x it would be $" + peakOut.toFixed(4) + " (group rate extra).";
+        }
+      }
+
+      renderNb3();
+      renderDsClock();
+      var tokInput = document.getElementById("ds-out-tokens");
+      if (tokInput && tokInput.addEventListener) tokInput.addEventListener("input", renderDsClock);
+      if (typeof setInterval === "function") setInterval(renderDsClock, 1000);
+    }
+
     function boot(catalog, sourceLabel) {
       state.catalog = catalog;
       state.byId = {};
@@ -2004,6 +2363,7 @@
     state.firstTouch = resolveFirstTouch(window.location.search, getStorage());
     updateCtaLinks(state.firstTouch);
     document.getElementById("models-check-cmd").textContent = buildModelsCheckCommand();
+    initMicroTools();
 
     // Boot immediately from embedded JSON fallback, then refresh from data/video-pricing.json when served over HTTP(S)
     var embedded = JSON.parse(document.getElementById("embedded-pricing-data").textContent || "{}");

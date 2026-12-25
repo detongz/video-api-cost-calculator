@@ -8,6 +8,18 @@ Compare live official USD list prices across **39 HopBase AI video generation AP
 
 ---
 
+## Live Micro-Tools (Pure Frontend, Zero External CDN)
+
+- **Nano Banana 3 Batch Calculator** — https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch
+  - Input `1–1000` images and pick `1K` ($0.0336), `2K` ($0.0504), or `4K` ($0.1134) per-image reference tiers (live-verified from `https://api.hop-base.com/api/v1/models/pricing` on 2026-12-25) to get total list cost and a safe batch split honoring per-request `n` caps (`1K` `n ≤ 10`, `2K` `n ≤ 5`, `4K` `n ≤ 2`).
+  - One-click safe cURL copy (`POST /v1/images/generations`) plus the **4 parameters that return `400`** (`mask`, `background: "transparent"`, `stream: true`, over-cap `n`) and the official **all-or-nothing** rule (images in a request generate in parallel; if any image fails, the whole request fails and is not billed).
+- **DeepSeek V4.1 Flash Realtime Peak / Off-Peak Clock** — https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock
+  - Converts browser real time to `UTC+8` (Beijing) and shows `PEAK 1x` (Mon–Fri `09:00–12:00` and `14:00–18:00` UTC+8) vs `OFF-PEAK 0.5x` (all other weekday hours and all weekend hours), next switch countdown, and a live output-token estimate.
+  - Follows **DeepSeek's official public peak/off-peak time policy** (official public schedule, **not** an exclusive HopBase promotion); peak official list rates `$0.2941` in / `$0.005882` cached / `$1.1765` out per 1M tokens, with key group rate on top (`usage.cost_usd` for non-streaming reconciliation).
+  - Try both on HopBase: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26 (Check Terms → Google / GitHub 1-click).
+
+---
+
 ## December 2026 Seedance 2.5 vs Kling 4.0 vs Wan 3.0 API Pricing & Billing Units
 
 Synced directly from `GET https://api.hop-base.com/api/v1/models/pricing` on **`2026-12-25`** (39 HopBase video models: 29 per-second, 10 per-1M-video-tokens; Seedance 2.6 IDs on HopBase: **0**). All figures are unmodified official USD list prices.
