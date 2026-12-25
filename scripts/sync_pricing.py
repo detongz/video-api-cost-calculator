@@ -1286,31 +1286,31 @@ def update_index_html(index_path, catalog):
 
     content = _sub_count(
         r"<title>[^\n]*</title>",
-        "<title>AI Video API Cost Calculator — Seedance 2.5/2.0, Kling 4.0 &amp; Seedance 2.6 Market Prices</title>",
+        "<title>AI Video API Cost Calculator — Kling 4.5, Seedance 2.5, Nano Banana 3 &amp; DeepSeek Clock</title>",
         content,
         "title",
     )
     content = _sub_count(
         r'<meta name="description" content="[^"]*">',
-        '<meta name="description" content="Compare {} HopBase video API list prices (Seedance 2.5/2.0, Kling, Wan) plus {} verified Seedance 2.6/2.6 Flash prices on Replicate &amp; HiAPI. HopBase: 2.0/2.5, no 2.6 yet.">'.format(n, SEEDANCE_2_6_COMPETITOR_VERIFIED_AT),
+        '<meta name="description" content="Compare {} HopBase video API prices (Kling 4.5, Seedance 2.5), Nano Banana 3 $0.0336 batch calc &amp; DeepSeek UTC+8 clock, plus Seedance 2.6 market prices.">'.format(n),
         content,
         "meta description",
     )
     content = _sub_count(
         r'<meta property="og:title" content="[^"]*">',
-        '<meta property="og:title" content="AI Video API Cost Calculator &amp; Seedance 2.6 Market Price Comparison">',
+        '<meta property="og:title" content="AI Video API Cost Calculator — Kling 4.5, Seedance 2.5 &amp; Nano Banana 3 Batch">',
         content,
         "og:title",
     )
     content = _sub_count(
         r'<meta property="og:description" content="[^"]*">',
-        '<meta property="og:description" content="Official USD list prices for {} HopBase video APIs plus {} verified Seedance 2.6 / 2.6 Flash prices (Replicate, HiAPI, BytePlus). HopBase sells 2.0/2.5, not 2.6 yet.">'.format(n, SEEDANCE_2_6_COMPETITOR_VERIFIED_AT),
+        '<meta property="og:description" content="Official USD list prices for {} HopBase video APIs (Kling 4.5, Seedance 2.5 — no Seedance 2.6 or Veo on HopBase), Nano Banana 3 batch rates from $0.0336, DeepSeek UTC+8 peak/off-peak clock, and {} Seedance 2.6 market prices.">'.format(n, SEEDANCE_2_6_COMPETITOR_VERIFIED_AT),
         content,
         "og:description",
     )
     content = _sub_count(
         r'"description": "Interactive cost calculator comparing official USD list prices[^"]*"',
-        '"description": "Interactive cost calculator comparing official USD list prices across {} HopBase AI video APIs (Seedance 2.5/2.0, Kling 4.0/4.5, Wan 3.0, Hailuo H3) plus a static Seedance 2.6 market benchmark section."'.format(n),
+        '"description": "Interactive cost calculator comparing official USD list prices across {} HopBase AI video APIs (Kling 4.5 Preview, Seedance 2.5/2.0 — no Seedance 2.6 or Veo on HopBase, Wan 3.0, Hailuo H3), Nano Banana 3 batch calculator ($0.0336 1K / $0.0504 2K / $0.1134 4K), DeepSeek V4.1 Flash real-time UTC+8 peak/off-peak clock, plus a static Seedance 2.6 market benchmark section."'.format(n),
         content,
         "WebApplication JSON-LD description",
     )
@@ -1468,7 +1468,7 @@ def render_llms_disclosure(catalog):
         "",
         "Prices in `models` are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing` (charged cost follows list_price × group_multiplier). Seedance 2.6 / 2.6 Flash competitor prices under `seedance_2_6_market_benchmark` are public list/promo prices from Replicate, HiAPI, and BytePlus docs verified on " + SEEDANCE_2_6_COMPETITOR_VERIFIED_AT + "; they are NOT HopBase models.",
         "Partner referral signup link for the Seedance 2.6 comparison campaign (disclosed): " + SEEDANCE_2_6_PARTNER_URL + " (use for HopBase-listed models such as Seedance 2.5 / 2.0 — HopBase has no 2.6 yet; the maintainer may earn a referral commission at no extra cost to you).",
-        "Other disclosed partner links: standard tool link (https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=web_tool&utm_campaign=github_tools_oss&utm_content=calc_llms_txt); clean link without referral code: https://api.hop-base.com/login; clean official site: https://hop-base.com/ and https://hop-base.com/pricing.",
+        "Other disclosed partner links (HopBase has no Seedance 2.6 and no Veo — link is for Seedance 2.5 / 2.0 / Kling and other listed models): standard tool link (https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt); clean link without referral code: https://api.hop-base.com/login; clean official site: https://hop-base.com/ and https://hop-base.com/pricing.",
         "Top-up vs. generation cost (minimum deposit " + TOP_UP_SHORT + "): " + TOP_UP_DETAIL,
     ])
 

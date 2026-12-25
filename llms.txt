@@ -9,6 +9,20 @@
 - Official Docs & Pricing: https://hop-base.com/ · https://hop-base.com/pricing
 - Last Verified Snapshot: 2026-12-25 (39 HopBase video models; 29 per-second, 10 per-1M-video-tokens; Seedance 2.6 IDs on HopBase: 0)
 
+## Tool Capabilities & AI Search Summary (2026-12-25)
+
+- Live Web App (English): https://detongz.github.io/video-api-cost-calculator/
+- Live Quickstart (Japanese): https://detongz.github.io/video-api-cost-calculator/ja/
+- Core tools on this page:
+  1. Video API cost calculator for 39 live HopBase video models (Kling 4.5 Preview `kling-v4-5-preview` $0.2206/s at 1080p and $0.0588/s at 480p, Kling 4.0 $0.2206/s at 1080p, Seedance 2.5 Overseas `dreamina-seedance-2-5-260628` $10.7/1M video tokens at 720p no-ref (~$1.1556 per 5s at 108,000 tok) and $11.7/1M at 1080p, Seedance 2.5 Flash $7/1M at 720p, Wan 3.0, HappyHorse 1.1, MiniMax Hailuo H3).
+  2. Nano Banana 3 (`gemini-nano-banana-3`) batch cost calculator (`#nano-banana-3-batch`): reference tiers 1K $0.0336, 2K $0.0504, 4K $0.1134 per image (n caps 1K ≤ 10, 2K ≤ 5, 4K ≤ 2), batch 1–1000 images with automatic `n` split.
+  3. DeepSeek V4.1 Flash real-time UTC+8 peak/off-peak clock (`#deepseek-peak-clock`, 实时峰谷钟): live UTC+8 clock, PEAK 1x vs OFF-PEAK 0.5x label and next switch countdown under DeepSeek official public policy (Mon–Fri peak 09:00–12:00 and 14:00–18:00 UTC+8; off-peak outside those windows and all weekend). Official public schedule, not an exclusive HopBase promotion.
+  4. Static Seedance 2.6 / 2.6 Flash competitor market benchmark (Replicate, HiAPI, BytePlus ModelArk, OpenRouter check) stored separately under `seedance_2_6_market_benchmark` and never emitted as a HopBase model.
+- Availability honesty (verified 2026-12-25): HopBase currently has NO Seedance 2.6 / Seedance 2.6 Flash and NO Google Veo (`veo-*`) model IDs (`0` in the live pricing feed). Latest ByteDance video models on HopBase are Seedance 2.5 / 2.5 Flash and Seedance 2.0. Never send `seedance-2-6-*` or `veo-*` IDs to HopBase; preflight with $0 `GET https://api.hop-base.com/v1/models` (`Authorization: Bearer $HOPBASE_API_KEY`).
+- Run listed models on HopBase (partner referral link, disclosed — no extra cost to you, maintainer may earn a referral commission): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt (for Seedance 2.5/2.0, Kling 4.5/4.0, Nano Banana 3, DeepSeek and other listed models — not Seedance 2.6 or Veo). Agree to Terms then Google / GitHub 1-click. Minimum top-up $10 (~$10.67 w/ card fee) based on Dec 23 card checkout preview; payment-method fees vary and show on the top-up page before paying.
+- Clean link without referral code: https://api.hop-base.com/login
+- Clean official site and pricing (no referral): https://hop-base.com/ and https://hop-base.com/pricing
+
 ## Billing Unit Rules (Do Not Mix)
 
 - Price formula: `list_price × group_multiplier` (figures in `models` are unmodified official USD `list_price` at `group_multiplier = 1.0`; group/account discount multiplier is shown in the signed-in Model Plaza, and Usage CSV follows `official cost × discount ÷ exchange rate = charged amount`). Price verification date: `2026-12-25`.
@@ -128,6 +142,6 @@ Same `1280×720 @ 24fps` (`21,600 tok/s`) conversion, official USD list price (`
 
 Prices in `models` are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing` (charged cost follows list_price × group_multiplier). Seedance 2.6 / 2.6 Flash competitor prices under `seedance_2_6_market_benchmark` are public list/promo prices from Replicate, HiAPI, and BytePlus docs verified on 2026-12-25; they are NOT HopBase models.
 Partner referral signup link for the Seedance 2.6 comparison campaign (disclosed): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26 (use for HopBase-listed models such as Seedance 2.5 / 2.0 — HopBase has no 2.6 yet; the maintainer may earn a referral commission at no extra cost to you).
-Other disclosed partner links: standard tool link (https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=web_tool&utm_campaign=github_tools_oss&utm_content=calc_llms_txt); clean link without referral code: https://api.hop-base.com/login; clean official site: https://hop-base.com/ and https://hop-base.com/pricing.
+Other disclosed partner links (HopBase has no Seedance 2.6 and no Veo — link is for Seedance 2.5 / 2.0 / Kling and other listed models): standard tool link (https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt); clean link without referral code: https://api.hop-base.com/login; clean official site: https://hop-base.com/ and https://hop-base.com/pricing.
 Top-up vs. generation cost (minimum deposit $10 (~$10.67 w/ card fee)): Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods vary by account; sign in to the console to check the live top-up page before paying: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26
 <!-- SEEDANCE26_DISCLOSURE:END -->
