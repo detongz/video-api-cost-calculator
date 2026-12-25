@@ -41,8 +41,8 @@ TOP_UP_DETAIL = (
     "Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits "
     "and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum "
     "deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods "
-    "vary by account; check the live top-up page before paying: "
-    "https://api.hop-base.com/plugins/payment-epay/recharge"
+    "vary by account; sign in to the console to check the live top-up page before paying: "
+    + SEEDANCE_2_6_PARTNER_URL
 )
 
 # Verified HopBase async video endpoints per platform (from https://hop-base.com/llms.txt)
@@ -542,8 +542,8 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             ),
             "disclosure": (
                 "Partner / referral link (disclosed): the maintainer may earn a referral commission from HopBase at no extra "
-                "cost to you; your list pricing is unchanged. Clean official pricing: https://hop-base.com/pricing. Standard "
-                "sign-in without a referral code: https://api.hop-base.com/login."
+                "cost to you; your list pricing is unchanged. Clean official pricing: https://hop-base.com/pricing. "
+                "Clean link without referral code: https://api.hop-base.com/login"
             ),
             "top_up_short": TOP_UP_SHORT,
             "top_up_detail": TOP_UP_DETAIL,
@@ -985,9 +985,9 @@ def render_seedance26_html(catalog):
         else "HopBase has no Seedance 2.6 / 2.6 Flash right now (only 2.5 / 2.5 Flash / 2.0)."
     )
     out.append(
-        '        <p style="margin:0 0 8px;"><strong>Before you recharge:</strong> {} Minimum top-up: <strong>{}</strong> — in a Dec 23, 2026 card checkout preview, '
+        '        <p style="margin:0 0 8px;"><strong>Before you top up:</strong> {} Minimum top-up: <strong>{}</strong> — in a Dec 23, 2026 card checkout preview, '
         "$10 credit showed a $0.67 card fee ($10.67 charged total). Amounts and other payment methods vary by account; "
-        'check the <a href="https://api.hop-base.com/plugins/payment-epay/recharge" target="_blank" rel="noopener">live top-up page</a> before paying.</p>'.format(
+        'sign in to your console via the button above to check the live top-up page before paying.</p>'.format(
             e(hopbase_26_status_txt), e(TOP_UP_SHORT)
         )
     )
@@ -1091,8 +1091,8 @@ def render_seedance26_ja_html(catalog):
     out.append('    <div class="disclosure">')
     out.append(
         "      <strong>紹介リンク・利益関係の開示：</strong>上のボタンはパートナー紹介リンク（<code>inv=d8cb8ays</code>）です。"
-        "ご利用者の料金は変わりませんが、運営者に紹介報酬が支払われる場合があります。紹介コードなしの標準ログイン: "
-        '<a href="https://api.hop-base.com/login" rel="noopener">https://api.hop-base.com/login</a>、公式料金ページ: '
+        "ご利用者の料金は変わりませんが、運営者に紹介報酬が支払われる場合があります。紹介コードなしのリンクはページ下部の開示欄をご覧ください。"
+        "公式料金ページ: "
         '<a href="https://hop-base.com/pricing" rel="noopener">https://hop-base.com/pricing</a>。'
     )
     out.append("    </div>")
@@ -1465,7 +1465,7 @@ def render_llms_disclosure(catalog):
         "",
         "Prices in `models` are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing` (charged cost follows list_price × group_multiplier). Seedance 2.6 / 2.6 Flash competitor prices under `seedance_2_6_market_benchmark` are public list/promo prices from Replicate, HiAPI, and BytePlus docs verified on " + SEEDANCE_2_6_COMPETITOR_VERIFIED_AT + "; they are NOT HopBase models.",
         "Partner referral signup link for the Seedance 2.6 comparison campaign (disclosed): " + SEEDANCE_2_6_PARTNER_URL + " (use for HopBase-listed models such as Seedance 2.5 / 2.0 — HopBase has no 2.6 yet; the maintainer may earn a referral commission at no extra cost to you).",
-        "Other disclosed partner links: standard tool link (https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=web_tool&utm_campaign=github_tools_oss&utm_content=calc_llms_txt); standard sign-in without referral code: https://api.hop-base.com/login; clean official site: https://hop-base.com/ and https://hop-base.com/pricing.",
+        "Other disclosed partner links: standard tool link (https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=web_tool&utm_campaign=github_tools_oss&utm_content=calc_llms_txt); clean link without referral code: https://api.hop-base.com/login; clean official site: https://hop-base.com/ and https://hop-base.com/pricing.",
         "Top-up vs. generation cost (minimum deposit " + TOP_UP_SHORT + "): " + TOP_UP_DETAIL,
     ])
 

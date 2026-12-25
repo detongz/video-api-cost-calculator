@@ -991,6 +991,77 @@ function bootOnce(search, storage) {
         self.assertIn(cmd, self.index_html)
         self.assertNotIn("//login", self.index_html)
         self.assertNotIn("hop-base.com/" + "?inv=", self.index_html)
+    def test_12_clean_login_and_no_recharge_links(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        deliverables = ("index.html", "ja/index.html", "README.md", "llms.txt", "data/video-pricing.json")
+        for rel in deliverables:
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("recharge", txt.lower(), rel + " must not contain any recharge direct-link or promo copy")
+            self.assertNotIn("payment-epay", txt.lower(), rel + " must not contain payment-epay URLs")
+            for m in re.finditer(r"https://api\.hop-base\.com/login(?!\?inv=)", txt):
+                ctx = txt[max(0, m.start() - 80):m.start()].lower()
+                self.assertIn(
+                    "clean link without referral code", ctx,
+                    rel + ": bare /login must be the explicitly labeled disclosure fallback only",
+                )
+
+        sync_src = (REPO_ROOT / "scripts" / "sync_pricing.py").read_text(encoding="utf-8")
+        self.assertNotIn("payment-epay", sync_src.lower())
+        self.assertNotIn("recharge", sync_src.lower())
+
+        for rel, html_text in (("index.html", self.index_html), ("ja/index.html", self.ja_html)):
+            for tag_name in ("header", "footer"):
+                m_block = re.search(r"<{0}\b.*?</{0}>".format(tag_name), html_text, flags=re.S)
+                self.assertIsNotNone(m_block, "{} missing <{}>".format(rel, tag_name))
+                for raw_href in re.findall(r'href="([^"]+)"', m_block.group(0)):
+                    href = html.unescape(raw_href)
+                    if "hop-base" in href:
+                        self.assertTrue(
+                            href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
+                            "{} <{}> quick link must go straight to inv console login: {}".format(rel, tag_name, href),
+                        )
+                        self.assertIn("utm_", href)
+
+            bare_count = 0
+            cta_link_count = 0
+            for m in re.finditer(r"<a\b[^>]*>", html_text):
+                tag = m.group(0)
+                hm = re.search(r'href="([^"]*)"', tag)
+                href = html.unescape(hm.group(1)) if hm else ""
+                rm = re.search(r'\brel="([^"]*)"', tag)
+                rel_attr = (rm.group(1) if rm else "").split()
+                cm = re.search(r'\bclass="([^"]*)"', tag)
+                classes = (cm.group(1) if cm else "").split()
+
+                if "api.hop-base.com/login" in href:
+                    if href == "https://api.hop-base.com/login":
+                        bare_count += 1
+                        self.assertNotIn("sponsored", rel_attr, "clean fallback link must not be sponsored")
+                        ctx = html_text[max(0, m.start() - 120):m.start()].lower()
+                        self.assertIn("clean link without referral code", ctx)
+                    else:
+                        cta_link_count += 1
+                        self.assertTrue(
+                            href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
+                            "CTA login link must keep inv as first param: " + href,
+                        )
+                        qs = {k: v[0] for k, v in parse_qs(urlsplit(href).query).items()}
+                        self.assertEqual(qs.get("inv"), "d8cb8ays")
+                        self.assertTrue(qs.get("utm_source"), "static CTA missing utm_source")
+                        self.assertTrue(qs.get("utm_medium"), "static CTA missing utm_medium")
+                        self.assertTrue(qs.get("utm_campaign"), "static CTA missing utm_campaign")
+                        self.assertIn("sponsored", rel_attr)
+                        self.assertIn("noopener", rel_attr)
+
+                if "btn" in " ".join(classes) and href.startswith("http"):
+                    self.assertTrue(
+                        href.startswith("https://api.hop-base.com/login?inv=d8cb8ays"),
+                        "external button must point straight to inv login: " + href,
+                    )
+
+            self.assertEqual(bare_count, 1, rel + " should have exactly one labeled clean fallback link and no other bare /login")
+            self.assertGreaterEqual(cta_link_count, 2)
 
 
 if __name__ == "__main__":
