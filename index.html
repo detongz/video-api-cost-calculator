@@ -44,7 +44,6 @@
       font-family: var(--sans);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
     a { color: var(--accent); text-decoration: none; }
@@ -186,6 +185,9 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
+    }
+    @media (min-width: 721px) {
+      #nano-banana-3-batch .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .control-group label {
       display: block;
@@ -475,9 +477,7 @@
     .chart-name {
       font-family: var(--mono);
       color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
     .chart-amt {
       font-family: var(--mono);
@@ -600,7 +600,7 @@
 
     @media (max-width: 1100px) {
       .slots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .two-col { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 720px) {
       .topbar { position: static; }
@@ -913,7 +913,7 @@
         Per-image reference tiers from HopBase's live public pricing feed (<code>GET https://api.hop-base.com/api/v1/models/pricing</code>, <code>image</code> field):
         <strong>1K $0.0336 · 2K $0.0504 · 4K $0.1134</strong>. Final charge follows <code>list_price × group_multiplier</code> and your key group billing mode; reconcile real spend via <code>usage.cost_usd</code>.
       </p>
-      <div class="controls-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <div class="controls-grid">
         <div class="control-group">
           <label for="nb3-count">Total Images (1–1000 张)</label>
           <input type="number" class="input-num" id="nb3-count" min="1" max="1000" step="1" value="25" inputmode="numeric">
@@ -993,7 +993,7 @@
           <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">Billing uses the <strong>request completion timestamp</strong> converted to UTC+8. Rates below are DeepSeek official list prices per 1M tokens (CNY ¥2 / ¥0.04 / ¥8 at FX 6.8, live-verified 2026-12-25); HopBase key group rate (<code>group_multiplier</code>) applies on top.</p>
         </div>
       </div>
-      <div class="controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <div class="controls-grid">
         <div class="control-group" style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;">
           <p style="margin:0 0 4px;font-size:0.78rem;color:var(--text-muted);">PEAK 1x official list / 1M tok</p>
           <p style="margin:0;font-size:0.9rem;font-family:var(--mono);">In $0.2941 · Cached $0.005882<br>Out $1.1765</p>

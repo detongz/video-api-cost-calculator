@@ -1258,7 +1258,8 @@ function bootOnce(search, storage) {
                         self.assertIn("clean link without referral code", ctx)
                     elif href == "https://api.hop-base.com/login?tab=register&inv=d8cb8ays":
                         backup_count += 1
-                        self.assertIn("Backup registration link", html_text[max(0, m.start() - 120):m.start()])
+                        label = "Backup registration link" if rel == "index.html" else "予備の登録リンク"
+                        self.assertIn(label, html_text[max(0, m.start() - 120):m.start()])
                         self.assertIn("sponsored", rel_attr)
                         self.assertIn("noopener", rel_attr)
                     else:
@@ -1283,7 +1284,7 @@ function bootOnce(search, storage) {
                     )
 
             self.assertEqual(bare_count, 1, rel + " should have exactly one labeled clean fallback link and no other bare /login")
-            self.assertEqual(backup_count, int(rel == "index.html"))
+            self.assertEqual(backup_count, 1, rel)
             self.assertGreaterEqual(cta_link_count, 2)
 
 
