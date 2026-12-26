@@ -425,6 +425,22 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    #approved-cost, #results-next-step { scroll-margin-top: 150px; }
+    #approved-cost [hidden] { display: none; }
+    #approved-cost .controls-grid { grid-template-columns: minmax(0, 1.6fr) minmax(150px, .7fr) minmax(0, 1.3fr); }
+    #approved-cost p { margin: 8px 0 0; font-size: .85rem; color: var(--text-muted); overflow-wrap: anywhere; }
+    #approved-cost input, #approved-cost select { min-height: 42px; }
+    #approved-cost input::placeholder { color: var(--text-muted); }
+    #net-group { margin-top: 12px; }
+    .approval-summary {
+      align-self: start;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      overflow-wrap: anywhere;
+    }
+    #approved-result { display: block; font: 600 1.15rem/1.35 var(--mono); color: #bae6fd; }
+    #approved-detail { color: var(--text); font-size: .84rem; }
     .chart-list {
       display: flex;
       flex-direction: column;
@@ -572,6 +588,10 @@
       .two-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
+      .topbar { position: static; }
+      #approved-cost, #results-next-step { scroll-margin-top: 12px; }
+      #approved-cost .controls-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      #approved-cost input, #approved-cost select { font-size: 1rem; }
       .controls-grid { grid-template-columns: minmax(0, 1fr); }
       .slots-grid { grid-template-columns: minmax(0, 1fr); }
       .container { padding: 0 14px; }
@@ -661,7 +681,7 @@
         <a href="#catalog">39-Model Catalog</a>
         <a href="https://github.com/detongz/video-api-cost-calculator" target="_blank" rel="noopener">GitHub</a>
         <a href="#pricing-formula-note">Official List Prices</a>
-        <a class="btn-cta-sm" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">Try HopBase (Seedance 2.5/2.0) ↗</a>
+        <a class="btn-cta-sm" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">Try HopBase · referral link ↗</a>
       </nav>
     </div>
   </header>
@@ -677,9 +697,9 @@
       </div>
       <h1>AI Video API Cost Calculator</h1>
       <p class="hero-sub">
-        Compare exact per-clip and monthly USD estimates across <strong>39 live video generation models</strong> using official list prices from
+        Compare per-clip and monthly USD estimates across <strong>39 live video generation models</strong> using official list prices from
         <a href="https://api.hop-base.com/api/v1/models/pricing" target="_blank" rel="noopener">HopBase's public pricing API</a>.
-        Per-second and video-token billing formulas are shown verbatim—zero guessed multipliers.
+        If you generate two takes but keep one, <a href="#approved-cost">check the cost per approved shot</a>.
       </p>
       <p class="control-hint" id="hero-availability-note" style="margin-top:8px;"><strong>Seedance 2.6 check (2026-12-25):</strong> HopBase currently lists 0 Seedance 2.6 / 2.6 Flash model IDs (12 Seedance IDs total, all Seedance 2.0 / 2.5 or SR upscalers). HopBase sells Seedance 2.0 and 2.5 only — do NOT top up on HopBase expecting to call Seedance 2.6. See <a href="#seedance-2-6-market">Seedance 2.6 &amp; 2.6 Flash market comparison ↓</a>.</p>
     </section>
@@ -745,6 +765,36 @@
       <div class="slots-grid" id="slots-grid"></div>
     </section>
 
+    <section class="panel" id="approved-cost" aria-labelledby="approved-heading">
+      <h2 class="section-title" id="approved-heading">
+        <span>Cost per approved shot</span>
+        <span class="badge" id="approved-mode">List estimate</span>
+      </h2>
+      <noscript>Divide one batch’s generation cost by the number of shots you keep. With two paid takes and only one kept shot, assign the full batch cost to that shot.</noscript>
+      <div class="controls-grid" id="approved-controls" hidden>
+        <div class="control-group">
+          <label for="cost-source">Cost source</label>
+          <select class="select-box" id="cost-source" autocomplete="off"></select>
+          <div id="net-group" hidden>
+            <label for="settled-net">Net spend for one model and batch (USD)</label>
+            <input class="input-num" type="text" id="settled-net" autocomplete="off" inputmode="decimal" placeholder="Leave blank until settled" aria-describedby="bill-note">
+          </div>
+          <p id="source-detail"></p>
+        </div>
+        <div class="control-group">
+          <label for="approved-count">Approved shots</label>
+          <input class="input-num" type="text" id="approved-count" autocomplete="off" inputmode="numeric" placeholder="e.g. 1" aria-describedby="approved-help">
+          <p id="approved-help">Count each shot you keep once.</p>
+        </div>
+        <div class="approval-summary" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="approved-result"></strong>
+          <span id="approved-detail"></span>
+        </div>
+      </div>
+      <p id="bill-note">For a <a href="https://hop-base.com/en/docs/media/seedance#billing" target="_blank" rel="noopener">Seedance bill</a>, count final <code>usage.cost_usd</code> once per task ID, including paid takes you discarded. The group rate is already included. Subtract posted refunds only once. Leave the total blank while any charge or refund is pending.</p>
+      <p>Spend and approvals stay in this tab. <a href="#results-next-step">Check model access before your first paid request.</a></p>
+    </section>
+
     <!-- Chart + Copyable Code Snippets -->
     <section class="two-col">
       <div class="panel">
@@ -785,10 +835,11 @@
         Formula: <code>list_price × group_multiplier</code> (<code>group_multiplier</code> = 1.0 list baseline shown above). <strong>HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison</strong>. Before spending on a generation task, run the 0-billing model access check below and read the anti-double-charge rule.
       </p>
       <div class="btn-row" style="margin-bottom:10px;">
-        <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">Open HopBase Console (Seedance 2.5 / 2.0 &amp; Kling 4.5 available) ↗</a>
+        <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">Create a HopBase account ↗</a>
       </div>
-      <p class="control-hint" style="margin:0 0 8px;font-size:0.85rem;">Check Terms → Google / GitHub 1-click</p>
-      <p class="control-hint" style="margin:0 0 14px;">Partner / referral link (<code>inv=d8cb8ays</code>, disclosed): may earn the maintainer a commission from HopBase at no extra cost to you. HopBase does not currently list Seedance 2.6 — this console link is for Seedance 2.0/2.5 and other listed models.</p>
+      <p style="color:var(--text-muted);margin:0 0 8px;font-size:0.86rem;">Check Terms → Google / GitHub 1-click. Confirm the model is available to your key. If you need to top up, compare the credit amount, fees and final total before paying.</p>
+      <p style="font-size:.86rem;margin:0 0 6px;">I may earn a commission on qualifying purchases through either referral link at no extra cost to you.</p>
+      <p style="font-size:.86rem;margin:0 0 14px;overflow-wrap:anywhere;">Backup registration link without campaign tags · <a href="https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays" target="_blank" rel="sponsored noopener">https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays</a></p>
 
       <h3 style="margin:0 0 8px;font-size:0.98rem;">1) 0 计费自检：先确认你的 Key 能调用哪些模型（不创建生成任务）</h3>
       <div class="btn-row" style="margin-bottom:8px;">
@@ -798,10 +849,11 @@
       <p class="control-hint" style="margin:0 0 14px;"><code>GET /v1/models</code> is model discovery: it creates <strong>0 video tasks</strong> and bills <strong>0 generation tokens</strong>. Only submit model IDs returned for your key (an unlisted ID or wrong group returns 404 <code>model_not_found</code> — fix the group/key, never blind-retry).</p>
 
       <div class="disclosure" style="margin-bottom:0;border-color:rgba(251,113,133,0.4);">
+        <p style="margin:0 0 8px;"><strong>Seedance timed out?</strong> If you have a task ID, resume polling it. Otherwise check <code>GET /v1/video/tasks</code> and your account usage before submitting again. A single new job on a shared account may belong to someone else. Two successful submissions can mean two charges.</p>
         <p style="margin:0;">
-          <strong style="color:var(--amber);">防二扣提醒（盲重试=2×扣费）</strong><br>
-          HopBase 官方文档明确：<strong>视频任务一旦提交无法取消（Video tasks cannot be cancelled）</strong>；失败的任务不计费（未扣费失败任务 <code>usage.cost_usd</code> 为 <code>0</code>），但已受理并跑完的任务会正常扣费，且每个在途任务都会预占估算余额（余额不足返回 <code>402 insufficient_balance</code>）。<br>
-          <strong>客户端超时、断连或没看到响应时，盲目重新 POST 提交 = 新建第 2 个任务，两单都成功就是 2× 扣费。</strong>正确做法：保存首次返回的 <code>task_id</code>（<code>vt…</code>），中断后只继续轮询 <code>GET /v1/video/tasks/{task_id}</code>（Bailian 路径为 <code>GET /api/v1/tasks/{task_id}</code>）直到终态（<code>completed</code> / <code>failed</code>），并核对响应里的 <code>usage.cost_usd</code>。不要在未查清首个任务状态前重复下单。
+          <strong style="color:var(--amber);">视频请求超时后，先查原任务再决定是否重提</strong><br>
+          轮询断开且手里有 ID，继续查 <code>GET /v1/video/tasks/{task_id}</code>（Bailian 用 <code>GET /api/v1/tasks/{task_id}</code>）。同一任务查三次，账单只算一次。<br>
+          Seedance 提交超时没拿到 ID，先查 <a href="https://hop-base.com/en/docs/media/seedance#task-list" target="_blank" rel="noopener"><code>GET /v1/video/tasks</code></a> 和控制台。共享账号上即使只有一条相似记录，也要核实归属。未查清前暂停重提。若两次提交都被受理并成功完成，两个任务分别计费。失败任务不计费，最终美元扣款看 <code>usage.cost_usd</code>。
         </p>
       </div>
     </section>
@@ -1505,6 +1557,8 @@
       return fresh;
     }
 
+    var REGISTER_URL = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays";
+
     function buildCtaHref(touch) {
       var t = normalizeStoredTouch(touch);
       var params = new URLSearchParams();
@@ -1512,16 +1566,19 @@
         var k = ATTRIBUTION_KEYS[i];
         params.set(k, t[k]);
       }
-      return "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&" + params.toString();
+      return REGISTER_URL + "&" + params.toString();
     }
 
     function updateCtaLinks(touch) {
+      // On untagged visits keep the link's own tool campaign. Do not write it back as a first touch.
+      var incoming = normalizeStoredTouch(touch);
+      if (ATTRIBUTION_KEYS.every(function (key) { return incoming[key] === "unknown"; })) return 0;
       var nextHref = buildCtaHref(touch);
       var nodes = document.querySelectorAll('a[href*="api.hop-base.com/login"]');
       var updated = 0;
       for (var i = 0; i < nodes.length; i++) {
         var current = nodes[i].getAttribute("href") || "";
-        if (current.indexOf("inv=") !== -1) {
+        if (current !== REGISTER_URL && current.indexOf("inv=") !== -1) {
           nodes[i].setAttribute("href", nextHref);
           updated++;
         }
@@ -1609,6 +1666,63 @@
       };
     }
 
+    function approvalUsd(value) {
+      if (value > 0 && value < 0.00000001) return "<$0.00000001";
+      return "$" + value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+    }
+
+    function approvalCost(total, count, maxShots) {
+      if (total === null) return ["Waiting for tokens", "Enter completion tokens above to estimate this tier."];
+      if (total === "") return ["Pending", "Enter settled spend when all tasks and refunds are final."];
+      if (typeof total === "string" && !/^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(total)) {
+        return ["Check USD", "Use a nonnegative amount with a decimal point, such as 2.20."];
+      }
+      var usd = Number(total);
+      if (!isFinite(usd) || usd > Number.MAX_SAFE_INTEGER / 100 ||
+          (usd === 0 && /[1-9]/.test(String(total)))) return ["Check USD", "Amount outside the supported range."];
+      var spent = approvalUsd(usd);
+      if (count === "") return [spent + " total", "Enter the number of shots you kept."];
+      var n = Number(count);
+      if (!/^[0-9]+$/.test(count) || !Number.isSafeInteger(n) || (maxShots !== null && n > maxShots)) {
+        return ["Check shot count", maxShots === null ? "Enter a whole number, zero or more." : "Enter a whole number from 0 to " + maxShots + "."];
+      }
+      if (!n) return ["No approved shots", spent + " total. No unit cost yet."];
+      return [approvalUsd(usd / n) + " per shot", spent + " ÷ " + n + (n === 1 ? " approved shot" : " approved shots")];
+    }
+
+    // Only the price inputs above are shareable. Never add settlement data to state, URLs or storage.
+    function refreshCostSources() {
+      var source = document.getElementById("cost-source");
+      var old = source.value;
+      source.innerHTML = state.slots.map(function (slot, i) {
+        return '<option value="' + i + '">Estimate ' + (i + 1) + ' · ' +
+          escapeHtml(state.byId[slot.id].name) + '</option>';
+      }).join("") + '<option value="bill">My settled bill (USD)</option>';
+      source.value = old === "bill" || (old && state.slots[old]) ? old : "0";
+      renderApproval();
+    }
+
+    function renderApproval() {
+      var source = document.getElementById("cost-source").value;
+      var bill = source === "bill";
+      var total, note;
+      document.getElementById("net-group").hidden = !bill;
+      document.getElementById("approved-mode").textContent = bill ? "Entered spend" : "List estimate";
+      if (bill) {
+        total = document.getElementById("settled-net").value.trim();
+        note = "Use generation charges only. Exclude deposits and card fees.";
+      } else {
+        var slot = state.slots[source];
+        total = estimateSlot(state.byId[slot.id], slot.tier).monthly;
+        note = state.clips + (state.clips === 1 ? " take" : " takes") + " × " + state.sec + "s · " + slot.tier.replace(/_/g, " ");
+      }
+      document.getElementById("source-detail").textContent = note;
+      var count = document.getElementById("approved-count").value.trim();
+      var parts = approvalCost(total, count, bill ? null : state.clips);
+      document.getElementById("approved-result").textContent = parts[0];
+      document.getElementById("approved-detail").textContent = parts[1];
+    }
+
     function parseUrlParams() {
       var params = new URLSearchParams(window.location.search);
       var sec = parseFloat(params.get("sec"));
@@ -1656,7 +1770,7 @@
           }
         }
       }
-      var newUrl = window.location.pathname + "?" + params.toString();
+      var newUrl = window.location.pathname + "?" + params.toString() + (window.location.hash || "");
       try {
         window.history.replaceState(null, "", newUrl);
       } catch (e) { /* ignore file:// restrictions */ }
@@ -1920,12 +2034,33 @@
     function renderAll() {
       renderControls();
       renderSlots();
+      refreshCostSources();
       renderChart();
       renderSnippet();
       syncUrl();
     }
 
     function bindEvents() {
+      document.getElementById("approved-controls").hidden = false;
+      var source = document.getElementById("cost-source");
+      var net = document.getElementById("settled-net");
+      var kept = document.getElementById("approved-count");
+      // The two-take example opens with one approved shot. Never prefill a payment amount.
+      kept.value = state.clips === 2 ? "1" : "";
+      var showingBill = false;
+      var otherCount = "";
+      source.addEventListener("change", function () {
+        if ((source.value === "bill") !== showingBill) {
+          var previous = kept.value;
+          kept.value = otherCount;
+          otherCount = previous;
+          showingBill = source.value === "bill";
+        }
+        renderApproval();
+      });
+      kept.addEventListener("input", renderApproval);
+      net.addEventListener("input", renderApproval);
+
       document.getElementById("duration-pills").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-sec]");
         if (!btn) return;
@@ -1997,6 +2132,11 @@
       });
 
       document.getElementById("btn-reset").addEventListener("click", function () {
+        source.value = "0";
+        showingBill = false;
+        otherCount = "";
+        net.value = "";
+        kept.value = "";
         state.sec = 10;
         state.clips = 100;
         state.customTokens = null;

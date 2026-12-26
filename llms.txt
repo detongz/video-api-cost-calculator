@@ -30,7 +30,8 @@
 - Video-token models (10 models: native Seedance 2.5 and 2.0 China/Overseas): `cost_usd = (usage.completion_tokens / 1_000_000) * rate_per_1m_tokens`. Published 480p/720p benchmark: ~309,000 tokens per 15s (~20,600 tok/s). Do NOT invent 1080p/4K token multipliers; always pass measured `usage.completion_tokens` or read `usage.cost_usd` from the completed task response.
 - Honest scope: HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison.
 - Zero-billing preflight model check: `GET https://api.hop-base.com/v1/models` with `Authorization: Bearer $HOPBASE_API_KEY` returns model IDs available to the key's groups without creating a generation task (`0` generation tokens billed).
-- Anti-double-charge rule: HopBase video tasks cannot be cancelled, though failed video tasks are never billed (`usage.cost_usd` = `0`). Blindly retrying `POST /v1/video/generate` after a timeout can create a second task and charge 2× (盲重试=2×扣费); save `task_id` and resume `GET` polling on the task status endpoint instead.
+- Video request timeouts: resume polling a known task ID. For a Seedance POST timeout without an ID, check `GET /v1/video/tasks` and account usage first. A single match on a shared account does not establish ownership. A second accepted submission may incur a separate charge.
+- Cost per approved shot: divide net generation spend for one model and batch by distinct approved shots. Include discarded paid takes. Count final Seedance `usage.cost_usd` once per task ID, with no further multiplier. Unsettled bills are pending. Zero approved shots have no unit cost.
 
 ## December 2026 HopBase Official USD List Rates (Verified 2026-12-25)
 

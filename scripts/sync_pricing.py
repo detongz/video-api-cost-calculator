@@ -1321,7 +1321,7 @@ def update_index_html(index_path, catalog):
     content = _sub_count(r'<a href="#catalog">\d+-Model Catalog</a>', '<a href="#catalog">{}-Model Catalog</a>'.format(n), content, "nav catalog count")
     content = _sub_count(
         r'(<a class="btn-cta-sm" )href="[^"]*"([^>]*>)[^<]*</a>',
-        r'\1href="{}"\2{}</a>'.format(SEEDANCE_2_6_PARTNER_URL, "Try HopBase (Seedance 2.5/2.0) ↗"),
+        r'\1href="{}"\2{}</a>'.format(SEEDANCE_2_6_PARTNER_URL, "Try HopBase · referral link ↗"),
         content,
         "nav CTA",
     )

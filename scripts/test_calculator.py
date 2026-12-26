@@ -419,12 +419,13 @@ const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
 function runBoot(search) {
   const els = {};
   const replaced = [];
+  const listeners = {};
   function mkEl(id) {
     return {
       id: id, innerHTML: '', textContent: '', value: '', disabled: false,
       style: {},
       classList: { toggle: function(){}, add: function(){}, remove: function(){} },
-      addEventListener: function(){},
+      addEventListener: function(type, fn){ listeners[id + ':' + type] = fn; },
       getAttribute: function(){ return null; },
       setAttribute: function(){},
       hasAttribute: function(){ return false; },
@@ -462,7 +463,27 @@ function runBoot(search) {
     JSON: JSON
   };
   vm.runInNewContext(appJs, sandbox, { timeout: 5000 });
+  const approval = [els['approved-result'].textContent];
+  function edit(id, value, event) {
+    els[id].value = value;
+    listeners[id + ':' + event].call(els[id], {target: els[id]});
+    approval.push(els['approved-result'].textContent);
+  }
+  edit('approved-count', '2', 'input');
+  edit('approved-count', '3', 'input');
+  edit('cost-source', 'bill', 'change');
+  edit('approved-count', '2', 'input');
+  for (const amount of ['0', '-1', '1e3', '6.4321']) edit('settled-net', amount, 'input');
+  edit('approved-count', '0', 'input');
+  const zeroDetail = els['approved-detail'].textContent;
+  edit('approved-count', '1.5', 'input');
+  edit('approved-count', '1', 'input');
+  edit('clips-input', '8', 'input');
+  edit('cost-source', '0', 'change');
+  edit('cost-source', 'bill', 'change');
+  edit('settled-net', '', 'input');
   return {
+    approval: approval, zeroDetail: zeroDetail,
     badge: els['snapshot-badge'].textContent,
     sync: els['sync-status'].textContent,
     slotsHtml: els['slots-grid'].innerHTML,
@@ -475,7 +496,9 @@ function runBoot(search) {
 const defaultRun = runBoot('');
 const evilSearch = '?models=bytedance/seedance-2.6,seedance-2.6/text-to-video,dreamina-seedance-2-5-260628&sec=5&clips=10';
 const evilRun = runBoot(evilSearch);
-process.stdout.write(JSON.stringify({ defaultRun: defaultRun, evilRun: evilRun }));
+const two = runBoot('?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=2');
+const noTokens = runBoot('?models=dreamina-seedance-2-5-260628&tiers=1080p_no_ref&sec=5&clips=2');
+process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens }));
 """
         out = self._run_node_with_input(harness, app_js)
         d = out["defaultRun"]
@@ -494,6 +517,17 @@ process.stdout.write(JSON.stringify({ defaultRun: defaultRun, evilRun: evilRun }
         params = dict(kv.split("=", 1) for kv in e["replacedLast"].split("?", 1)[1].split("&") if "=" in kv)
         from urllib.parse import unquote_plus
         self.assertEqual(unquote_plus(params["models"]), "dreamina-seedance-2-5-260628")
+        self.assertEqual(out["noTokens"]["approval"][0], "Waiting for tokens")
+        self.assertEqual(out["two"]["approval"], [
+            "$2.2042 per shot", "$1.1021 per shot", "Check shot count",
+            "Pending", "Pending", "$0.00 per shot", "Check USD", "Check USD",
+            "$3.21605 per shot", "No approved shots", "Check shot count",
+            "$6.4321 per shot", "$6.4321 per shot", "$2.93893333 per shot",
+            "$6.4321 per shot", "Pending",
+        ])
+        self.assertIn("$6.4321", out["two"]["zeroDetail"])
+        self.assertNotIn("6.4321", out["two"]["replacedLast"])
+        self.assertNotIn("approved", out["two"]["replacedLast"])
 
     def _run_node_with_input(self, harness, stdin_text):
         node_bin = shutil.which("node")
@@ -869,6 +903,14 @@ function bootOnce(search, storage) {
 """
         out = self._run_node_with_input_json_arg(harness, app_js, static_hrefs)
 
+        # Only the explicitly labeled, code-preserving fallback is exempt from campaign tags.
+        backup = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
+        self.assertEqual(inv_hrefs.count(backup), 1)
+        backup_index = inv_hrefs.index(backup)
+        inv_hrefs.pop(backup_index)
+        for visit in out.values():
+            self.assertEqual(visit["invFinal"].pop(backup_index), backup)
+
         keys = ("utm_source", "utm_medium", "utm_campaign", "utm_content", "idea", "hook")
         bad_sub_a = "//login"
         bad_sub_b = "hop-base.com/" + "?inv="
@@ -918,10 +960,11 @@ function bootOnce(search, storage) {
         t0 = json.loads(v0["storedRaw"])
         for k in keys:
             self.assertEqual(t0[k], "unknown")
+        self.assertEqual(v0["invFinal"], inv_hrefs)
         for h in v0["invFinal"]:
             q = parse_q(h)
-            for k in keys:
-                self.assertEqual(q.get(k), "unknown")
+            for k in ("utm_source", "utm_medium", "utm_campaign"):
+                self.assertNotIn(q.get(k), (None, "", "unknown"))
 
         vp = out["partial"]
         tp = json.loads(vp["storedRaw"])
@@ -977,10 +1020,14 @@ function bootOnce(search, storage) {
             "list_price × group_multiplier",
             "HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison",
             "一键复制 0 计费 GET /v1/models 自检命令",
-            "防二扣提醒（盲重试=2×扣费）",
-            "盲重试=2×扣费",
+            "视频请求超时后，先查原任务再决定是否重提",
+            "若两次提交都被受理并成功完成，两个任务分别计费",
+            "共享账号上即使只有一条相似记录，也要核实归属",
+            "Cost per approved shot",
+            "Backup registration link without campaign tags",
         ):
             self.assertIn(needle, visible_text, "visible no-JS text missing: " + needle)
+        self.assertNotIn("盲重试=2×扣费", visible_text)
 
         self.assertIn('id="pricing-formula-note"', self.index_html)
         self.assertIn('id="results-next-step"', self.index_html)
@@ -1030,6 +1077,7 @@ function bootOnce(search, storage) {
 
             bare_count = 0
             cta_link_count = 0
+            backup_count = 0
             for m in re.finditer(r"<a\b[^>]*>", html_text):
                 tag = m.group(0)
                 hm = re.search(r'href="([^"]*)"', tag)
@@ -1045,6 +1093,11 @@ function bootOnce(search, storage) {
                         self.assertNotIn("sponsored", rel_attr, "clean fallback link must not be sponsored")
                         ctx = html_text[max(0, m.start() - 120):m.start()].lower()
                         self.assertIn("clean link without referral code", ctx)
+                    elif href == "https://api.hop-base.com/login?tab=register&inv=d8cb8ays":
+                        backup_count += 1
+                        self.assertIn("Backup registration link", html_text[max(0, m.start() - 120):m.start()])
+                        self.assertIn("sponsored", rel_attr)
+                        self.assertIn("noopener", rel_attr)
                     else:
                         cta_link_count += 1
                         self.assertTrue(
@@ -1067,6 +1120,7 @@ function bootOnce(search, storage) {
                     )
 
             self.assertEqual(bare_count, 1, rel + " should have exactly one labeled clean fallback link and no other bare /login")
+            self.assertEqual(backup_count, int(rel == "index.html"))
             self.assertGreaterEqual(cta_link_count, 2)
 
 

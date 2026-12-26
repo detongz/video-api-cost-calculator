@@ -10,6 +10,10 @@ Compare live official USD list prices across **39 HopBase AI video generation AP
 
 ## Live Micro-Tools (Pure Frontend, Zero External CDN)
 
+- **[What does one approved shot cost?](https://detongz.github.io/video-api-cost-calculator/?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=2#approved-cost)** Try two five-second Seedance 2.5 takes at 720p without a video reference. Change **Approved shots** from 1 to 2 to compare shipping one cut with using both.
+  - Example at the Dec 25 list rate and a 1.0 multiplier. At an estimated 103,000 video tokens per take and $10.70 per million, the two takes cost $2.2042 in total. Keep one and the full $2.2042 goes to that shot. Keep both and the cost is $1.1021 each.
+  - Select **My settled bill (USD)** to use your actual net generation charges for one model and batch. Include paid takes you discarded. Leave the total blank while any charge or refund is pending. The calculator keeps both inputs out of shared links and local storage.
+
 - **Nano Banana 3 Batch Calculator** — https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch
   - Input `1–1000` images and pick `1K` ($0.0336), `2K` ($0.0504), or `4K` ($0.1134) per-image reference tiers (live-verified from `https://api.hop-base.com/api/v1/models/pricing` on 2026-12-25) to get total list cost and a safe batch split honoring per-request `n` caps (`1K` `n ≤ 10`, `2K` `n ≤ 5`, `4K` `n ≤ 2`).
   - One-click safe cURL copy (`POST /v1/images/generations`) plus the **4 parameters that return `400`** (`mask`, `background: "transparent"`, `stream: true`, over-cap `n`) and the official **all-or-nothing** rule (images in a request generate in parallel; if any image fails, the whole request fails and is not billed).
@@ -147,7 +151,8 @@ Same `1280×720 @ 24fps` (`21,600 tok/s`) conversion, official USD list price (`
 - **Explicit pricing formula & group multiplier:** `list_price × group_multiplier` — this calculator displays official `list_price` at `group_multiplier = 1.0` (per-second: `duration_seconds × list_price × group_multiplier`; Seedance tokens: `usage.completion_tokens ÷ 1,000,000 × list_price × group_multiplier`). Your account/group discount factor (`group_multiplier`) is quoted per customer and shown in the signed-in Model Plaza; HopBase Usage CSV reconciles `official cost × discount ÷ exchange rate = charged amount`.
 - **Honest availability note:** HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison.
 - **0-billing preflight check:** `curl -sS https://api.hop-base.com/v1/models -H "Authorization: Bearer $HOPBASE_API_KEY"` lists model IDs available to your API key's groups without creating a generation task (`0` generation tokens billed). Confirm access to IDs like `dreamina-seedance-2-5-260628` or `kling-v4-5-preview` before submitting paid jobs.
-- **Anti-double-charge warning (防二扣提醒 — 盲重试=2×扣费):** HopBase docs state **video tasks cannot be cancelled**, while failed video tasks are never billed (`usage.cost_usd` = `0` on unbilled failures). Blindly re-submitting `POST /v1/video/generate` after a client timeout creates a second task and can charge 2× (and each in-flight submit reserves estimated balance). Save `task_id` and resume `GET` polling instead. The web page persists first-touch UTM/`idea`/`hook` parameters in `localStorage` (`first_touch`, first-write-wins, `unknown` when absent) and passes them through to all partner CTA buttons pointing to `https://api.hop-base.com/login?tab=register&inv=d8cb8ays`.
+- **Lost the response to a video request?** With an ID, resume polling the same task. For a Seedance submission without an ID, check the [task list](https://hop-base.com/en/docs/media/seedance#task-list) and account usage before submitting again. On a shared account, a single new job with the same model could belong to someone else. If two submissions both complete successfully, each has its own charge. Failed tasks cost zero.
+- **Link attribution.** The calculator keeps the first visit’s campaign tags in `first_touch` in local storage. An untagged visit stays `unknown` there. In that case the registration buttons retain their own tool campaign. The backup link always omits campaign tags.
 - **Zero fabricated multipliers** — exact formulas shown verbatim in both web UI and CLI.
 - **Side-by-side 4-model workbench** with shareable deep-link URLs (`?models=...&tiers=...&sec=10&clips=100`).
 - **Copyable cURL & Python async polling snippets** mapped to each model's real endpoint.
@@ -234,7 +239,7 @@ For **standard Seedance 2.6, No**: HiAPI 20% off drops 720p from `$0.361/s` list
 **For Seedance 2.6 Flash, Yes — HiAPI Flash is now live and cheaper:** as of `2026-12-25`, all three HiAPI Flash routes moved from `coming_soon` to `online` (native 1080p, 4–30s) with their own separate **20% off** promo (`2026-12-24T15:37:21Z` → **`2026-12-31T15:37:21Z`**, Beijing **`2026-12-31 23:37:21`**). HiAPI Flash 720p list `$0.0907/s` is already **10.64% below** Replicate Flash's `$0.1015/s`, and the 20% off price **`$0.07256/s`** (5s `$0.3628`, 15s `$1.0884`) is **28.51% below** Replicate's 720p list.
 
 ### How do I verify actual spend per generated video clip?
-Once an async video task reaches a terminal state (`completed` / `SUCCEEDED`), both `GET /v1/video/tasks/{task_id}` and `GET /api/v1/tasks/{task_id}` return `usage.cost_usd` (actual USD deducted from balance). Failed tasks rejected before output return `usage.cost_usd: 0`.
+For [Seedance](https://hop-base.com/en/docs/media/seedance#billing), use the final `usage.cost_usd` for each distinct task ID. It already includes the group rate. Three polls of one job give one amount. Only subtract a posted refund if the total has not already accounted for it.
 
 ---
 
@@ -242,7 +247,9 @@ Once an async video task reaches a terminal state (`completed` / `SUCCEEDED`), b
 
 - **Official Pricing API (no auth required)**: https://api.hop-base.com/api/v1/models/pricing
 - **Clean Official Site & Pricing Page**: https://hop-base.com/ · https://hop-base.com/pricing
-- **Partner / Referral Link (Disclosed)**: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=github_tools_oss&utm_content=video_api_cost_calculator *(affiliate referral link — the maintainer may earn a referral commission from HopBase at no extra cost to you; your pricing and billing are unchanged, and all rates shown in this repo are strictly unmodified official list prices from the public API)*. Prefer no referral code? Clean link without referral code: https://api.hop-base.com/login (or your existing account).
+- [Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=github_tools_oss&utm_content=video_api_cost_calculator). I may earn a commission on qualifying purchases through either referral link at no extra cost to you.
+- [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
+- Clean link without referral code [for existing accounts](https://api.hop-base.com/login)
 - Check Terms → Google / GitHub 1-click
 - **Minimum Top-Up vs. Per-Clip Generation Cost**: All calculator, CLI, and snippet estimates cover **generation charges only** and exclude deposits and payment fees. If existing balance or approved test credits do not cover a task, self-paid top-ups showed a **$10 minimum deposit** in a Dec 23, 2026 card checkout preview — **$0.67** card fee, or **$10.67** charged for **$10** in credit. Amounts and other payment methods vary by account; sign in to your HopBase console to check the live top-up page before paying.
 
