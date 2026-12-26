@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Video API Cost Calculator — Kling 4.5, Seedance 2.5, Nano Banana 3 &amp; DeepSeek Clock</title>
+  <title>AI Video API Cost Calculator | Seedance &amp; Kling Retakes</title>
   <meta name="description" content="Compare 39 HopBase video API prices (Kling 4.5, Seedance 2.5), Nano Banana 3 $0.0336 batch calc &amp; DeepSeek UTC+8 clock, plus Seedance 2.6 market prices.">
-  <meta property="og:title" content="AI Video API Cost Calculator — Kling 4.5, Seedance 2.5 &amp; Nano Banana 3 Batch">
+  <meta property="og:title" content="Video API Costs | How Many Retakes Fit Your Budget?">
   <meta property="og:description" content="Official USD list prices for 39 HopBase video APIs (Kling 4.5, Seedance 2.5 — no Seedance 2.6 or Veo on HopBase), Nano Banana 3 batch rates from $0.0336, DeepSeek UTC+8 peak/off-peak clock, and 2026-12-25 Seedance 2.6 market prices.">
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://detongz.github.io/video-api-cost-calculator/">
@@ -439,6 +439,16 @@
       border-radius: var(--radius-sm);
       overflow-wrap: anywhere;
     }
+    #budget-check { margin-top: 16px; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; }
+    #budget-check .budget-summary { grid-column: span 2; overflow-wrap: anywhere; }
+    #budget-detail { font-size: .85rem; }
+    #btn-copy-models-check { display: inline-block; line-height: 1.6; }
+    #btn-copy-models-check code { white-space: nowrap; }
+    #models-check-cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #access-model { overflow-wrap: anywhere; }
+    #budget-result { display: block; color: #6ee7b7; font-weight: 600; }
+    #budget-check[data-fit="short"] #budget-result { color: #fbbf24; }
+    #budget-check[data-fit="pending"] #budget-result { color: var(--text); }
     #approved-result { display: block; font: 600 1.15rem/1.35 var(--mono); color: #bae6fd; }
     #approved-detail { color: var(--text); font-size: .84rem; }
     .chart-list {
@@ -592,6 +602,7 @@
       #approved-cost, #results-next-step { scroll-margin-top: 12px; }
       #approved-cost .controls-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       #approved-cost input, #approved-cost select { font-size: 1rem; }
+      #budget-check .budget-summary { grid-column: auto; }
       .controls-grid { grid-template-columns: minmax(0, 1fr); }
       .slots-grid { grid-template-columns: minmax(0, 1fr); }
       .container { padding: 0 14px; }
@@ -699,7 +710,7 @@
       <p class="hero-sub">
         Compare per-clip and monthly USD estimates across <strong>39 live video generation models</strong> using official list prices from
         <a href="https://api.hop-base.com/api/v1/models/pricing" target="_blank" rel="noopener">HopBase's public pricing API</a>.
-        If you generate two takes but keep one, <a href="#approved-cost">check the cost per approved shot</a>.
+        <a href="#approved-cost">See how many takes fit your budget</a> and what each approved shot costs.
       </p>
       <p class="control-hint" id="hero-availability-note" style="margin-top:8px;"><strong>Seedance 2.6 check (2026-12-25):</strong> HopBase currently lists 0 Seedance 2.6 / 2.6 Flash model IDs (12 Seedance IDs total, all Seedance 2.0 / 2.5 or SR upscalers). HopBase sells Seedance 2.0 and 2.5 only — do NOT top up on HopBase expecting to call Seedance 2.6. See <a href="#seedance-2-6-market">Seedance 2.6 &amp; 2.6 Flash market comparison ↓</a>.</p>
     </section>
@@ -768,7 +779,7 @@
 
     <section class="panel" id="approved-cost" aria-labelledby="approved-heading">
       <h2 class="section-title" id="approved-heading">
-        <span>Cost per approved shot</span>
+        <span>Cost per approved shot &amp; retake budget</span>
         <span class="badge" id="approved-mode">List estimate</span>
       </h2>
       <noscript>Divide one batch’s generation cost by the number of shots you keep. With two paid takes and only one kept shot, assign the full batch cost to that shot.</noscript>
@@ -797,8 +808,21 @@
           <span id="approved-detail"></span>
         </div>
       </div>
+      <div class="controls-grid" id="budget-check" hidden>
+        <div class="control-group">
+          <label for="budget-usd">Generation budget (USD)</label>
+          <input type="text" id="budget-usd" class="input-num" autocomplete="off" inputmode="decimal" maxlength="20" placeholder="e.g. 10" aria-describedby="budget-help">
+        </div>
+        <div class="budget-summary" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="budget-result"></strong>
+          <span id="budget-detail"></span>
+        </div>
+      </div>
+      <p id="budget-help" hidden>$10 is an example. This estimate uses one model at the 1× list rate. Token usage may vary. Check model limits, your rate and fees before paying.</p>
       <p id="bill-note">For a <a href="https://hop-base.com/en/docs/media/seedance#billing" target="_blank" rel="noopener">Seedance bill</a>, add final <code>usage.cost_usd</code> once per task ID, including paid takes you discarded. The group rate is included. <code>usage.cost</code> reports the same charge in CNY. Deduct posted refunds once and exclude deposits and card fees. Leave the total blank while any charge or refund is pending.</p>
-      <p>Spend and approvals stay in this tab. <a href="#results-next-step">Check model access before your first paid request.</a></p>
+      <p><a href="#results-next-step">Check model access before your first paid request</a> · <a href="#calculator">Edit duration and take count</a></p>
+      <p id="ask-rate" hidden>Unsure which rate applies? <a id="rate-draft" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Review a public question on GitHub ↗</a> The draft includes only the model and tier. Keep keys, prompts and account details private.</p>
+      <p>Budget, spend and approvals stay in this tab.</p>
     </section>
 
     <!-- Chart + Copyable Code Snippets -->
@@ -834,22 +858,23 @@
     <!-- Results-first conversion & 0-billing preflight self-check -->
     <section class="panel" id="results-next-step" aria-label="Next steps after comparing results">
       <h2 class="section-title">
-        <span>Run Your Numbers on HopBase (Seedance 2.5 / Kling 4.5 / Wan 3.0)</span>
+        <span>Before you buy video credits</span>
         <span class="badge">List rates verified 2026-12-25</span>
       </h2>
       <p class="control-hint" style="margin-bottom:12px;">
-        Formula: <code>list_price × group_multiplier</code> (<code>group_multiplier</code> = 1.0 list baseline shown above). <strong>HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison</strong>. Before spending on a generation task, run the 0-billing model access check below and read the anti-double-charge rule.
+        Formula: <code>list_price × group_multiplier</code> (<code>group_multiplier</code> = 1.0 list baseline shown above). <strong>HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison</strong>. Use the access check below before you pay.
       </p>
       <div class="btn-row" style="margin-bottom:10px;">
-        <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">Create a HopBase account ↗</a>
+        <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_budget_preflight" target="_blank" rel="sponsored noopener">Create a HopBase account ↗</a>
       </div>
       <p style="color:var(--text-muted);margin:0 0 8px;font-size:0.86rem;">Check Terms → Google / GitHub 1-click. Confirm the model is available to your key. If you need to top up, compare the credit amount, fees and final total before paying.</p>
       <p style="font-size:.86rem;margin:0 0 6px;">I may earn a commission on qualifying purchases through either referral link at no extra cost to you.</p>
       <p style="font-size:.86rem;margin:0 0 14px;overflow-wrap:anywhere;">Backup registration link without campaign tags · <a href="https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays" target="_blank" rel="sponsored noopener">https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays</a></p>
 
-      <h3 style="margin:0 0 8px;font-size:0.98rem;">1) 0 计费自检：先确认你的 Key 能调用哪些模型（不创建生成任务）</h3>
+      <h3 style="margin:0 0 8px;font-size:0.98rem;">Check model access without creating a video task · 0 计费自检</h3>
+      <p>Set <code>HOPBASE_API_KEY</code> locally. Look for <code id="access-model">your model ID</code> in the response. If it’s missing, check your key group before adding funds.</p>
       <div class="btn-row" style="margin-bottom:8px;">
-        <button type="button" class="btn" id="btn-copy-models-check">一键复制 0 计费 <code>GET /v1/models</code> 自检命令</button>
+        <button type="button" class="btn" id="btn-copy-models-check">Copy command · 一键复制 0 计费 <code>GET /v1/models</code> 自检命令</button>
       </div>
       <pre class="code-block" style="margin-bottom:6px;"><code id="models-check-cmd">curl -sS https://api.hop-base.com/v1/models -H "Authorization: Bearer $HOPBASE_API_KEY"</code></pre>
       <p class="control-hint" style="margin:0 0 14px;"><code>GET /v1/models</code> is model discovery: it creates <strong>0 video tasks</strong> and bills <strong>0 generation tokens</strong>. Only submit model IDs returned for your key (an unlisted ID or wrong group returns 404 <code>model_not_found</code> — fix the group/key, never blind-retry).</p>
@@ -1629,14 +1654,15 @@
     function estimateSlot(model, tier) {
       var rate = model.rates[tier];
       if (model.price_unit === "second") {
-        var perClip = state.sec * rate;
+        var billedSeconds = model.id === "kling-lip-sync" ? Math.max(5, state.sec) : state.sec;
+        var perClip = billedSeconds * rate;
         var monthly = perClip * state.clips;
         return {
           perClip: perClip,
           monthly: monthly,
           basis: "Per Second · Exact",
           unitClass: "unit-second",
-          formula: state.sec + "s × $" + rate.toFixed(4) + "/s = " + fmtUsd(perClip) + "/clip"
+          formula: billedSeconds + (billedSeconds > state.sec ? "s minimum" : "s") + " × $" + rate.toFixed(4) + "/s = " + fmtUsd(perClip) + "/clip"
         };
       }
 
@@ -1718,6 +1744,58 @@
       renderApproval();
     }
 
+    // A planning ceiling for one model, independent of the settled bill and kept count.
+    function budgetFit(raw, price, planned) {
+      if (!raw) return ["pending", "Enter a budget", "Use the amount available for generation after fees."];
+      if (!/^(?:[0-9]{1,9}(?:\.[0-9]{0,8})?|\.[0-9]{1,8})$/.test(raw)) {
+        return ["pending", "Check USD", "Enter a nonnegative amount below one billion, up to 8 decimal places."];
+      }
+      if (price === null) return ["pending", "Waiting for tokens", "Enter measured completion tokens per take above."];
+      var usd = Number(raw);
+      if (!Number.isFinite(price) || price <= 0 || usd / price > 1e12) {
+        return ["pending", "Check the rate or budget", "Choose a smaller budget or verify the input for this tier."];
+      }
+      var ratio = usd / price;
+      // Absorb binary rounding at an exact whole-take boundary, before formatting USD.
+      var takes = Math.floor(ratio + Number.EPSILON * ratio * 2);
+      var extra = takes - planned;
+      var headline = "About " + takes.toLocaleString("en-US") + (takes === 1 ? " paid take" : " paid takes");
+      var plan = planned.toLocaleString("en-US") + " planned at " + approvalUsd(price) + " each. ";
+      if (extra < 0) {
+        var gap = price * planned - usd;
+        var displayGap = Number(gap.toFixed(8)) || gap;
+        return ["short", headline, plan + "Over budget by " + approvalUsd(displayGap) +
+          ". Cut " + (-extra).toLocaleString("en-US") + (extra === -1 ? " take." : " takes.")];
+      }
+      var spare = extra === 0 ? "No room for a full retake." :
+        "Room for " + extra.toLocaleString("en-US") + (extra === 1 ? " retake." : " retakes.");
+      return ["fits", headline, plan + spare];
+    }
+
+    function renderBudget(slot, model, bill) {
+      var row = document.getElementById("budget-check");
+      var ask = document.getElementById("ask-rate");
+      row.hidden = document.getElementById("budget-help").hidden = bill || !slot;
+      document.getElementById("bill-note").hidden = !bill;
+      ask.hidden = !slot;
+      document.getElementById("access-model").textContent = slot ? model.id : "your model ID";
+      var draft = document.getElementById("rate-draft");
+      draft.href = "";
+      if (!slot) return;
+      // Only allow the two public catalog labels into a draft, never the URL, spend or workload.
+      var fields = new URLSearchParams();
+      fields.set("title", "Rate check for " + model.id + " / " + slot.tier);
+      fields.set("body", "Which billing unit and model group should I check before using " +
+        model.id + " at " + slot.tier + "?\n\n<!-- Public issue. Please omit keys, prompts, task IDs, account and payment details. -->");
+      draft.href = "https://github.com/detongz/video-api-cost-calculator/issues/new?" + fields.toString();
+      if (row.hidden) return;
+      var result = budgetFit(document.getElementById("budget-usd").value.trim(),
+        estimateSlot(model, slot.tier).perClip, state.clips);
+      row.setAttribute("data-fit", result[0]);
+      document.getElementById("budget-result").textContent = result[1];
+      document.getElementById("budget-detail").textContent = result[2];
+    }
+
     function renderApproval() {
       var bill = document.getElementById("cost-source").value === "bill";
       var slot = approvalSlot;
@@ -1748,6 +1826,7 @@
       document.getElementById("source-detail").textContent = note;
       document.getElementById("approved-result").textContent = parts[0];
       document.getElementById("approved-detail").textContent = parts[1];
+      renderBudget(slot, model, bill);
     }
 
     function parseUrlParams() {
@@ -1766,7 +1845,7 @@
       var tiersList = tiersParam ? tiersParam.split(",") : [];
 
       var chosenIds = modelsParam
-        ? modelsParam.split(",").filter(function (id) { return !!state.byId[id]; }).slice(0, 4)
+        ? modelsParam.split(",").filter(function (id) { return Object.prototype.hasOwnProperty.call(state.byId, id); }).slice(0, 4)
         : DEFAULT_MODELS.filter(function (id) { return !!state.byId[id]; });
 
       if (!chosenIds.length) {
@@ -1775,7 +1854,7 @@
 
       state.slots = chosenIds.map(function (id, idx) {
         var m = state.byId[id];
-        var t = tiersList[idx] && m.rates[tiersList[idx]] !== undefined ? tiersList[idx] : m.default_tier;
+        var t = tiersList[idx] && Object.prototype.hasOwnProperty.call(m.rates, tiersList[idx]) ? tiersList[idx] : m.default_tier;
         return { id: id, tier: t };
       });
     }
@@ -2076,6 +2155,9 @@
       var kept = document.getElementById("approved-count");
       // The two-take example opens with one approved shot. Never prefill a payment amount.
       kept.value = state.clips === 2 ? "1" : "";
+      var budget = document.getElementById("budget-usd");
+      budget.value = "10";
+      budget.addEventListener("input", renderApproval);
       var estimateCount = kept.value;
       source.addEventListener("change", function () {
         if (source.value === "bill") estimateCount = kept.value;
@@ -2171,6 +2253,7 @@
       document.getElementById("btn-reset").addEventListener("click", function () {
         source.value = "estimate";
         estimateCount = "";
+        budget.value = "10";
         clearBill();
         state.sec = 10;
         state.clips = 100;
@@ -2222,9 +2305,9 @@
         var btn = this;
         var cmd = buildModelsCheckCommand();
         function done(ok) {
-          btn.textContent = ok ? "Copied GET /v1/models ✓" : "Select command above to copy";
+          btn.textContent = ok ? "Copied GET /v1/models ✓" : "Select the command below to copy";
           setTimeout(function () {
-            btn.innerHTML = '一键复制 0 计费 <code>GET /v1/models</code> 自检命令';
+            btn.innerHTML = 'Copy command · 一键复制 0 计费 <code>GET /v1/models</code> 自检命令';
           }, 2000);
         }
         function legacyCopy() {

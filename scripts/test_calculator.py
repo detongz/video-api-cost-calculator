@@ -353,6 +353,13 @@ class CalculatorTests(unittest.TestCase):
             written = json.loads(out.read_text(encoding="utf-8"))
             self.assertEqual(written["model_count"], before_models_n + 1)
 
+    def test_lip_sync_billing_floor(self):
+        lip = next(m for m in self.models if m["id"] == "kling-lip-sync")
+        for seconds in (1, 4, 5, 6):
+            quote = video_cost.estimate_model(lip, seconds=seconds, clips=2)
+            self.assertAlmostEqual(quote["monthly_usd"], 2 * max(seconds, 5) * quote["official_rate_usd"], places=4)
+            self.assertEqual("minimum" in quote["formula"], seconds < 5)
+
     def test_06_video_cost_cli_and_math(self):
         for m in self.models:
             r = video_cost.estimate_model(m, seconds=5, clips=100)
@@ -553,7 +560,35 @@ const multi = runBoot('', function(els, listeners, edit, urls) {
   report.private = urls.every(url => !/2\.2079|approved|settled-net/.test(url));
   return report;
 });
-process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi }));
+const budgetRun = runBoot('?models=dreamina-seedance-2-5-260628,dreamina-seedance-2-5-260628,kling-lip-sync&tiers=720p_no_ref,1080p_no_ref,lip_sync&sec=5&clips=5', (els, listeners, edit, urls) => {
+  const read = () => [els['budget-result'].textContent, els['budget-detail'].textContent];
+  const amount = value => { edit('budget-usd', value, 'input'); return read(); };
+  const select = value => edit('approved-model', value, 'change');
+  const r = {base: read(), exact: amount('5.5105'), under: amount('5.51049999'),
+    zero: amount('0'), invalid: ['-1','1e3','2x30','2.000000009',''].map(amount)};
+  amount('8.7654321');
+  const question = els['rate-draft'].href;
+  edit('cost-source', 'bill', 'change');
+  edit('settled-net', '3.456789', 'input');
+  edit('approved-count', '3', 'input');
+  r.hidden = els['budget-check'].hidden && !els['bill-note'].hidden;
+  r.question = question;
+  r.same = question === els['rate-draft'].href;
+  edit('cost-source','estimate','change');
+  select('1');
+  r.noTokens = read();
+  edit('tokens-input','100000','input');
+  r.custom = read();
+  r.updatedQuestion = els['rate-draft'].href;
+  r.private = urls.every(s => !/budget|8\.7654321|3\.456789/.test(s));
+  select('2');
+  edit('duration-input','4','input');
+  r.lip = amount('1');
+  listeners['btn-reset:click']();
+  r.reset = els['budget-usd'].value;
+  return r;
+});
+process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi, budgetRun }));
 """
         out = self._run_node_with_input(harness, app_js)
         d = out["defaultRun"]
@@ -583,6 +618,22 @@ process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi 
         self.assertIn("$6.4321", out["two"]["zeroDetail"])
         self.assertNotIn("6.4321", out["two"]["replacedLast"])
         self.assertNotIn("approved", out["two"]["replacedLast"])
+        b = out["budgetRun"]
+        self.assertEqual(b["base"][0], "About 9 paid takes")
+        self.assertIn("Room for 4 retakes", b["base"][1])
+        self.assertIn("No room for a full retake", b["exact"][1])
+        self.assertIn("Over budget by $0.00000001", b["under"][1])
+        self.assertEqual(b["zero"][0], "About 0 paid takes")
+        self.assertEqual([x[0] for x in b["invalid"]], ["Check USD"] * 4 + ["Enter a budget"])
+        self.assertTrue(b["hidden"] and b["private"] and b["same"])
+        self.assertEqual(b["noTokens"][0], "Waiting for tokens")
+        self.assertEqual(b["custom"][0], "About 7 paid takes")
+        self.assertEqual(b["lip"][0], "About 13 paid takes")
+        self.assertEqual(b["reset"], "10")
+        for field, tier in [("question", "720p_no_ref"), ("updatedQuestion", "1080p_no_ref")]:
+            self.assertTrue(b[field].startswith("https://github.com/detongz/video-api-cost-calculator/issues/new?"))
+            self.assertIn(tier, b[field])
+            self.assertNotRegex(b[field], r"8\.7654321|3\.456789|d8cb8ays|100000|utm_|tokens=")
         scope = out["multi"]
         self.assertEqual(scope["retained"][0], "0")
         self.assertIn("dreamina-seedance-2-0-260128", scope["retained"][1])
@@ -1100,6 +1151,8 @@ function bootOnce(search, storage) {
 
         self.assertIn('id="pricing-formula-note"', self.index_html)
         self.assertIn('id="results-next-step"', self.index_html)
+        self.assertIn("utm_source=github_pages&utm_medium=tool&utm_campaign=video_budget_preflight", self.index_html)
+        self.assertIn('rel="noopener noreferrer" referrerpolicy="no-referrer"', self.index_html)
         self.assertIn('id="btn-copy-models-check"', self.index_html)
         self.assertIn('id="models-check-cmd"', self.index_html)
         self.assertLess(self.index_html.index('id="slots-grid"'), self.index_html.index('id="results-next-step"'))

@@ -66,7 +66,8 @@ def estimate_model(model, seconds, clips, tier_override=None, custom_tokens=None
     unit = model["price_unit"]
 
     if unit == "second":
-        per_clip = seconds * rate
+        billed_seconds = max(5, seconds) if model["id"] == "kling-lip-sync" else seconds
+        per_clip = billed_seconds * rate
         monthly = per_clip * clips
         return {
             "id": model["id"],
@@ -79,7 +80,9 @@ def estimate_model(model, seconds, clips, tier_override=None, custom_tokens=None
             "per_clip_usd": round(per_clip, 6),
             "monthly_usd": round(monthly, 4),
             "basis": "exact_per_second",
-            "formula": "{}s * ${:.4f}/s".format(seconds, rate),
+            "formula": "{}s{} * ${:.4f}/s".format(
+                billed_seconds, " minimum" if billed_seconds > seconds else "", rate
+            ),
         }
 
     # Video-token billed model (Seedance native)

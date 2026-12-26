@@ -1,12 +1,27 @@
 # AI Video API Cost Calculator
 
-Compare live official USD list prices across **39 HopBase AI video generation APIs** — **ByteDance Seedance 2.5 / 2.0** (**no Seedance 2.6 on HopBase yet**), **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, **Alibaba Wan 3.0 / HappyWan / HappyHorse 1.1**, and **MiniMax Hailuo H3** — plus a verified **2026-12-25 Seedance 2.6 / 2.6 Flash competitor market benchmark** (Replicate, HiAPI, BytePlus upstream) in your browser, terminal, or JSON dataset.
+[Plan five takes on a $10 budget](https://detongz.github.io/video-api-cost-calculator/?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=5#approved-cost) and see how many retakes fit. Compare **39 HopBase video models** at USD list rates, then use your settled bill to calculate what each approved shot cost.
 
-**Live Calculator (GitHub Pages):** https://detongz.github.io/video-api-cost-calculator/  
-**Machine-Readable Summary (`llms.txt`):** [`llms.txt`](llms.txt) · **Structured JSON:** [`data/video-pricing.json`](data/video-pricing.json)  
-**日本語クイックスタート (Japanese Quickstart):** https://detongz.github.io/video-api-cost-calculator/ja/
+**Live Calculator** · [All models](https://detongz.github.io/video-api-cost-calculator/) · [日本語](https://detongz.github.io/video-api-cost-calculator/ja/) · [Price data](data/video-pricing.json) · [llms.txt](llms.txt)
 
 ---
+
+## Will a $10 video budget cover five shots?
+
+**Five takes plus four retakes** fit this example. Assume five seconds per take on Seedance 2.5 Overseas at 720p, no reference video, 103,000 tokens per take and the [Dec 25 list rate](https://api.hop-base.com/api/v1/models/pricing) of $10.70 per million at 1×.
+
+| Paid takes | Estimated spend | Compared with $10 |
+| ---: | ---: | ---: |
+| 5 | $5.5105 | $4.4895 left |
+| 9 | $9.9189 | $0.0811 left |
+| 10 | $11.0210 | $1.0210 over |
+
+Change **Generation budget** to run your own numbers. The calculator uses the unrounded unit price. Measured token counts and account rates can change this result.
+
+Before paying, [check your key’s model access](https://detongz.github.io/video-api-cost-calculator/#results-next-step) and compare the credit and fees at checkout. The $10 example is a generation budget. For a rate question, [open a public GitHub draft](https://github.com/detongz/video-api-cost-calculator/issues/new?title=Video%20rate%20check&body=Model%20ID%3A%20%0ATier%3A%20%0AWhich%20billing%20unit%20applies%3F). Share only the public model and tier. Leave out keys, prompts, bills and task IDs.
+
+[Create an account to check model access](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_budget_preflight) · Check Terms → Google / GitHub 1-click. I may earn a commission on qualifying purchases at no extra cost to you.  
+[Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
 
 ## Live Micro-Tools (Pure Frontend, Zero External CDN)
 
@@ -21,7 +36,6 @@ Compare live official USD list prices across **39 HopBase AI video generation AP
 - **DeepSeek V4.1 Flash Realtime Peak / Off-Peak Clock** — https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock
   - Converts browser real time to `UTC+8` (Beijing) and shows `PEAK 1x` (Mon–Fri `09:00–12:00` and `14:00–18:00` UTC+8) vs `OFF-PEAK 0.5x` (all other weekday hours and all weekend hours), next switch countdown, and a live output-token estimate.
   - Follows **DeepSeek's official public peak/off-peak time policy** (official public schedule, **not** an exclusive HopBase promotion); peak official list rates `$0.2941` in / `$0.005882` cached / `$1.1765` out per 1M tokens, with key group rate on top (`usage.cost_usd` for non-streaming reconciliation).
-  - Try both on HopBase: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26 (Check Terms → Google / GitHub 1-click).
 
 ---
 
@@ -122,6 +136,7 @@ Same `1280×720 @ 24fps` (`21,600 tok/s`) conversion, official USD list price (`
 - **CLI check (market benchmark, never sent to HopBase):** `python3 video_cost.py --market-seedance26` (add `--json` for machine-readable output).
 - **Primary campaign CTA (partner referral link, disclosed):** [Open HopBase Console (Seedance 2.5 / 2.0 available now — no 2.6 yet)](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26) — use for Seedance 2.5 / 2.0 or other listed HopBase models; **2.6 is not on HopBase yet**.
 - Check Terms → Google / GitHub 1-click
+- [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
 - **Top-up vs. generation cost — minimum deposit $10 (~$10.67 w/ card fee):** Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods vary by account; sign in to the console to check the live top-up page before paying: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26
 - **Partner disclosure:** Partner / referral link (disclosed): the maintainer may earn a referral commission from HopBase at no extra cost to you; your list pricing is unchanged. Clean official pricing: https://hop-base.com/pricing. Clean link without referral code: https://api.hop-base.com/login
 - **Quickstart (Japanese):** [日本語クイックスタート](https://detongz.github.io/video-api-cost-calculator/ja/#seedance26) · **Raw JSON benchmark:** [`seedance_2_6_market_benchmark` in `video-pricing.json`](data/video-pricing.json)
@@ -214,6 +229,10 @@ python3 scripts/test_calculator.py
 ---
 
 ## FAQ
+
+### What if Kling lip-sync outputs a four-second clip?
+
+[Kling lip-sync](https://hop-base.com/en/docs/media/kling#billing) has a five-second billing minimum. The browser and CLI both apply that floor to shorter clips.
 
 ### Why is Seedance 2.5 4K cheaper per million tokens than 720p?
 Because Seedance 2.5 bills per **video token**, not per second. A 4K clip outputs substantially more tokens per second than a 720p clip, so ByteDance sets a lower unit rate per 1M tokens (`$4.70` vs `$10.70` without video reference on overseas `dreamina-seedance-2-5-260628`). Always multiply by your actual `usage.completion_tokens` (or check `usage.cost_usd` in the task response) rather than assuming 4K is cheaper per second.

@@ -1192,6 +1192,7 @@ def render_seedance26_markdown(catalog, compact=False):
     md_cta_note = ("IDs currently in pricing API: `" + "`, `".join(avail["model_ids"]) + "` — verify group access before use.") if avail["listed_on_hopbase"] else "use for Seedance 2.5 / 2.0 or other listed HopBase models; **2.6 is not on HopBase yet**."
     lines.append("- **Primary campaign CTA (partner referral link, disclosed):** [{}]({}) — {}".format(cta["label"], cta["url"], md_cta_note))
     lines.append("- Check Terms → Google / GitHub 1-click")
+    lines.append("- [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)")
     lines.append("- **Top-up vs. generation cost — minimum deposit {}:** {}".format(TOP_UP_SHORT, cta["top_up_detail"]))
     lines.append("- **Partner disclosure:** {}".format(cta["disclosure"]))
     lines.append("- **Quickstart (Japanese):** [日本語クイックスタート](https://detongz.github.io/video-api-cost-calculator/ja/#seedance26) · **Raw JSON benchmark:** [`seedance_2_6_market_benchmark` in `video-pricing.json`](" + json_link + ")")
@@ -1237,11 +1238,11 @@ def build_readme_catalog_table(catalog):
 def render_readme_intro(catalog):
     n = catalog["model_count"]
     return (
-        "Compare live official USD list prices across **{n} HopBase AI video generation APIs** — **ByteDance Seedance 2.5 / 2.0** "
-        "(**no Seedance 2.6 on HopBase yet**), **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, "
-        "**Alibaba Wan 3.0 / HappyWan / HappyHorse 1.1**, and **MiniMax Hailuo H3** — plus a verified **{d} Seedance 2.6 / 2.6 Flash "
-        "competitor market benchmark** (Replicate, HiAPI, BytePlus upstream) in your browser, terminal, or JSON dataset."
-    ).format(n=n, d=SEEDANCE_2_6_COMPETITOR_VERIFIED_AT)
+        "[Plan five takes on a $10 budget](https://detongz.github.io/video-api-cost-calculator/"
+        "?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=5#approved-cost) "
+        "and see how many retakes fit. Compare **{n} HopBase video models** at USD list rates, "
+        "then use your settled bill to calculate what each approved shot cost."
+    ).format(n=n)
 
 
 def _sub_count(pattern, repl, text, label, flags=0):
@@ -1286,7 +1287,7 @@ def update_index_html(index_path, catalog):
 
     content = _sub_count(
         r"<title>[^\n]*</title>",
-        "<title>AI Video API Cost Calculator — Kling 4.5, Seedance 2.5, Nano Banana 3 &amp; DeepSeek Clock</title>",
+        "<title>AI Video API Cost Calculator | Seedance &amp; Kling Retakes</title>",
         content,
         "title",
     )
@@ -1298,7 +1299,7 @@ def update_index_html(index_path, catalog):
     )
     content = _sub_count(
         r'<meta property="og:title" content="[^"]*">',
-        '<meta property="og:title" content="AI Video API Cost Calculator — Kling 4.5, Seedance 2.5 &amp; Nano Banana 3 Batch">',
+        '<meta property="og:title" content="Video API Costs | How Many Retakes Fit Your Budget?">',
         content,
         "og:title",
     )
