@@ -2605,6 +2605,13 @@
     }
 
     function boot(catalog, sourceLabel) {
+      // A fragment jump may finish before the pricing fetch inserts the model cards.
+      // Keep the anchor only if it's still aligned. Leave readers who scrolled alone.
+      var hash = window.location.hash;
+      var target = (hash === "#approved-cost" || hash === "#results-next-step")
+        ? document.getElementById(hash.slice(1)) : null;
+      var margin = target && parseFloat(window.getComputedStyle(target).scrollMarginTop);
+      var aligned = target && Math.abs(target.getBoundingClientRect().top - margin) < 2;
       state.catalog = catalog;
       state.byId = {};
       catalog.models.forEach(function (m) { state.byId[m.id] = m; });
@@ -2617,6 +2624,9 @@
       renderAll();
       filterCatalogTable();
       updateCtaLinks(state.firstTouch);
+      if (aligned && Math.abs(target.getBoundingClientRect().top - margin) >= 2) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
     }
 
     state.firstTouch = resolveFirstTouch(window.location.search, getStorage());

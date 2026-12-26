@@ -423,7 +423,7 @@ const vm = require('vm');
 const appJs = fs.readFileSync(0, 'utf8');
 const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
 
-function runBoot(search, probe) {
+function runBoot(search, probe, jump) {
   const els = {};
   const replaced = [];
   const listeners = {};
@@ -469,6 +469,13 @@ function runBoot(search, probe) {
     Math: Math,
     JSON: JSON
   };
+  if (jump) {
+    windowObj.location.hash = jump.hash;
+    windowObj.getComputedStyle = () => ({ scrollMarginTop: jump.margin + 'px' });
+    const target = document.getElementById(jump.hash.slice(1));
+    target.getBoundingClientRect = () => ({top: jump.before + (els['slots-grid'] ? jump.shift : 0)});
+    target.scrollIntoView = () => { jump.scrolled = true; };
+  }
   vm.runInNewContext(appJs, sandbox, { timeout: 5000 });
   const approval = [els['approved-result'].textContent];
   function edit(id, value, event) {
@@ -588,9 +595,17 @@ const budgetRun = runBoot('?models=dreamina-seedance-2-5-260628,dreamina-seedanc
   r.reset = els['budget-usd'].value;
   return r;
 });
-process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi, budgetRun }));
+const jumps = [
+  {hash:'#approved-cost', margin:150, before:150.02, shift:351},
+  {hash:'#results-next-step', margin:12, before:12, shift:867},
+  {hash:'#approved-cost', margin:150, before:-100, shift:351},
+  {hash:'#approved-cost', margin:150, before:150, shift:0},
+  {hash:'#catalog', margin:12, before:12, shift:400}
+].map(jump => runBoot('', () => Boolean(jump.scrolled), jump));
+process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi, budgetRun, jumps }));
 """
         out = self._run_node_with_input(harness, app_js)
+        self.assertEqual(out["jumps"], [True, True, False, False, False])
         d = out["defaultRun"]
         self.assertIn("39 Video Models", d["badge"])
         self.assertIn("2026-12-25", d["badge"])
