@@ -1,5 +1,7 @@
 # AI Video API Cost Calculator
 
+**Out of credits? [Check a $35 budget for ten 1080p takes](https://detongz.github.io/video-api-cost-calculator/?example=overage35#approved-cost).** Compare the cost of two extra takes with three. This five-second Seedance 2.5 example assumes 243,000 video tokens per take, no reference input and a 1× rate. Replace the estimate with your own token usage. No account needed to calculate.
+
 [Plan five takes on a $10 budget](https://detongz.github.io/video-api-cost-calculator/?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=5#approved-cost) and see how many retakes fit. Compare **39 HopBase video models** at USD list rates, then use your settled bill to calculate what each approved shot cost.
 
 **Live Calculator** · [All models](https://detongz.github.io/video-api-cost-calculator/) · [日本語](https://detongz.github.io/video-api-cost-calculator/ja/) · [Price data](data/video-pricing.json) · [llms.txt](llms.txt)

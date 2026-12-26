@@ -595,6 +595,24 @@ const budgetRun = runBoot('?models=dreamina-seedance-2-5-260628,dreamina-seedanc
   r.reset = els['budget-usd'].value;
   return r;
 });
+const overage = runBoot('?example=overage35', (els, listeners, edit, urls) => {
+  const panel = els['overage-example'];
+  const r = {budget: els['budget-usd'].value, shown: !panel.hidden,
+    totals: ['take-base','take-two','take-three'].map(id => els[id].textContent),
+    share: urls[urls.length - 1]};
+  edit('budget-usd','22.7809','input');
+  r.customHidden = panel.hidden;
+  edit('budget-usd','35','input');
+  edit('cost-source','bill','change');
+  r.billHidden = panel.hidden;
+  edit('cost-source','estimate','change');
+  edit('tokens-input','100000','input');
+  r.editHidden = panel.hidden;
+  r.editedUrl = urls[urls.length - 1];
+  listeners['btn-reset:click']();
+  r.reset = els['budget-usd'].value;
+  return r;
+});
 const jumps = [
   {hash:'#approved-cost', margin:150, before:150.02, shift:351},
   {hash:'#results-next-step', margin:12, before:12, shift:867},
@@ -602,7 +620,7 @@ const jumps = [
   {hash:'#approved-cost', margin:150, before:150, shift:0},
   {hash:'#catalog', margin:12, before:12, shift:400}
 ].map(jump => runBoot('', () => Boolean(jump.scrolled), jump));
-process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi, budgetRun, jumps }));
+process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi, budgetRun, overage, jumps }));
 """
         out = self._run_node_with_input(harness, app_js)
         self.assertEqual(out["jumps"], [True, True, False, False, False])
@@ -634,6 +652,14 @@ process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi,
         self.assertNotIn("6.4321", out["two"]["replacedLast"])
         self.assertNotIn("approved", out["two"]["replacedLast"])
         b = out["budgetRun"]
+        ex = out["overage"]
+        self.assertEqual((ex["budget"], ex["reset"]), ("35", "10"))
+        self.assertTrue(all(ex[k] for k in ("shown", "customHidden", "billHidden", "editHidden")))
+        self.assertIn("example=overage35", ex["share"])
+        self.assertNotRegex(ex["editedUrl"], r"overage35|22\.7809")
+        price = next(m for m in self.catalog["models"] if m["id"] == "dreamina-seedance-2-5-260628")["rates"]["1080p_no_ref"]
+        for line, n in zip(ex["totals"], (10, 12, 13)):
+            self.assertIn(f"{n} takes · ${n * price * 0.243:.2f}", line)
         self.assertEqual(b["base"][0], "About 9 paid takes")
         self.assertIn("Room for 4 retakes", b["base"][1])
         self.assertIn("No room for a full retake", b["exact"][1])

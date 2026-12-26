@@ -442,6 +442,11 @@
     #budget-check { margin-top: 16px; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; }
     #budget-check .budget-summary { grid-column: span 2; overflow-wrap: anywhere; }
     #budget-detail { font-size: .85rem; }
+    #overage-example { background: var(--accent-soft); padding: 14px; border-radius: var(--radius-sm); margin-bottom: 16px; }
+    #overage-example .btn { display: inline-block; max-width: 100%; white-space: normal; margin-top: 12px; }
+    #overage-totals { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+    #overage-totals span { font-size: .9rem; color: #6ee7b7; }
+    #overage-totals span[data-over="yes"] { color: #fbbf24; }
     #btn-copy-models-check { display: inline-block; line-height: 1.6; }
     #btn-copy-models-check code { white-space: nowrap; }
     #models-check-cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -711,6 +716,7 @@
         Compare per-clip and monthly USD estimates across <strong>39 live video generation models</strong> using official list prices from
         <a href="https://api.hop-base.com/api/v1/models/pricing" target="_blank" rel="noopener">HopBase's public pricing API</a>.
         <a href="#approved-cost">See how many takes fit your budget</a> and what each approved shot costs.
+        <a href="?example=overage35#approved-cost">Out of credits? Plan ten 1080p takes on $35 →</a>
       </p>
       <p class="control-hint" id="hero-availability-note" style="margin-top:8px;"><strong>Seedance 2.6 check (2026-12-25):</strong> HopBase currently lists 0 Seedance 2.6 / 2.6 Flash model IDs (12 Seedance IDs total, all Seedance 2.0 / 2.5 or SR upscalers). HopBase sells Seedance 2.0 and 2.5 only — do NOT top up on HopBase expecting to call Seedance 2.6. See <a href="#seedance-2-6-market">Seedance 2.6 &amp; 2.6 Flash market comparison ↓</a>.</p>
     </section>
@@ -782,6 +788,14 @@
         <span>Cost per approved shot &amp; retake budget</span>
         <span class="badge" id="approved-mode">List estimate</span>
       </h2>
+      <div id="overage-example" hidden>
+        <strong>$35 for ten 5s clips at 1080p</strong>
+        <div id="overage-totals"><span id="take-base"></span><span id="take-two"></span><span id="take-three"></span></div>
+        <p>Seedance 2.5 Overseas · text only · estimated at 243,000 tokens per take. A completed take you discard still uses budget. Ten takes may yield fewer than ten usable clips.</p>
+        <p>Use cheaper plan credits first. Check availability and your rate before paying for extra takes.</p>
+        <a class="btn btn-primary" id="overage-register" href="https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays&amp;utm_source=github_pages&amp;utm_medium=tool&amp;utm_campaign=hb_overage_5s&amp;utm_content=budget35_v1" target="_blank" rel="sponsored noopener noreferrer">Sign up to check model access ↗</a>
+        <p>Referral link. I may earn a commission on qualifying purchases.</p>
+      </div>
       <noscript>Divide one batch’s generation cost by the number of shots you keep. With two paid takes and only one kept shot, assign the full batch cost to that shot.</noscript>
       <div class="controls-grid" id="approved-controls" hidden>
         <div class="control-group">
@@ -818,7 +832,7 @@
           <span id="budget-detail"></span>
         </div>
       </div>
-      <p id="budget-help" hidden>$10 is an example. This estimate uses one model at the 1× list rate. Token usage may vary. Check model limits, your rate and fees before paying.</p>
+      <p id="budget-help" hidden>This estimate uses one model at the 1× list rate. Token usage may vary. Check model limits, your rate and fees before paying.</p>
       <p id="bill-note">For a <a href="https://hop-base.com/en/docs/media/seedance#billing" target="_blank" rel="noopener">Seedance bill</a>, add final <code>usage.cost_usd</code> once per task ID, including paid takes you discarded. The group rate is included. <code>usage.cost</code> reports the same charge in CNY. Deduct posted refunds once and exclude deposits and card fees. Leave the total blank while any charge or refund is pending.</p>
       <p><a href="#results-next-step">Check model access before your first paid request</a> · <a href="#calculator">Edit duration and take count</a></p>
       <p id="ask-rate" hidden>Unsure which rate applies? <a id="rate-draft" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Review a public question on GitHub ↗</a> The draft includes only the model and tier. Keep keys, prompts and account details private.</p>
@@ -1608,6 +1622,8 @@
       var nodes = document.querySelectorAll('a[href*="api.hop-base.com/login"]');
       var updated = 0;
       for (var i = 0; i < nodes.length; i++) {
+        // This experiment measures a specific button. Keep first-touch tags on the other links.
+        if (nodes[i].id === "overage-register") continue;
         var current = nodes[i].getAttribute("href") || "";
         if (current !== REGISTER_URL && current.indexOf("inv=") !== -1) {
           nodes[i].setAttribute("href", nextHref);
@@ -1772,7 +1788,15 @@
       return ["fits", headline, plan + spare];
     }
 
+    function matchesOverageExample(slot) {
+      return state.overageExample && state.slots.length === 1 && slot &&
+        slot.id === "dreamina-seedance-2-5-260628" && slot.tier === "1080p_no_ref" &&
+        state.sec === 5 && state.clips === 10 && state.customTokens === 243000;
+    }
+
     function renderBudget(slot, model, bill) {
+      var example = document.getElementById("overage-example");
+      example.hidden = true;
       var row = document.getElementById("budget-check");
       var ask = document.getElementById("ask-rate");
       row.hidden = document.getElementById("budget-help").hidden = bill || !slot;
@@ -1794,6 +1818,17 @@
       row.setAttribute("data-fit", result[0]);
       document.getElementById("budget-result").textContent = result[1];
       document.getElementById("budget-detail").textContent = result[2];
+      if (matchesOverageExample(slot) && result[0] !== "pending" &&
+          Number(document.getElementById("budget-usd").value) === 35) {
+        var unit = estimateSlot(model, slot.tier).perClip;
+        [["take-base", 10], ["take-two", 12], ["take-three", 13]].forEach(function (pair) {
+          var el = document.getElementById(pair[0]);
+          var total = unit * pair[1];
+          el.textContent = pair[1] + " takes · $" + total.toFixed(2) + (total > 35 ? " (over)" : "");
+          el.setAttribute("data-over", total > 35 ? "yes" : "no");
+        });
+        example.hidden = false;
+      }
     }
 
     function renderApproval() {
@@ -1831,6 +1866,14 @@
 
     function parseUrlParams() {
       var params = new URLSearchParams(window.location.search);
+      state.overageExample = params.get("example") === "overage35";
+      if (state.overageExample && !params.has("models")) {
+        params.set("models", "dreamina-seedance-2-5-260628");
+        params.set("tiers", "1080p_no_ref");
+        params.set("sec", "5");
+        params.set("clips", "10");
+        params.set("tokens", "243000");
+      }
       var sec = parseFloat(params.get("sec"));
       if (!isNaN(sec) && sec >= 1 && sec <= 120) state.sec = sec;
 
@@ -1861,6 +1904,7 @@
 
     function syncUrl() {
       var params = new URLSearchParams();
+      if (matchesOverageExample(state.slots[0])) params.set("example", "overage35");
       params.set("models", state.slots.map(function (s) { return s.id; }).join(","));
       params.set("tiers", state.slots.map(function (s) { return s.tier; }).join(","));
       params.set("sec", String(state.sec));
@@ -2156,7 +2200,7 @@
       // The two-take example opens with one approved shot. Never prefill a payment amount.
       kept.value = state.clips === 2 ? "1" : "";
       var budget = document.getElementById("budget-usd");
-      budget.value = "10";
+      budget.value = matchesOverageExample(approvalSlot) ? "35" : "10";
       budget.addEventListener("input", renderApproval);
       var estimateCount = kept.value;
       source.addEventListener("change", function () {
@@ -2251,6 +2295,7 @@
       });
 
       document.getElementById("btn-reset").addEventListener("click", function () {
+        state.overageExample = false;
         source.value = "estimate";
         estimateCount = "";
         budget.value = "10";
