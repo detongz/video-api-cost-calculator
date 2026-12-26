@@ -12,7 +12,8 @@ Compare live official USD list prices across **39 HopBase AI video generation AP
 
 - **[What does one approved shot cost?](https://detongz.github.io/video-api-cost-calculator/?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=2#approved-cost)** Try two five-second Seedance 2.5 takes at 720p without a video reference. Change **Approved shots** from 1 to 2 to compare shipping one cut with using both.
   - Example at the Dec 25 list rate and a 1.0 multiplier. At an estimated 103,000 video tokens per take and $10.70 per million, the two takes cost $2.2042 in total. Keep one and the full $2.2042 goes to that shot. Keep both and the cost is $1.1021 each.
-  - Select **My settled bill (USD)** to use your actual net generation charges for one model and batch. Include paid takes you discarded. Leave the total blank while any charge or refund is pending. The calculator keeps both inputs out of shared links and local storage.
+  - Match the model, tier, duration and take count to your batch. Select **My settled bill (USD)** and include paid takes you discarded. For Seedance, use `usage.cost_usd` once per task. The same charge appears in CNY under `usage.cost`. Leave the total blank while any charge or refund is pending.
+  - Changing the batch or returning to the estimate clears the bill entries. They stay out of shared links and local storage. Changing duration also clears the custom token count.
 
 - **Nano Banana 3 Batch Calculator** — https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch
   - Input `1–1000` images and pick `1K` ($0.0336), `2K` ($0.0504), or `4K` ($0.1134) per-image reference tiers (live-verified from `https://api.hop-base.com/api/v1/models/pricing` on 2026-12-25) to get total list cost and a safe batch split honoring per-request `n` caps (`1K` `n ≤ 10`, `2K` `n ≤ 5`, `4K` `n ≤ 2`).

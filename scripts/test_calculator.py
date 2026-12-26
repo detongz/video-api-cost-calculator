@@ -416,7 +416,7 @@ const vm = require('vm');
 const appJs = fs.readFileSync(0, 'utf8');
 const catalog = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
 
-function runBoot(search) {
+function runBoot(search, probe) {
   const els = {};
   const replaced = [];
   const listeners = {};
@@ -469,6 +469,7 @@ function runBoot(search) {
     listeners[id + ':' + event].call(els[id], {target: els[id]});
     approval.push(els['approved-result'].textContent);
   }
+  if (probe) return probe(els, listeners, edit, replaced);
   edit('approved-count', '2', 'input');
   edit('approved-count', '3', 'input');
   edit('cost-source', 'bill', 'change');
@@ -479,7 +480,7 @@ function runBoot(search) {
   edit('approved-count', '1.5', 'input');
   edit('approved-count', '1', 'input');
   edit('clips-input', '8', 'input');
-  edit('cost-source', '0', 'change');
+  edit('cost-source', 'estimate', 'change');
   edit('cost-source', 'bill', 'change');
   edit('settled-net', '', 'input');
   return {
@@ -498,7 +499,61 @@ const evilSearch = '?models=bytedance/seedance-2.6,seedance-2.6/text-to-video,dr
 const evilRun = runBoot(evilSearch);
 const two = runBoot('?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=2');
 const noTokens = runBoot('?models=dreamina-seedance-2-5-260628&tiers=1080p_no_ref&sec=5&clips=2');
-process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens }));
+const multi = runBoot('', function(els, listeners, edit, urls) {
+  const input = (id, v) => edit(id, v, 'input');
+  const choose = (id, v) => edit(id, v, 'change');
+  const amount = () => els['settled-net'].value;
+  const outcome = () => els['approved-result'].textContent;
+  const check = () => [amount(), els['approved-count'].value, outcome()];
+  function fill() { input('approved-count', '1'); input('settled-net', '2.2079'); }
+  function remove(i) {
+    listeners['slots-grid:click']({target:{ closest: () => ({ getAttribute: () => String(i) }) }});
+  }
+  function changeSlot(attr, value) {
+    listeners['slots-grid:change']({target:{hasAttribute: key => key === attr, getAttribute: () => '0', value}});
+  }
+  const report = {};
+  choose('approved-model', '1');
+  choose('cost-source', 'bill');
+  fill();
+  remove(0);
+  report.retained = [els['approved-model'].value, els['source-detail'].textContent, outcome()];
+  choose('approved-model', '1');
+  report.newModel = check();
+  fill();
+  choose('cost-source', 'estimate');
+  choose('cost-source', 'bill');
+  report.returned = check();
+  fill();
+  remove(1);
+  report.removed = [amount(), els['approved-model'].value, outcome(), els['settled-net'].disabled];
+  choose('approved-model', '0');
+  fill();
+  changeSlot('data-slot-model', 'dreamina-seedance-2-5-260628');
+  report.editedModel = check();
+  fill();
+  changeSlot('data-slot-tier', '720p_with_ref');
+  report.editedTier = check();
+  fill();
+  input('duration-input', '5');
+  report.editedSeconds = check();
+  fill();
+  input('clips-input', '2');
+  report.editedCount = check();
+  choose('cost-source', 'estimate');
+  changeSlot('data-slot-tier', '720p_no_ref');
+  input('approved-count', '1');
+  input('tokens-input', '108000');
+  report.custom = [els['source-detail'].textContent, outcome()];
+  input('duration-input', '15');
+  report.changedDuration = [els['tokens-input'].value, outcome(), urls[urls.length - 1]];
+  input('tokens-input', '108000');
+  listeners['duration-pills:click']({target:{closest: () => ({getAttribute: () => '5'})}});
+  report.changedPill = [els['tokens-input'].value, outcome()];
+  report.private = urls.every(url => !/2\.2079|approved|settled-net/.test(url));
+  return report;
+});
+process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi }));
 """
         out = self._run_node_with_input(harness, app_js)
         d = out["defaultRun"]
@@ -522,12 +577,26 @@ process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens }));
             "$2.2042 per shot", "$1.1021 per shot", "Check shot count",
             "Pending", "Pending", "$0.00 per shot", "Check USD", "Check USD",
             "$3.21605 per shot", "No approved shots", "Check shot count",
-            "$6.4321 per shot", "$6.4321 per shot", "$2.93893333 per shot",
-            "$6.4321 per shot", "Pending",
+            "$6.4321 per shot", "Pending", "$2.93893333 per shot",
+            "Pending", "Pending",
         ])
         self.assertIn("$6.4321", out["two"]["zeroDetail"])
         self.assertNotIn("6.4321", out["two"]["replacedLast"])
         self.assertNotIn("approved", out["two"]["replacedLast"])
+        scope = out["multi"]
+        self.assertEqual(scope["retained"][0], "0")
+        self.assertIn("dreamina-seedance-2-0-260128", scope["retained"][1])
+        self.assertEqual(scope["retained"][2], "$2.2079 per shot")
+        self.assertEqual(scope["removed"], ["", "", "Choose a model", True])
+        for change in ("newModel", "returned", "editedModel", "editedTier", "editedSeconds", "editedCount"):
+            self.assertEqual(scope[change], ["", "", "Pending"], change)
+        self.assertIn("108,000 custom tokens per take", scope["custom"][0])
+        self.assertEqual(scope["custom"][1], "$2.3112 per shot")
+        self.assertEqual(scope["changedDuration"][:2], ["", "$6.6126 per shot"])
+        self.assertNotIn("tokens=", scope["changedDuration"][2])
+        self.assertEqual(scope["changedPill"], ["", "$2.2042 per shot"])
+        self.assertTrue(scope["private"])
+        self.assertIn("<code>usage.cost</code> reports the same charge in CNY", self.index_html)
 
     def _run_node_with_input(self, harness, stdin_text):
         node_bin = shutil.which("node")

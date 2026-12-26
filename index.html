@@ -431,7 +431,7 @@
     #approved-cost p { margin: 8px 0 0; font-size: .85rem; color: var(--text-muted); overflow-wrap: anywhere; }
     #approved-cost input, #approved-cost select { min-height: 42px; }
     #approved-cost input::placeholder { color: var(--text-muted); }
-    #net-group { margin-top: 12px; }
+    #net-group, #approved-cost .model-label { margin-top: 12px; }
     .approval-summary {
       align-self: start;
       padding: 12px 14px;
@@ -731,9 +731,10 @@
 
         <div class="control-group">
           <label for="tokens-input">Seedance Video Tokens / Clip (Optional)</label>
-          <input id="tokens-input" class="input-num" type="number" min="1000" step="1000" placeholder="Auto: 309k/15s (480p/720p only)">
+          <input id="tokens-input" class="input-num" type="number" min="1" step="1" placeholder="Auto: 309k/15s (480p/720p only)">
           <div class="control-hint">
             Leave blank to use ByteDance's official <strong>~309k tok / 15s</strong> benchmark on 480p/720p. For 1080p/4K Seedance, enter measured <code>usage.completion_tokens</code> from a task response.
+            A custom count applies to all token models and clears when you change duration.
           </div>
         </div>
       </div>
@@ -774,16 +775,21 @@
       <div class="controls-grid" id="approved-controls" hidden>
         <div class="control-group">
           <label for="cost-source">Cost source</label>
-          <select class="select-box" id="cost-source" autocomplete="off"></select>
-          <div id="net-group" hidden>
-            <label for="settled-net">Net spend for one model and batch (USD)</label>
-            <input class="input-num" type="text" id="settled-net" autocomplete="off" inputmode="decimal" placeholder="Leave blank until settled" aria-describedby="bill-note">
-          </div>
+          <select class="select-box" id="cost-source" autocomplete="off">
+            <option value="estimate">List estimate</option>
+            <option value="bill">My settled bill (USD)</option>
+          </select>
+          <label class="model-label" for="approved-model">Model and tier</label>
+          <select class="select-box" id="approved-model" autocomplete="off" aria-describedby="source-detail"></select>
           <p id="source-detail"></p>
         </div>
         <div class="control-group">
           <label for="approved-count">Approved shots</label>
           <input class="input-num" type="text" id="approved-count" autocomplete="off" inputmode="numeric" placeholder="e.g. 1" aria-describedby="approved-help">
+          <div id="net-group" hidden>
+            <label for="settled-net">Net spend (USD)</label>
+            <input class="input-num" type="text" id="settled-net" autocomplete="off" inputmode="decimal" placeholder="Pending" aria-describedby="bill-note">
+          </div>
           <p id="approved-help">Count each shot you keep once.</p>
         </div>
         <div class="approval-summary" role="status" aria-live="polite" aria-atomic="true">
@@ -791,7 +797,7 @@
           <span id="approved-detail"></span>
         </div>
       </div>
-      <p id="bill-note">For a <a href="https://hop-base.com/en/docs/media/seedance#billing" target="_blank" rel="noopener">Seedance bill</a>, count final <code>usage.cost_usd</code> once per task ID, including paid takes you discarded. The group rate is already included. Subtract posted refunds only once. Leave the total blank while any charge or refund is pending.</p>
+      <p id="bill-note">For a <a href="https://hop-base.com/en/docs/media/seedance#billing" target="_blank" rel="noopener">Seedance bill</a>, add final <code>usage.cost_usd</code> once per task ID, including paid takes you discarded. The group rate is included. <code>usage.cost</code> reports the same charge in CNY. Deduct posted refunds once and exclude deposits and card fees. Leave the total blank while any charge or refund is pending.</p>
       <p>Spend and approvals stay in this tab. <a href="#results-next-step">Check model access before your first paid request.</a></p>
     </section>
 
@@ -1690,35 +1696,56 @@
       return [approvalUsd(usd / n) + " per shot", spent + " ÷ " + n + (n === 1 ? " approved shot" : " approved shots")];
     }
 
-    // Only the price inputs above are shareable. Never add settlement data to state, URLs or storage.
+    // Follow the slot object, not its position. Two slots can have the very same model and tier.
+    var approvalSlot = null;
+    var billScope = "";
+
+    function clearBill() {
+      document.getElementById("settled-net").value = "";
+      document.getElementById("approved-count").value = "";
+    }
+
     function refreshCostSources() {
-      var source = document.getElementById("cost-source");
-      var old = source.value;
-      source.innerHTML = state.slots.map(function (slot, i) {
-        return '<option value="' + i + '">Estimate ' + (i + 1) + ' · ' +
-          escapeHtml(state.byId[slot.id].name) + '</option>';
-      }).join("") + '<option value="bill">My settled bill (USD)</option>';
-      source.value = old === "bill" || (old && state.slots[old]) ? old : "0";
+      var picker = document.getElementById("approved-model");
+      var idx = state.slots.indexOf(approvalSlot);
+      var placeholder = idx < 0 ? '<option value="" disabled>Choose a model</option>' : "";
+      picker.innerHTML = placeholder + state.slots.map(function (slot, i) {
+        var label = (i + 1) + " · " + state.byId[slot.id].name + " · " + slot.tier.replace(/_/g, " ");
+        return '<option value="' + i + '">' + escapeHtml(label) + '</option>';
+      }).join("");
+      picker.value = idx < 0 ? "" : String(idx);
+      if (idx < 0) approvalSlot = null;
       renderApproval();
     }
 
     function renderApproval() {
-      var source = document.getElementById("cost-source").value;
-      var bill = source === "bill";
-      var total, note;
+      var bill = document.getElementById("cost-source").value === "bill";
+      var slot = approvalSlot;
+      var model = slot && state.byId[slot.id];
+      var tokens = model && model.price_unit === "token" ? state.customTokens : null;
+      var scope = slot ? JSON.stringify([slot.id, slot.tier, state.clips, state.sec, tokens]) : "";
+      if (bill && scope !== billScope) clearBill();
+      billScope = scope;
       document.getElementById("net-group").hidden = !bill;
       document.getElementById("approved-mode").textContent = bill ? "Entered spend" : "List estimate";
-      if (bill) {
-        total = document.getElementById("settled-net").value.trim();
-        note = "Use generation charges only. Exclude deposits and card fees.";
+      var kept = document.getElementById("approved-count");
+      var net = document.getElementById("settled-net");
+      kept.disabled = net.disabled = !slot;
+      document.getElementById("approved-help").textContent = bill
+        ? "Enter only this batch. Changing it or leaving bill mode clears both bill fields."
+        : "Count each shot you keep once.";
+      var note, parts;
+      if (!slot) {
+        note = "The selected model was removed.";
+        parts = ["Choose a model", "Select a remaining model and check its tier."];
       } else {
-        var slot = state.slots[source];
-        total = estimateSlot(state.byId[slot.id], slot.tier).monthly;
-        note = state.clips + (state.clips === 1 ? " take" : " takes") + " × " + state.sec + "s · " + slot.tier.replace(/_/g, " ");
+        var basis = !bill && tokens ? tokens.toLocaleString("en-US") + " custom tokens per take" : state.sec + "s per take";
+        note = slot.id + " · " + slot.tier.replace(/_/g, " ") + " · " +
+          state.clips + (state.clips === 1 ? " take" : " takes") + " · " + basis;
+        var total = bill ? net.value.trim() : estimateSlot(model, slot.tier).monthly;
+        parts = approvalCost(total, kept.value.trim(), state.clips);
       }
       document.getElementById("source-detail").textContent = note;
-      var count = document.getElementById("approved-count").value.trim();
-      var parts = approvalCost(total, count, bill ? null : state.clips);
       document.getElementById("approved-result").textContent = parts[0];
       document.getElementById("approved-detail").textContent = parts[1];
     }
@@ -2043,36 +2070,44 @@
     function bindEvents() {
       document.getElementById("approved-controls").hidden = false;
       var source = document.getElementById("cost-source");
+      source.value = "estimate";
+      approvalSlot = state.slots[0];
       var net = document.getElementById("settled-net");
       var kept = document.getElementById("approved-count");
       // The two-take example opens with one approved shot. Never prefill a payment amount.
       kept.value = state.clips === 2 ? "1" : "";
-      var showingBill = false;
-      var otherCount = "";
+      var estimateCount = kept.value;
       source.addEventListener("change", function () {
-        if ((source.value === "bill") !== showingBill) {
-          var previous = kept.value;
-          kept.value = otherCount;
-          otherCount = previous;
-          showingBill = source.value === "bill";
-        }
+        if (source.value === "bill") estimateCount = kept.value;
+        clearBill();
+        if (source.value === "estimate") kept.value = estimateCount;
+        renderApproval();
+      });
+      document.getElementById("approved-model").addEventListener("change", function () {
+        var next = state.slots[this.value];
+        if (!next) return;
+        if (source.value === "bill" && next !== approvalSlot) clearBill();
+        approvalSlot = next;
         renderApproval();
       });
       kept.addEventListener("input", renderApproval);
       net.addEventListener("input", renderApproval);
 
+      function setDuration(seconds) {
+        if (state.sec !== seconds) state.customTokens = null;
+        state.sec = seconds;
+        renderAll();
+      }
       document.getElementById("duration-pills").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-sec]");
         if (!btn) return;
-        state.sec = Number(btn.getAttribute("data-sec"));
-        renderAll();
+        setDuration(Number(btn.getAttribute("data-sec")));
       });
 
       document.getElementById("duration-input").addEventListener("input", function (e) {
         var v = parseFloat(e.target.value);
         if (!isNaN(v) && v >= 1 && v <= 120) {
-          state.sec = v;
-          renderAll();
+          setDuration(v);
         }
       });
 
@@ -2106,7 +2141,8 @@
         if (e.target.hasAttribute("data-slot-model")) {
           var idx = Number(e.target.getAttribute("data-slot-model"));
           var newId = e.target.value;
-          state.slots[idx] = { id: newId, tier: state.byId[newId].default_tier };
+          state.slots[idx].id = newId;
+          state.slots[idx].tier = state.byId[newId].default_tier;
           renderAll();
         } else if (e.target.hasAttribute("data-slot-tier")) {
           var tIdx = Number(e.target.getAttribute("data-slot-tier"));
@@ -2120,6 +2156,7 @@
         if (!rm || state.slots.length <= 1) return;
         var idx = Number(rm.getAttribute("data-remove-slot"));
         state.slots.splice(idx, 1);
+        if (idx < state.snippetSlotIndex) state.snippetSlotIndex--;
         renderAll();
       });
 
@@ -2132,17 +2169,16 @@
       });
 
       document.getElementById("btn-reset").addEventListener("click", function () {
-        source.value = "0";
-        showingBill = false;
-        otherCount = "";
-        net.value = "";
-        kept.value = "";
+        source.value = "estimate";
+        estimateCount = "";
+        clearBill();
         state.sec = 10;
         state.clips = 100;
         state.customTokens = null;
         state.slots = DEFAULT_MODELS.filter(function (id) { return !!state.byId[id]; }).map(function (id) {
           return { id: id, tier: state.byId[id].default_tier };
         });
+        approvalSlot = state.slots[0];
         renderAll();
       });
 
