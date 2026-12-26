@@ -22,7 +22,7 @@ Change **Generation budget** to run your own numbers. The calculator uses the un
 
 Before paying, [check your key’s model access](https://detongz.github.io/video-api-cost-calculator/#results-next-step) and compare the credit and fees at checkout. The $10 example is a generation budget. For a rate question, [open a public GitHub draft](https://github.com/detongz/video-api-cost-calculator/issues/new?title=Video%20rate%20check&body=Model%20ID%3A%20%0ATier%3A%20%0AWhich%20billing%20unit%20applies%3F). Share only the public model and tier. Leave out keys, prompts, bills and task IDs.
 
-[Create an account to check model access](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_budget_preflight) · Check Terms → Google / GitHub 1-click. I may earn a commission on qualifying purchases at no extra cost to you.  
+[Create an account to check model access](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_budget_preflight). On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next. I may earn a commission on qualifying purchases at no extra cost to you.<br>
 [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
 
 ## Live Micro-Tools (Pure Frontend, Zero External CDN)
@@ -137,7 +137,7 @@ Same `1280×720 @ 24fps` (`21,600 tok/s`) conversion, official USD list price (`
 
 - **CLI check (market benchmark, never sent to HopBase):** `python3 video_cost.py --market-seedance26` (add `--json` for machine-readable output).
 - **Primary campaign CTA (partner referral link, disclosed):** [Open HopBase Console (Seedance 2.5 / 2.0 available now — no 2.6 yet)](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26) — use for Seedance 2.5 / 2.0 or other listed HopBase models; **2.6 is not on HopBase yet**.
-- Check Terms → Google / GitHub 1-click
+- On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.
 - [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
 - **Top-up vs. generation cost — minimum deposit $10 (~$10.67 w/ card fee):** Calculator, benchmark, and snippet figures cover generation charges only and exclude deposits and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods vary by account; sign in to the console to check the live top-up page before paying: https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26
 - **Partner disclosure:** Partner / referral link (disclosed): the maintainer may earn a referral commission from HopBase at no extra cost to you; your list pricing is unchanged. Clean official pricing: https://hop-base.com/pricing. Clean link without referral code: https://api.hop-base.com/login
@@ -272,7 +272,7 @@ For [Seedance](https://hop-base.com/en/docs/media/seedance#billing), use the fin
 - [Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=github_tools_oss&utm_content=video_api_cost_calculator). I may earn a commission on qualifying purchases through either referral link at no extra cost to you.
 - [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)
 - Clean link without referral code [for existing accounts](https://api.hop-base.com/login)
-- Check Terms → Google / GitHub 1-click
+- On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.
 - **Minimum Top-Up vs. Per-Clip Generation Cost**: All calculator, CLI, and snippet estimates cover **generation charges only** and exclude deposits and payment fees. If existing balance or approved test credits do not cover a task, self-paid top-ups showed a **$10 minimum deposit** in a Dec 23, 2026 card checkout preview — **$0.67** card fee, or **$10.67** charged for **$10** in credit. Amounts and other payment methods vary by account; sign in to your HopBase console to check the live top-up page before paying.
 
 ## License

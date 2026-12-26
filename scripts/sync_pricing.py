@@ -979,7 +979,7 @@ def render_seedance26_html(catalog):
             e(cta["url"], quote=True), e(cta["label"])
         )
     )
-    out.append('        <p style="margin:0 0 8px;font-size:0.85rem;">Check Terms → Google / GitHub 1-click</p>')
+    out.append('        <p style="margin:0 0 8px;font-size:0.85rem;">On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.</p>')
     hopbase_26_status_txt = (
         "Seedance 2.6 IDs are now listed on HopBase (check group access first)."
         if avail["listed_on_hopbase"]
@@ -1084,7 +1084,7 @@ def render_seedance26_ja_html(catalog):
         )
     )
     out.append("    </p>")
-    out.append('    <p class="note">利用規約にチェック → Google / GitHub で登録</p>')
+    out.append('    <p class="note">「Create account」でメールアドレスと6桁の確認コードを入力します。利用規約を読み、同意する場合はチェックを入れて「Next」を選びます。</p>')
     out.append(
         "    <p class=\"note\"><strong>最低チャージ額と手数料：</strong>生成料金とは別に、残高が不足する場合のカード自己入金は "
         "<strong>{short}</strong>（10 ドル残高に対し手数料 0.67 ドルで 10.67 ドル請求、2026-12-23 カード決済プレビュー時点）と表示されました。"
@@ -1191,7 +1191,7 @@ def render_seedance26_markdown(catalog, compact=False):
     lines.append("- **CLI check (market benchmark, never sent to HopBase):** `python3 video_cost.py --market-seedance26` (add `--json` for machine-readable output).")
     md_cta_note = ("IDs currently in pricing API: `" + "`, `".join(avail["model_ids"]) + "` — verify group access before use.") if avail["listed_on_hopbase"] else "use for Seedance 2.5 / 2.0 or other listed HopBase models; **2.6 is not on HopBase yet**."
     lines.append("- **Primary campaign CTA (partner referral link, disclosed):** [{}]({}) — {}".format(cta["label"], cta["url"], md_cta_note))
-    lines.append("- Check Terms → Google / GitHub 1-click")
+    lines.append("- On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.")
     lines.append("- [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)")
     lines.append("- **Top-up vs. generation cost — minimum deposit {}:** {}".format(TOP_UP_SHORT, cta["top_up_detail"]))
     lines.append("- **Partner disclosure:** {}".format(cta["disclosure"]))

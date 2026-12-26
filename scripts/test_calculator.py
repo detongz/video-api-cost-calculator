@@ -1203,9 +1203,9 @@ function bootOnce(search, storage) {
         self.assertIn(cmd, self.index_html)
         self.assertNotIn("//login", self.index_html)
         self.assertNotIn("hop-base.com/" + "?inv=", self.index_html)
-        self.assertIn("Check Terms → Google / GitHub 1-click", self.index_html)
-        self.assertIn("利用規約にチェック → Google / GitHub で登録", self.ja_html)
-        self.assertIn("Check Terms → Google / GitHub 1-click", (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.", self.index_html)
+        self.assertIn("「Create account」でメールアドレスと6桁の確認コードを入力します。利用規約を読み、同意する場合はチェックを入れて「Next」を選びます。", self.ja_html)
+        self.assertIn("On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.", (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
     def test_12_clean_login_and_no_recharge_links(self):
         from urllib.parse import parse_qs, urlsplit
 
@@ -1294,7 +1294,7 @@ function bootOnce(search, storage) {
             'id="nb3-count"', 'id="nb3-tier"', 'id="nb3-total"', 'id="nb3-curl-code"',
             "$0.0336", "$0.0504", "$0.1134", "4 个必 400 参数", "all-or-nothing",
             "mask", 'background: "transparent"', "stream: true", "n ≤ 10", "n ≤ 5", "n ≤ 2",
-            "Check Terms → Google / GitHub 1-click", EXPECTED_PARTNER_URL, "usage.cost_usd",
+            "On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.", EXPECTED_PARTNER_URL, "usage.cost_usd",
         ):
             self.assertIn(needle, section)
         self.assertEqual(re.findall(r"<script[^>]+src=", self.index_html), [])
@@ -1420,7 +1420,7 @@ process.stdout.write(JSON.stringify({ pure: pure, afterInput: afterInput }));
             'id="ds-status-label"', 'id="ds-utc8-now"', 'id="ds-next-switch"',
             "PEAK 1x", "OFF-PEAK 0.5x", "官方公开时段政策", "not an exclusive HopBase promotion",
             "09:00–12:00", "14:00–18:00", "DeepSeek 官方公开时段政策",
-            "Check Terms → Google / GitHub 1-click", EXPECTED_PARTNER_URL, "usage.cost_usd",
+            "On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.", EXPECTED_PARTNER_URL, "usage.cost_usd",
         ):
             self.assertIn(needle, section)
         for tag in re.findall(r"<a\b[^>]*>", section):
