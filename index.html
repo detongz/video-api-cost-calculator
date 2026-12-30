@@ -638,42 +638,58 @@
   "mainEntity": [
     {
       "@type": "Question",
+      "name": "How do you pass first and last frames to Kling 4.5 Preview on HopBase, and what do 5-second clips cost at list rates?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pass both frames inside the images array with usage set to first_frame and last_frame (not top-level fields), and set resolution to 480p explicitly so it does not default to 1080p. At HopBase's December 2026 official USD list rates, one 5-second 480p draft ($0.0588/s) is about $0.29, three 5-second drafts total about $0.88, and one 5-second 1080p final cut ($0.2206/s) adds about $1.10 (about $1.99 unrounded across all four clips, native audio included)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you avoid duplicate billing when a Kling or video API request times out?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Save the top-level id returned on HTTP 202 immediately before waiting, then poll GET /v1/video/tasks/{task_id} until status reaches completed or failed. If a connection drops before an id arrives, check your task history first rather than blindly re-posting, and download finished videos within 24 hours while checking usage.cost_usd."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Why is Seedance 2.5 4K cheaper per million tokens than 720p?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Seedance 2.5 bills per video token, not per second. A 4K clip emits far more tokens per second than 720p, so its per-1M-token rate is lower ($4.70 vs $10.70 no-ref on dreamina-seedance-2-5-260628). Always multiply by actual usage.completion_tokens or inspect usage.cost_usd."
+        "text": "Seedance 2.5 bills per video token rather than per second. A 4K clip generates more tokens per second than 720p, so its per-1M-token list rate is lower ($4.70 vs $10.70 no-ref, or $6.40 with video reference on dreamina-seedance-2-5-260628). Reconcile actual clip cost from usage.completion_tokens or usage.cost_usd."
       }
     },
     {
       "@type": "Question",
-      "name": "Why do Alibaba Wan 3.0 API calls return HTTP 404?",
+      "name": "Why do Alibaba Wan 3.0 and HappyHorse 1.1 API calls return HTTP 404?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Alibaba Wan 3.0 and HappyHorse 1.1 mirror DashScope's native paths (/api/v1/services/aigc/video-generation/video-synthesis and /api/v1/tasks/{task_id}). Set your base URL to https://api.hop-base.com without /v1."
+        "text": "Alibaba Wan 3.0 (wan3.0-video) and HappyHorse 1.1 mirror DashScope's native paths (/api/v1/services/aigc/video-generation/video-synthesis and /api/v1/tasks/{task_id}). Set your base URL to https://api.hop-base.com without /v1."
       }
     },
     {
       "@type": "Question",
-      "name": "Does Kling 4.0 charge extra for generated audio?",
+      "name": "Why does a valid HopBase API key return 404 model_not_found?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. In the December 2026 live catalog, kling-v4 and kling-v4-flash list identical USD per-second rates for audio and silent tiers ($0.1471/s at 720p and $0.2206/s at 1080p for kling-v4; $0.0882/s at 720p for kling-v4-flash)."
+        "text": "Each HopBase API key only serves the model groups attached to it in the Console (https://api.hop-base.com/login). Call GET https://api.hop-base.com/v1/models with your key first to inspect the exact enabled model IDs before sending inference requests."
       }
     },
     {
       "@type": "Question",
-      "name": "Does HopBase have Seedance 2.6 or Seedance 2.6 Flash?",
+      "name": "How do you enable the full 1M context window for US-region DeepSeek and GLM (-us) in Claude Code?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. On 2026-12-25, HopBase's live pricing API listed 0 Seedance 2.6 or 2.6 Flash model IDs (12 Seedance IDs total: Seedance 2.0, 2.5, and SR upscalers). HopBase currently sells Seedance 2.5, 2.5 Flash, and 2.0 only — do not top up expecting to call 2.6 on HopBase. For Seedance 2.6 today, Replicate lists $0.2527/s for 720p no-video-in ($1.2635 per 5s) and $0.1015/s for 2.6 Flash ($0.5075 per 5s)."
+        "text": "Set ANTHROPIC_BASE_URL to https://api.hop-base.com (without /v1), keep the -us model suffix intact (such as deepseek-v4.1-flash-us or glm-5.3-us), and export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000 so Claude Code does not compact at 200K tokens. Verify prompt cache reads via usage.cache_read_input_tokens."
       }
     },
     {
       "@type": "Question",
-      "name": "Is HiAPI's 20% off Seedance 2.6 promo cheaper than Replicate, and when does it end?",
+      "name": "Does HopBase provide an official MCP server for inspecting models, docs, and usage?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "For standard Seedance 2.6, No: HiAPI's 20% off promo lowers 720p from $0.361/s list to $0.2888/s (5s $1.805 to $1.444, 15s $5.415 to $4.332), which is still 14.29% more expensive than Replicate's $0.2527/s list price ($1.2635 per 5s). It expires at 2026-12-26T04:13:24Z (2026-12-26 12:13:24 Beijing time, UTC+8). However, HiAPI Seedance 2.6 Flash is now online (it was coming_soon on 12/24) with its own separate 20% off promo: 720p drops from $0.0907/s list to $0.07256/s, which is 28.51% cheaper than Replicate Flash's $0.1015/s list, ending 2026-12-31T15:37:21Z."
+        "text": "Yes. HopBase publishes the official read-only Streamable HTTP MCP server at https://api.hop-base.com/mcp (registry ID com.hop-base/mcp, source at https://github.com/HopBase-AI/hopbase-mcp) exposing six key-scoped tools: list_models, get_model_limits, search_docs, get_balance, get_key_info, and get_usage."
       }
     }
   ]
@@ -705,7 +721,7 @@
   <main class="container">
     <section class="hero">
       <div class="hero-badges">
-        <span class="badge badge-live" id="snapshot-badge">● Verified 2026-12-25 · 39 Video Models</span>
+        <span class="badge badge-live" id="snapshot-badge">● Verified 2026-12-30 · 39 Video Models</span>
         <span class="badge">Seedance 2.5 / 2.0 on HopBase (no 2.6)</span>
         <span class="badge">Kling 4.5 / 4.0 / 3.0</span>
         <span class="badge">Wan 3.0 / HappyHorse 1.1</span>
@@ -1330,7 +1346,7 @@
     <section id="seedance-2-6-market" class="panel" aria-label="Seedance 2.6 and 2.6 Flash market price comparison">
       <!-- SEEDANCE26_SECTION:START -->
       <h2 class="section-title">
-        <span>Seedance 2.6 &amp; 2.6 Flash API Pricing — Verified 2026-12-25</span>
+        <span>Seedance 2.6 &amp; 2.6 Flash API Pricing — Verified 2026-12-30</span>
         <span class="badge badge-live">Replicate · HiAPI · BytePlus</span>
       </h2>
       <p class="control-hint" style="margin:0 0 12px;"><strong>HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison</strong>. Competitor rows below are external offers, never HopBase model IDs.</p>
@@ -1451,28 +1467,36 @@
 
     <!-- FAQ for developers & AI/search engines -->
     <section id="faq" class="panel" aria-label="Frequently Asked Questions">
-      <h2 class="section-title"><span>FAQ &amp; Billing Gotchas</span><span class="badge">Verified 2026-12-25</span></h2>
+      <h2 class="section-title"><span>FAQ &amp; Billing Gotchas</span><span class="badge">Verified 2026-12-30</span></h2>
       <div style="display:grid; gap:12px; font-size:0.9rem; color:var(--text-muted);">
         <!-- FAQ_ITEMS:START -->
         <div>
+          <strong style="color:var(--text);">How do you pass first and last frames to Kling 4.5 Preview on HopBase, and what do 5-second clips cost at list rates?</strong>
+          <p style="margin:4px 0 0;">Pass both frames inside the images array with usage set to first_frame and last_frame (not top-level fields), and set resolution to 480p explicitly so it does not default to 1080p. At HopBase&#x27;s December 2026 official USD list rates, one 5-second 480p draft ($0.0588/s) is about $0.29, three 5-second drafts total about $0.88, and one 5-second 1080p final cut ($0.2206/s) adds about $1.10 (about $1.99 unrounded across all four clips, native audio included).</p>
+        </div>
+        <div>
+          <strong style="color:var(--text);">How do you avoid duplicate billing when a Kling or video API request times out?</strong>
+          <p style="margin:4px 0 0;">Save the top-level id returned on HTTP 202 immediately before waiting, then poll GET /v1/video/tasks/{task_id} until status reaches completed or failed. If a connection drops before an id arrives, check your task history first rather than blindly re-posting, and download finished videos within 24 hours while checking usage.cost_usd.</p>
+        </div>
+        <div>
           <strong style="color:var(--text);">Why is Seedance 2.5 4K cheaper per million tokens than 720p?</strong>
-          <p style="margin:4px 0 0;">Seedance 2.5 bills per video token, not per second. A 4K clip emits far more tokens per second than 720p, so its per-1M-token rate is lower ($4.70 vs $10.70 no-ref on dreamina-seedance-2-5-260628). Always multiply by actual usage.completion_tokens or inspect usage.cost_usd.</p>
+          <p style="margin:4px 0 0;">Seedance 2.5 bills per video token rather than per second. A 4K clip generates more tokens per second than 720p, so its per-1M-token list rate is lower ($4.70 vs $10.70 no-ref, or $6.40 with video reference on dreamina-seedance-2-5-260628). Reconcile actual clip cost from usage.completion_tokens or usage.cost_usd.</p>
         </div>
         <div>
-          <strong style="color:var(--text);">Why do Alibaba Wan 3.0 API calls return HTTP 404?</strong>
-          <p style="margin:4px 0 0;">Alibaba Wan 3.0 and HappyHorse 1.1 mirror DashScope&#x27;s native paths (/api/v1/services/aigc/video-generation/video-synthesis and /api/v1/tasks/{task_id}). Set your base URL to https://api.hop-base.com without /v1.</p>
+          <strong style="color:var(--text);">Why do Alibaba Wan 3.0 and HappyHorse 1.1 API calls return HTTP 404?</strong>
+          <p style="margin:4px 0 0;">Alibaba Wan 3.0 (wan3.0-video) and HappyHorse 1.1 mirror DashScope&#x27;s native paths (/api/v1/services/aigc/video-generation/video-synthesis and /api/v1/tasks/{task_id}). Set your base URL to https://api.hop-base.com without /v1.</p>
         </div>
         <div>
-          <strong style="color:var(--text);">Does Kling 4.0 charge extra for generated audio?</strong>
-          <p style="margin:4px 0 0;">No. In the December 2026 live catalog, kling-v4 and kling-v4-flash list identical USD per-second rates for audio and silent tiers ($0.1471/s at 720p and $0.2206/s at 1080p for kling-v4; $0.0882/s at 720p for kling-v4-flash).</p>
+          <strong style="color:var(--text);">Why does a valid HopBase API key return 404 model_not_found?</strong>
+          <p style="margin:4px 0 0;">Each HopBase API key only serves the model groups attached to it in the Console (https://api.hop-base.com/login). Call GET https://api.hop-base.com/v1/models with your key first to inspect the exact enabled model IDs before sending inference requests.</p>
         </div>
         <div>
-          <strong style="color:var(--text);">Does HopBase have Seedance 2.6 or Seedance 2.6 Flash?</strong>
-          <p style="margin:4px 0 0;">No. On 2026-12-25, HopBase&#x27;s live pricing API listed 0 Seedance 2.6 or 2.6 Flash model IDs (12 Seedance IDs total: Seedance 2.0, 2.5, and SR upscalers). HopBase currently sells Seedance 2.5, 2.5 Flash, and 2.0 only — do not top up expecting to call 2.6 on HopBase. For Seedance 2.6 today, Replicate lists $0.2527/s for 720p no-video-in ($1.2635 per 5s) and $0.1015/s for 2.6 Flash ($0.5075 per 5s).</p>
+          <strong style="color:var(--text);">How do you enable the full 1M context window for US-region DeepSeek and GLM (-us) in Claude Code?</strong>
+          <p style="margin:4px 0 0;">Set ANTHROPIC_BASE_URL to https://api.hop-base.com (without /v1), keep the -us model suffix intact (such as deepseek-v4.1-flash-us or glm-5.3-us), and export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000 so Claude Code does not compact at 200K tokens. Verify prompt cache reads via usage.cache_read_input_tokens.</p>
         </div>
         <div>
-          <strong style="color:var(--text);">Is HiAPI&#x27;s 20% off Seedance 2.6 promo cheaper than Replicate, and when does it end?</strong>
-          <p style="margin:4px 0 0;">For standard Seedance 2.6, No: HiAPI&#x27;s 20% off promo lowers 720p from $0.361/s list to $0.2888/s (5s $1.805 to $1.444, 15s $5.415 to $4.332), which is still 14.29% more expensive than Replicate&#x27;s $0.2527/s list price ($1.2635 per 5s). It expires at 2026-12-26T04:13:24Z (2026-12-26 12:13:24 Beijing time, UTC+8). However, HiAPI Seedance 2.6 Flash is now online (it was coming_soon on 12/24) with its own separate 20% off promo: 720p drops from $0.0907/s list to $0.07256/s, which is 28.51% cheaper than Replicate Flash&#x27;s $0.1015/s list, ending 2026-12-31T15:37:21Z.</p>
+          <strong style="color:var(--text);">Does HopBase provide an official MCP server for inspecting models, docs, and usage?</strong>
+          <p style="margin:4px 0 0;">Yes. HopBase publishes the official read-only Streamable HTTP MCP server at https://api.hop-base.com/mcp (registry ID com.hop-base/mcp, source at https://github.com/HopBase-AI/hopbase-mcp) exposing six key-scoped tools: list_models, get_model_limits, search_docs, get_balance, get_key_info, and get_usage.</p>
         </div>
 <!-- FAQ_ITEMS:END -->
       </div>
@@ -1481,9 +1505,7 @@
     <!-- Billing methodology & transparent disclosure -->
     <section class="disclosure" aria-label="Billing methodology and disclosure">
       <p style="margin: 0 0 8px;">
-        <strong>Billing transparency (prices verified 2026-12-25):</strong> Overall charged cost follows <code>list_price × group_multiplier</code> (<code>group_multiplier</code> = 1.0 for the list baseline shown here; account group discounts appear in the signed-in Model Plaza). Per-second models (Kling, Alibaba Wan 3.0 / HappyHorse 1.1, MiniMax Hailuo H3, Seedance Super-Resolution) compute list cost as <code>duration_seconds × official_rate</code>.
-        Native Seedance 2.0 / 2.5 models bill by <code>usage.completion_tokens ÷ 1,000,000 × tier_rate</code> (times your group multiplier). For 480p/720p only, this tool offers an optional estimate using ByteDance/HopBase's published benchmark (~309,000 tokens per 15s clip); for 1080p and 4K, no per-second multiplier is invented—enter actual <code>completion_tokens</code> from your task response to calculate clip USD.
-      </p>
+        <strong>Billing transparency (official USD list rates verified 2026-12-30):</strong> All rates shown here are HopBase's public official USD list prices fetched from <code>GET https://api.hop-base.com/api/v1/models/pricing</code>; enterprise volume billing and invoicing are handled via <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a>. Per-second models (Kling, Alibaba Wan 3.0 / HappyHorse 1.1, MiniMax Hailuo H3, Seedance Super-Resolution) compute list cost as <code>duration_seconds × official_rate</code>. Native Seedance 2.0 / 2.5 models bill by <code>usage.completion_tokens ÷ 1,000,000 × tier_rate</code>; always reconcile final spend via <code>usage.cost_usd</code> on completed tasks.</p>
       <p style="margin: 0 0 8px;">
         <strong>Top-up vs. generation charges:</strong> Cost estimates and API snippets on this page cover generation charges only and exclude account deposits and card fees. If your balance or approved test credits do not cover a task, self-paid top-ups showed a $10 minimum deposit in a Dec 23, 2026 card checkout preview ($0.67 card fee, or $10.67 charged for $10 in credit). Amounts and other payment methods vary by account — sign in to your console via a button above to check the live top-up page for your current terms.
       </p>
