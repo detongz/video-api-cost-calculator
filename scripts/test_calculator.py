@@ -34,7 +34,7 @@ import video_cost  # noqa: E402
 
 EXPECTED_PARTNER_URL = (
     "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
-    "&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26"
+    "&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027"
 )
 
 COMPETITOR_MODEL_IDS = {
@@ -145,6 +145,116 @@ class CalculatorTests(unittest.TestCase):
         cls.index_html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
         cls.ja_html = (REPO_ROOT / "ja" / "index.html").read_text(encoding="utf-8")
 
+    def test_usable_clip_pricing_and_durations(self):
+        expected = {
+            "kling-v4-5-preview": (3, 45, {"480p_audio_noref": 0.05882, "1080p_audio_noref": 0.2206}),
+            "happywan": (2, 45, {"480p": 0.0441, "720p": 0.0882, "1080p": 0.1765}),
+            "MiniMax-H3-SelfHosted": (4, 15, {"480p": 0.0437, "1080p": 0.0735}),
+            "MiniMax-H3": (4, 15, {"768p": 0.08, "2k": 0.13}),
+            "dreamina-seedance-2-5-260628": (4, 30, {"720p_with_ref": 6.4, "1080p_with_ref": 7}),
+        }
+        self.assertEqual(self.by_id["kling-v4-5-preview"]["default_tier"], "1080p_audio_noref")
+        for mid, (low, high, rates) in expected.items():
+            m = self.by_id[mid]
+            self.assertEqual((m["min_seconds"], m["max_seconds"]), (low, high))
+            for tier, value in rates.items():
+                self.assertEqual(m["rates"][tier], value)
+        self.assertNotIn("muse-video-2.0", self.by_id)
+        self.assertFalse(self.catalog["external_benchmarks"]["muse-video-2.0"]["hosted_on_hopbase"])
+
+    def test_usable_clip_math_and_savings(self):
+        r = video_cost.usable_clip(self.catalog)
+        self.assertEqual(r["blind_1080p_usd"], 4.412)
+        self.assertEqual(r["two_stage_usd"], 1.9853)
+        self.assertEqual(r["savings_usd"], 2.4267)
+        self.assertEqual(r["savings_pct"], 55.0)
+        self.assertEqual(r["external_benchmarks"]["economy_usd"], 0.5)
+        r = video_cost.usable_clip(self.catalog, drafts=0, finals=2, reference_seconds=5)
+        self.assertEqual(r["savings_usd"], 0)
+        self.assertEqual(r["two_stage_usd"], 2.206)  # Kling output only
+        self.assertEqual(r["external_benchmarks"]["meta_muse_720p_usd"], 1.6)
+        self.assertEqual(r["minimax_h3_usd"], {"768p": 1.6, "2k": 2.6})
+
+    def test_reference_input_on_every_attempt(self):
+        r = video_cost.usable_clip(self.catalog, "MiniMax-H3-SelfHosted", reference_seconds=5,
+                                   economy_input_rate="0.08")
+        self.assertEqual(r["blind_1080p_usd"], 2.94)
+        self.assertEqual(r["two_stage_usd"], 2.046)
+        self.assertEqual(r["external_benchmarks"]["economy_usd"], 4.5)
+        self.assertEqual(r["external_benchmarks"]["meta_muse_720p_usd"], 3.2)
+        r = video_cost.usable_clip(self.catalog, "happywan", seconds=2, reference_seconds=2, finals=2)
+        self.assertEqual(r["two_stage_usd"], 1.9412)
+        self.assertIsNone(r["external_benchmarks"]["meta_muse_720p_usd"])
+        self.assertIsNone(r["minimax_h3_usd"]["768p"])
+
+    def test_usable_cli_json_and_validation(self):
+        cmd = [sys.executable, str(REPO_ROOT / "video_cost.py"), "--usable-clip"]
+        self.assertIn(EXPECTED_PARTNER_URL, subprocess.check_output(cmd, text=True))
+        result = subprocess.check_output(cmd + ["--json", "--route", "happywan", "--finals", "2",
+                                                "--reference-seconds", "2", "--economy-rate", "0.025"], text=True)
+        self.assertEqual(json.loads(result), video_cost.usable_clip(
+            self.catalog, "happywan", finals=2, reference_seconds=2, economy_rate="0.025"))
+        for flags in [["--drafts", "-1"], ["--seconds", "2"], ["--seconds", "46"], ["--finals", "0"],
+                      ["--reference-seconds", "-1"], ["--route", "MiniMax-H3-SelfHosted", "--seconds", "16"],
+                      ["--economy-rate", "nan"], ["--economy-input-rate", "-1"], ["--economy-retakes", "3.5"]]:
+            proc = subprocess.run(cmd + flags, text=True, capture_output=True)
+            self.assertEqual(proc.returncode, 2, flags)
+            self.assertNotIn("Traceback", proc.stderr)
+
+    def test_embedded_json_and_node_check(self):
+        for page in (self.index_html, self.ja_html):
+            self.assertNotRegex(page, r"<script[^>]+src=")
+            for attrs, body in re.findall(r"<script([^>]*)>(.*?)</script>", page, re.S):
+                if "json" in attrs:
+                    payload = json.loads(body)
+                    if "embedded-pricing-data" in attrs:
+                        self.assertEqual(payload, self.catalog)
+                    if "usable-data" in attrs:
+                        self.assertEqual(payload["meta"], self.catalog["external_benchmarks"]["muse-video-2.0"])
+                        for key, value in payload["models"].items():
+                            self.assertEqual(value, self.by_id[key])
+                else:
+                    subprocess.run(["node", "--check"], input=body, text=True, check=True)
+
+    def test_usable_js_matches_python(self):
+        harness = r"""
+const fs = require('fs'), vm = require('vm');
+const data = JSON.parse(fs.readFileSync(0, 'utf8'));
+let change;
+const fields = {
+  "usable-data": {textContent: data.catalog},
+  "uc-inputs": {querySelectorAll: () => [], addEventListener: (_, callback) => {change = callback;}}
+};
+const el = id => fields[id] || (fields[id] = {});
+const result = [];
+for (const route of data.routes) {
+  for (const reference of [0, 5]) {
+    const params = {route, reference, seconds:5, drafts:3, finals:2, rate:0.01, retakes:9, "input-rate":0.08};
+    for (const [key, value] of Object.entries(params)) el('uc-' + key).value = value;
+    if (change) change();
+    else vm.runInNewContext(data.script, {document:{documentElement:{lang:data.lang},getElementById:el}});
+    result.push(["blind","routed","economy","save","meta","h3"].map(k => el("uc-"+k).textContent));
+  }
+}
+process.stdout.write(JSON.stringify(result));
+"""
+        for lang, page in [("en", self.index_html), ("ja", self.ja_html)]:
+            data = dict(lang=lang, routes=video_cost.ROUTES,
+                        catalog=re.search(r'id="usable-data">(.*?)</script>', page, re.S)[1],
+                        script=re.search(r'id="usable-script">(.*?)</script>', page, re.S)[1])
+            rows = self._run_node_with_input(harness, json.dumps(data))
+            for route in video_cost.ROUTES:
+                for ref in (0, 5):
+                    r = video_cost.usable_clip(self.catalog, route, finals=2, reference_seconds=ref,
+                                               economy_input_rate=0.08)
+                    blind, staged, economy, save, meta, h3 = rows.pop(0)
+                    self.assertEqual(float(blind[1:]), r["blind_1080p_usd"])
+                    self.assertEqual(float(staged[1:]), r["two_stage_usd"])
+                    self.assertEqual(float(economy[1:]), r["external_benchmarks"]["economy_usd"])
+                    self.assertIn(f"({r['savings_pct']:.2f}%)", save)
+                    self.assertEqual(float(meta.split("$")[-1]), r["external_benchmarks"]["meta_muse_720p_usd"])
+                    self.assertEqual(float(h3.split("$")[-1]), r["minimax_h3_usd"]["2k"])
+
     def test_01_py_compile(self):
         with tempfile.TemporaryDirectory() as td:
             for rel in ("video_cost.py", "scripts/sync_pricing.py", "scripts/test_calculator.py"):
@@ -176,11 +286,11 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(avail["unique_model_ids_total"], 179)
 
     def test_03_benchmark_exact_facts(self):
-        self.assertEqual(self.catalog["fetched_at"], "2026-12-25")
+        self.assertEqual(self.catalog["fetched_at"], "2027-01-01")
         self.assertEqual(self.bench["competitor_prices_verified_at"], "2026-12-25")
         k45 = self.by_id["kling-v4-5-preview"]["rates"]
-        self.assertAlmostEqual(k45["1080p_silent_noref"], 0.22058823529411764, places=12)
-        self.assertAlmostEqual(k45["480p_silent_noref"], 0.05882352941176471, places=12)
+        self.assertAlmostEqual(k45["1080p_silent_noref"], 0.2206, places=12)
+        self.assertAlmostEqual(k45["480p_silent_noref"], 0.05882, places=12)
         s25_rates = self.by_id["dreamina-seedance-2-5-260628"]["rates"]
         self.assertEqual(s25_rates["720p_no_ref"], 10.7)
         self.assertEqual(s25_rates["1080p_no_ref"], 11.7)
@@ -191,7 +301,7 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(rep["list_rate_per_s_usd"], 0.2527)
         self.assertEqual(rep["list_5s_usd"], 1.2635)
         self.assertEqual(rep["list_15s_usd"], 3.7905)
-        self.assertIsNone(rep["promo"])
+        self.assertTrue(all("promo" not in o for o in offers.values()))
         self.assertIn("No 1080p", rep["other_tiers"])
 
         hi = offers["hiapi-seedance-2-6"]
@@ -199,14 +309,6 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(hi["list_rate_per_s_usd"], 0.361)
         self.assertAlmostEqual(hi["list_5s_usd"], hi["list_rate_per_s_usd"] * 5, places=9)
         self.assertAlmostEqual(hi["list_15s_usd"], hi["list_rate_per_s_usd"] * 15, places=9)
-        p = hi["promo"]
-        self.assertEqual(p["rate_per_s_usd"], 0.2888)
-        self.assertEqual(p["cost_5s_usd"], 1.444)
-        self.assertEqual(p["cost_15s_usd"], 4.332)
-        self.assertEqual(p["expires_at_utc"], "2026-12-26T04:13:24Z")
-        self.assertIn("2026-12-26T04:13:24Z", p["expiry_display"])
-        self.assertIn("12:13", p["expiry_display"])
-
         bp = offers["byteplus-seedance-2-6"]
         self.assertEqual(bp["list_rate_per_s_usd"], 0.25272)
         self.assertAlmostEqual(bp["list_5s_usd"], 11.70 * 108000 / 1e6, places=9)
@@ -220,29 +322,17 @@ class CalculatorTests(unittest.TestCase):
 
         bpf = offers["byteplus-seedance-2-6-flash"]
         self.assertAlmostEqual(bpf["list_5s_usd"], 4.70 * 108000 / 1e6, places=9)
-        self.assertEqual(bpf["promo"]["rate_per_s_usd"], 0.081216)
-        self.assertAlmostEqual(bpf["promo"]["cost_5s_usd"], 3.76 * 108000 / 1e6, places=9)
-        self.assertAlmostEqual(bpf["promo"]["cost_15s_usd"], 3.76 * 324000 / 1e6, places=9)
-
         hif = offers["hiapi-seedance-2-6-flash"]
         self.assertEqual(hif["status"], "online")
         self.assertEqual(hif["list_rate_per_s_usd"], 0.0907)
         self.assertEqual(hif["list_5s_usd"], 0.4535)
         self.assertEqual(hif["list_15s_usd"], 1.3605)
-        hp = hif["promo"]
-        self.assertEqual(hp["rate_per_s_usd"], 0.07256)
-        self.assertEqual(hp["cost_5s_usd"], 0.3628)
-        self.assertEqual(hp["cost_15s_usd"], 1.0884)
-        self.assertEqual(hp["expires_at_utc"], "2026-12-31T15:37:21Z")
-        self.assertEqual(hif["promo_url"], "https://hiapi.ai/en/promotions/seedance-2-6-flash-launch")
         self.assertAlmostEqual(self.bench["summary"]["hiapi_flash_list_diff_vs_replicate_pct"], -10.64, places=2)
-        self.assertAlmostEqual(self.bench["summary"]["hiapi_flash_promo_diff_vs_replicate_pct"], -28.51, places=2)
 
         ort = offers["openrouter-seedance-2-6"]
         self.assertEqual(ort["status"], "not_listed")
 
         self.assertAlmostEqual(self.bench["summary"]["hiapi_list_markup_over_replicate_pct"], 42.86, places=2)
-        self.assertAlmostEqual(self.bench["summary"]["hiapi_promo_markup_over_replicate_pct"], 14.29, places=2)
 
         self.assertEqual(self.bench["partner_cta"]["url"], EXPECTED_PARTNER_URL)
         self.assertEqual(self.bench["partner_cta"]["top_up_short"], "$10 (~$10.67 w/ card fee)")
@@ -332,13 +422,13 @@ class CalculatorTests(unittest.TestCase):
 
         html_f = sync_pricing.render_seedance26_html(cat_future)
         self.assertIn("dreamina-seedance-2-6-261215", html_f)
-        self.assertIn("now returns Seedance 2.6 ID(s)", html_f)
+        self.assertIn("1 Seedance 2.6-related model ID(s)", html_f)
         md_f = sync_pricing.render_seedance26_markdown(cat_future)
         self.assertIn("HopBase availability update (2026-12-25)", md_f)
         ja_f = sync_pricing.render_seedance26_ja_html(cat_future)
-        self.assertIn("2.6 系 ID が追加されました", ja_f)
+        self.assertIn("登録件数は 1 件", ja_f)
         faq_f = sync_pricing.build_faq_items(cat_future)
-        self.assertIn("lists 1 Seedance 2.6-related model ID(s)", faq_f[-2]["a"])
+        self.assertIn("lists 1 Seedance 2.6-related model ID(s)", faq_f[-1]["a"])
 
         # CLI --input writes catalog without network
         with tempfile.TemporaryDirectory() as td:
@@ -400,7 +490,7 @@ class CalculatorTests(unittest.TestCase):
                 self.assertIn("12 models", proc.stdout)
                 self.assertNotIn("2-6", proc.stdout)
             elif extra == ["--market-seedance26"]:
-                for needle in ("$0.2527/s", "$0.1015/s", "2026-12-26T04:13:24Z", "0 Seedance 2.6", EXPECTED_PARTNER_URL, "$10 (~$10.67 w/ card fee)"):
+                for needle in ("$0.2527/s", "$0.1015/s", "2027-01-01", "0 Seedance 2.6", EXPECTED_PARTNER_URL, "$10 (~$10.67 w/ card fee)"):
                     self.assertIn(needle, proc.stdout)
             elif extra == ["--market-seedance26", "--json"]:
                 data = json.loads(proc.stdout)
@@ -626,7 +716,7 @@ process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi,
         self.assertEqual(out["jumps"], [True, True, False, False, False])
         d = out["defaultRun"]
         self.assertIn("39 Video Models", d["badge"])
-        self.assertIn("2026-12-25", d["badge"])
+        self.assertIn("2027-01-01", d["badge"])
         for mid in ("dreamina-seedance-2-5-260628", "dreamina-seedance-2-0-260128", "kling-v4", "wan3.0-video"):
             self.assertIn(mid, d["slotsHtml"])
         self.assertEqual(d["chartHtml"].count('class="chart-row"'), 4)
@@ -703,7 +793,7 @@ process.stdout.write(JSON.stringify({ defaultRun, evilRun, two, noTokens, multi,
     def test_08_all_js_snippets_compile_and_mock_execute(self):
         scripts = re.findall(r"<script>\s*(.*?)\s*</script>", self.index_html, flags=re.S)
         app_js = scripts[-1]
-        start = app_js.index("function fmtUsd(")
+        start = app_js.index("function formatRateNumber(")
         end = app_js.index("function renderSnippet()")
         pure_js = app_js[start:end]
 
@@ -842,8 +932,10 @@ process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEst
             txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
             self.assertEqual(txt.count("hop-base.com/?inv="), 0, rel)
             self.assertEqual(txt.count("//login"), 0, rel)
-            self.assertIn("utm_campaign=video_api_cost_calc_seedance26", txt, rel)
-            self.assertIn("$10 (~$10.67 w/ card fee)", txt, rel)
+            self.assertIn("utm_campaign=usable_clip_2027", txt, rel)
+            self.assertNotIn("20% off", txt)
+            for url in re.findall(r'https://api\.hop-base\.com/login\?[^\s"<>)]+', html.unescape(txt)):
+                self.assertEqual(url, EXPECTED_PARTNER_URL, rel)
         # Raw full URL in text formats & JSON
         for rel in ("README.md", "llms.txt", "data/video-pricing.json"):
             txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
@@ -871,7 +963,7 @@ process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEst
                     self.assertIn(obj.get("@type"), ("WebApplication", "FAQPage"))
                     if obj.get("@type") == "FAQPage":
                         faq_entities = obj["mainEntity"]
-                        self.assertEqual(len(faq_entities), 5)
+                        self.assertEqual(len(faq_entities), 9)
 
                 # Visible FAQ items match FAQPage JSON-LD verbatim (modulo whitespace/entities)
                 m_faq = re.search(r'<section id="faq".*?</section>', html_text, flags=re.S)
@@ -907,19 +999,19 @@ process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEst
             if rel == "index.html":
                 for needle in (
                     "Seedance 2.6", "Seedance 2.6 Flash", "bytedance/seedance-2.6", "$0.2527/s",
-                    "$0.361/s", "$0.2888/s", "$0.1015/s", "$1.2635", "$1.805", "$1.444",
-                    "14.29%", "2026-12-26T04:13:24Z", "$0.0907/s", "$0.07256/s", "2026-12-31T15:37:21Z",
-                    "$10 (~$10.67 w/ card fee)", "Partner disclosure", "0 Seedance 2.6",
+                    "$0.361/s", "$0.1015/s", "$1.2635", "$1.805", "$0.0907/s",
+                    "Partner disclosure", "0 Seedance 2.6", "Cost per Usable Clip",
+                    "External benchmark (not hosted on HopBase)", "Meta Muse Video 2.0",
                 ):
                     self.assertIn(needle, visible_text, "no-JS visible text missing {}".format(needle))
             else:
-                for needle in ("2026-12-26T04:13:24Z", "$0.2527", "$0.2888", "$0.0907/s", "$0.07256/s", "2026-12-31T15:37:21Z", "$10 (~$10.67 w/ card fee)"):
+                for needle in ("2027-01-01", "$0.2527", "$0.0907/s", "採用動画1本", "Meta Muse Video 2.0"):
                     self.assertIn(needle, visible_text)
 
         # README & llms FAQ / link basics
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("### Does HopBase have Seedance 2.6 or Seedance 2.6 Flash?", readme)
-        self.assertIn("### Is HiAPI's 20% off Seedance 2.6 promo cheaper than Replicate?", readme)
+        self.assertIn("--usable-clip", readme)
         for rel in ("README.md", "llms.txt"):
             txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
             for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", txt):
@@ -927,7 +1019,7 @@ process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEst
                 if not url.startswith(("http", "#")):
                     self.assertTrue((REPO_ROOT / url.split("#", 1)[0]).exists(), "broken md link {} in {}".format(url, rel))
 
-    def test_10_first_touch_attribution_and_cta_passthrough(self):
+    def test_10_first_touch_cannot_override_signup_campaign(self):
         scripts = re.findall(r"<script>\s*(.*?)\s*</script>", self.index_html, flags=re.S)
         app_js = scripts[-1]
 
@@ -1064,27 +1156,8 @@ function bootOnce(search, storage) {
 """
         out = self._run_node_with_input_json_arg(harness, app_js, static_hrefs)
 
-        # Only the explicitly labeled, code-preserving fallback is exempt from campaign tags.
-        backup = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
-        self.assertEqual(inv_hrefs.count(backup), 1)
-        backup_index = inv_hrefs.index(backup)
-        inv_hrefs.pop(backup_index)
         for visit in out.values():
-            self.assertEqual(visit["invFinal"].pop(backup_index), backup)
-
-        keys = ("utm_source", "utm_medium", "utm_campaign", "utm_content", "idea", "hook")
-        bad_sub_a = "//login"
-        bad_sub_b = "hop-base.com/" + "?inv="
-
-        def parse_q(href):
-            from urllib.parse import parse_qs, urlsplit
-            self.assertTrue(href.startswith("https://api.hop-base.com/login?tab=register&inv=d8cb8ays"), "bad CTA prefix: " + href)
-            self.assertNotIn(bad_sub_a, href)
-            self.assertNotIn(bad_sub_b, href)
-            qs = parse_qs(urlsplit(href).query)
-            q = {k: v[0] for k, v in qs.items()}
-            self.assertEqual(q.get("tab"), "register")
-            return q
+            self.assertEqual(visit["invFinal"], [EXPECTED_PARTNER_URL] * len(inv_hrefs))
 
         v1 = out["visit1"]
         self.assertEqual(v1["setCount"], 1, "first_touch must be written exactly once")
@@ -1096,12 +1169,6 @@ function bootOnce(search, storage) {
         for k, val in expected1.items():
             self.assertEqual(t1[k], val)
         self.assertEqual(len(v1["invFinal"]), len(inv_hrefs))
-        for h in v1["invFinal"]:
-            q = parse_q(h)
-            self.assertEqual(q["inv"], "d8cb8ays")
-            for k, val in expected1.items():
-                self.assertEqual(q.get(k), val, "CTA missing {} in {}".format(k, h))
-            self.assertNotIn("models", q)
         self.assertIn("https://api.hop-base.com/login", v1["nonInvFinal"], "clean non-inv login link must stay untouched")
         self.assertEqual(v1["copied"], ["curl -sS https://api.hop-base.com/v1/models -H \"Authorization: Bearer $HOPBASE_API_KEY\""])
         self.assertIn("https://api.hop-base.com/v1/models", v1["modelsCmdText"])
@@ -1111,38 +1178,8 @@ function bootOnce(search, storage) {
         self.assertEqual(v2["setCount"], 1, "returning visit must NOT call setItem again (total writes across both visits stays 1)")
         t2 = json.loads(v2["storedRaw"])
         self.assertEqual(t2, t1, "first_touch stored object changed on second visit")
-        for h in v2["invFinal"]:
-            q = parse_q(h)
-            self.assertEqual(q["utm_source"], "x")
-            self.assertEqual(q["idea"], "ideaA")
-
-        v0 = out["noParams"]
-        self.assertEqual(v0["setCount"], 1)
-        t0 = json.loads(v0["storedRaw"])
-        for k in keys:
-            self.assertEqual(t0[k], "unknown")
-        self.assertEqual(v0["invFinal"], inv_hrefs)
-        for h in v0["invFinal"]:
-            q = parse_q(h)
-            for k in ("utm_source", "utm_medium", "utm_campaign"):
-                self.assertNotIn(q.get(k), (None, "", "unknown"))
-
-        vp = out["partial"]
-        tp = json.loads(vp["storedRaw"])
-        self.assertEqual(tp["hook"], "h-only")
-        for k in keys:
-            if k != "hook":
-                self.assertEqual(tp[k], "unknown")
-        for h in vp["invFinal"]:
-            q = parse_q(h)
-            self.assertEqual(q["hook"], "h-only")
-            self.assertEqual(q["utm_source"], "unknown")
-
-        vb = out["blockedStorage"]
-        self.assertEqual(vb["setCount"], 0, "blocked storage must fail closed without crashing")
-        for h in vb["invFinal"]:
-            q = parse_q(h)
-            self.assertEqual(q["utm_source"], "private")
+        self.assertIsNone(out["blockedStorage"].get("storedRaw"))
+        self.assertEqual(json.loads(out["partial"]["storedRaw"])["hook"], "h-only")
 
     def _run_node_with_input_json_arg(self, harness, stdin_text, arg_json):
         node_bin = shutil.which("node")
@@ -1158,7 +1195,7 @@ function bootOnce(search, storage) {
         self.assertIn("first_touch", self.index_html)
         self.assertIn("localStorage", self.index_html)
         self.assertIn('FIRST_TOUCH_STORAGE_KEY = "first_touch"', self.index_html)
-        self.assertIn("first_touch", self.ja_html)
+        self.assertNotIn("applyFirstTouchToCtas", self.ja_html)
 
         for rel, html_text in (("index.html", self.index_html), ("ja/index.html", self.ja_html)):
             p = PageInspector()
@@ -1185,14 +1222,14 @@ function bootOnce(search, storage) {
             "若两次提交都被受理并成功完成，两个任务分别计费",
             "共享账号上即使只有一条相似记录，也要核实归属",
             "Cost per approved shot",
-            "Backup registration link without campaign tags",
+            "Actual charge = official list price × group multiplier",
         ):
             self.assertIn(needle, visible_text, "visible no-JS text missing: " + needle)
         self.assertNotIn("盲重试=2×扣费", visible_text)
 
         self.assertIn('id="pricing-formula-note"', self.index_html)
         self.assertIn('id="results-next-step"', self.index_html)
-        self.assertIn("utm_source=github_pages&utm_medium=tool&utm_campaign=video_budget_preflight", self.index_html)
+        self.assertIn("utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027", self.index_html)
         self.assertIn('rel="noopener noreferrer" referrerpolicy="no-referrer"', self.index_html)
         self.assertIn('id="btn-copy-models-check"', self.index_html)
         self.assertIn('id="models-check-cmd"', self.index_html)
@@ -1240,7 +1277,6 @@ function bootOnce(search, storage) {
 
             bare_count = 0
             cta_link_count = 0
-            backup_count = 0
             for m in re.finditer(r"<a\b[^>]*>", html_text):
                 tag = m.group(0)
                 hm = re.search(r'href="([^"]*)"', tag)
@@ -1256,12 +1292,6 @@ function bootOnce(search, storage) {
                         self.assertNotIn("sponsored", rel_attr, "clean fallback link must not be sponsored")
                         ctx = html_text[max(0, m.start() - 120):m.start()].lower()
                         self.assertIn("clean link without referral code", ctx)
-                    elif href == "https://api.hop-base.com/login?tab=register&inv=d8cb8ays":
-                        backup_count += 1
-                        label = "Backup registration link" if rel == "index.html" else "予備の登録リンク"
-                        self.assertIn(label, html_text[max(0, m.start() - 120):m.start()])
-                        self.assertIn("sponsored", rel_attr)
-                        self.assertIn("noopener", rel_attr)
                     else:
                         cta_link_count += 1
                         self.assertTrue(
@@ -1284,7 +1314,6 @@ function bootOnce(search, storage) {
                     )
 
             self.assertEqual(bare_count, 1, rel + " should have exactly one labeled clean fallback link and no other bare /login")
-            self.assertEqual(backup_count, 1, rel)
             self.assertGreaterEqual(cta_link_count, 2)
 
 
@@ -1551,13 +1580,13 @@ process.stdout.write(JSON.stringify({
         locs = [u.find("sm:loc", ns).text for u in entries]
         self.assertEqual(set(locs), {site, site + "ja/"})
         for u in entries:
-            self.assertEqual(u.find("sm:lastmod", ns).text, "2026-12-25")
+            self.assertEqual(u.find("sm:lastmod", ns).text, "2027-01-01")
 
         llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
         self.assertIn(site, llms)
         self.assertIn("Seedance 2.6", llms)
         self.assertIn("Veo", llms)
-        self.assertIn("?tab=register&inv=d8cb8ays&utm_source=llms_txt", llms)
+        self.assertIn(EXPECTED_PARTNER_URL, llms)
         self.assertIn("clean link without referral code", llms.lower())
         self.assertNotIn("//login", llms)
         self.assertNotIn("hop-base.com/?inv=", llms)

@@ -29,11 +29,9 @@ PRICING_API_URL = "https://api.hop-base.com/api/v1/models/pricing"
 CATALOG_PAGE_URL = "https://hop-base.com/pricing"
 
 SEEDANCE_2_6_COMPETITOR_VERIFIED_AT = "2026-12-25"
-SEEDANCE_2_6_PROMO_EXPIRES_UTC = "2026-12-26T04:13:24Z"
-SEEDANCE_2_6_FLASH_PROMO_EXPIRES_UTC = "2026-12-31T15:37:21Z"
-SEEDANCE_2_6_PARTNER_URL = (
+PARTNER_URL = (
     "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
-    "&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26"
+    "&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027"
 )
 SEEDANCE_2_6_TOKENS_PER_SEC_720P = 21600  # 1280 * 720 * 24 fps / 1024
 TOP_UP_SHORT = "$10 (~$10.67 w/ card fee)"
@@ -42,7 +40,7 @@ TOP_UP_DETAIL = (
     "and card fees. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum "
     "deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Amounts and other payment methods "
     "vary by account; sign in to the console to check the live top-up page before paying: "
-    + SEEDANCE_2_6_PARTNER_URL
+    + PARTNER_URL
 )
 
 # Verified HopBase async video endpoints per platform (from https://hop-base.com/llms.txt)
@@ -177,15 +175,11 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
     availability = inspect_hopbase_seedance_availability(raw_payload, checked_date)
 
     hiapi_list_rate = 0.361
-    hiapi_promo_rate = 0.2888
     rep_26_rate = 0.2527
     hiapi_list_markup_pct = round((hiapi_list_rate / rep_26_rate - 1) * 100, 2)
-    hiapi_promo_markup_pct = round((hiapi_promo_rate / rep_26_rate - 1) * 100, 2)
     hiapi_flash_list_rate = 0.0907
-    hiapi_flash_promo_rate = round(hiapi_flash_list_rate * 0.8, 5)
     rep_flash_rate = 0.1015
     hiapi_flash_list_diff_pct = round((hiapi_flash_list_rate / rep_flash_rate - 1) * 100, 2)
-    hiapi_flash_promo_diff_pct = round((hiapi_flash_promo_rate / rep_flash_rate - 1) * 100, 2)
 
     offers = [
         {
@@ -204,7 +198,6 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "list_15s_usd": 3.7905,
             "list_5s_display": "$1.2635",
             "list_15s_display": "$3.7905",
-            "promo": None,
             "other_tiers": (
                 "non_video_in 4K $1.22/s; video_in (video reference input) 720p $1.0584/s, 4K $5.08/s. "
                 "No 1080p option on Replicate 2.6 (resolution enum: 720p, 4k)."
@@ -214,7 +207,6 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
                 "Duration 4–30s (or -1 smart duration, default 5). No public discount (current_description: null)."
             ),
             "source_url": "https://replicate.com/bytedance/seedance-2.6",
-            "promo_url": None,
         },
         {
             "id": "hiapi-seedance-2-6",
@@ -236,34 +228,7 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "list_15s_usd": 5.415,
             "list_5s_display": "$1.805",
             "list_15s_display": "$5.415",
-            "promo": {
-                "label": "20% off (Seedance 2.6 New Model Launch)",
-                "rate_display": "$0.2888/s",
-                "rate_per_s_usd": 0.2888,
-                "cost_5s_usd": 1.444,
-                "cost_15s_usd": 4.332,
-                "cost_5s_display": "$1.444",
-                "cost_15s_display": "$4.332",
-                "expires_at_utc": SEEDANCE_2_6_PROMO_EXPIRES_UTC,
-                "starts_at_utc": "2026-12-19T04:13:24Z",
-                "expiry_display": "Expires 2026-12-26T04:13:24Z (2026-12-26 12:13:24 BJT / UTC+8)",
-                "window_text": (
-                    "2026-12-19T04:13:24Z to 2026-12-26T04:13:24Z (<time> tags 2026-12-19T04:13:24.000Z / "
-                    "2026-12-26T04:13:24.000Z); promo page range text 'Dec 19, 2026 - Dec 26, 2026'. Beijing cutoff: 2026-12-26 12:13:24 (UTC+8)."
-                ),
-                "scope_note": "Covers seedance-2.6 t2v / i2v / r2v only — Flash has its own separate 20% off promo.",
-            },
-            "other_tiers": (
-                "List 1080p $0.8888/s, 4K $1.4442/s; 20% off 1080p $0.71104/s, 4K $1.15536/s. "
-                "All 3 routes online in models.json (pricing.from = 0.361 USD/s; $1 = 2,000 credits)."
-            ),
-            "notes": (
-                "List is +{lp}% above Replicate list; even after 20% off, $0.2888/s is still +{pp}% above Replicate's "
-                "$0.2527/s list (+$0.1805 per 5s, +$0.5415 per 15s). reference-to-video also bills input reference video "
-                "seconds (output + reference duration, <=30s cap); no-reference comparison uses t2v rate."
-            ).format(lp=hiapi_list_markup_pct, pp=hiapi_promo_markup_pct),
             "source_url": "https://hiapi.ai/en/models/seedance-2.6-text-to-video",
-            "promo_url": "https://hiapi.ai/en/promotions/seedance-2-6-launch",
         },
         {
             "id": "byteplus-seedance-2-6",
@@ -281,7 +246,6 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "list_15s_usd": 3.7908,
             "list_5s_display": "$1.2636 (official 5s example $1.264)",
             "list_15s_display": "$3.7908",
-            "promo": None,
             "other_tiers": (
                 "No video input list: 1080p $12.80/1M tok, 4K $5.20/1M tok (per-1M-token rate differs by resolution because "
                 "token consumption scales with pixels). With video input list: 720p $7.00, 1080p $7.70, 4K $3.20 /1M tok."
@@ -291,7 +255,6 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
                 "official 5s example $1.264/video and $0.253/s cross-check the 21,600 tok/s formula. No list discount on standard 2.6."
             ),
             "source_url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
-            "promo_url": None,
         },
         {
             "id": "replicate-seedance-2-6-flash",
@@ -309,7 +272,6 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "list_15s_usd": 1.5225,
             "list_5s_display": "$0.5075",
             "list_15s_display": "$1.5225",
-            "promo": None,
             "other_tiers": (
                 "non_video_in 1080p $0.2041/s (no 4K tier); video_in 720p $0.4234/s, 1080p $0.8506/s. "
                 "Resolution enum: 720p (default), 1080p."
@@ -319,7 +281,6 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
                 "No public discount (current_description: null)."
             ),
             "source_url": "https://replicate.com/bytedance/seedance-2.6-flash",
-            "promo_url": None,
         },
         {
             "id": "byteplus-seedance-2-6-flash",
@@ -337,33 +298,7 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "list_15s_usd": 1.5228,
             "list_5s_display": "$0.5076 (official 5s example $0.508)",
             "list_15s_display": "$1.5228",
-            "promo": {
-                "label": "Limited-time 20% off (BytePlus upstream only)",
-                "rate_display": "$3.76/1M tok (= $0.081216/s)",
-                "rate_per_s_usd": 0.081216,
-                "cost_5s_usd": 0.40608,
-                "cost_15s_usd": 1.21824,
-                "cost_5s_display": "$0.40608",
-                "cost_15s_display": "$1.21824",
-                "expires_at_utc": None,
-                "starts_at_utc": None,
-                "expiry_display": "Enterprise ends 2027-01-31 24:00 UTC+8; Individual ends 2027-01-14 24:00 UTC+8",
-                "window_text": (
-                    "UTC+8: enterprise users 2026-12-22 21:00 to 2027-01-31 24:00; individual users 2026-12-22 21:00 to "
-                    "2027-01-14 24:00. Page lists 'Original price $4.70 Limited-time 20% off' ($4.70 x 0.8 = $3.76)."
-                ),
-                "scope_note": "BytePlus ModelArk upstream promo only (not HiAPI and not HopBase).",
-            },
-            "other_tiers": (
-                "No video input list (original price): 480p $5.20, 1080p $4.20 /1M tok (20% off $4.16 and $3.36); "
-                "with video input list: 480p $3.20, 720p $2.80, 1080p $2.50 /1M tok."
-            ),
-            "notes": (
-                "Upstream official list anchor. List 720p is $4.70/1M tok (official 5s example $0.508/video, $0.102/s); "
-                "20% off brings 720p to $3.76/1M tok. Upstream promo prices are NOT available via HopBase or HiAPI."
-            ),
             "source_url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
-            "promo_url": None,
         },
         {
             "id": "hiapi-seedance-2-6-flash",
@@ -385,37 +320,7 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "list_15s_usd": round(hiapi_flash_list_rate * 15, 6),
             "list_5s_display": "$0.4535",
             "list_15s_display": "$1.3605",
-            "promo": {
-                "label": "20% off (Seedance 2.6 Flash Launch)",
-                "rate_display": "$0.07256/s",
-                "rate_per_s_usd": hiapi_flash_promo_rate,
-                "cost_5s_usd": round(hiapi_flash_promo_rate * 5, 6),
-                "cost_15s_usd": round(hiapi_flash_promo_rate * 15, 6),
-                "cost_5s_display": "$0.3628",
-                "cost_15s_display": "$1.0884",
-                "expires_at_utc": SEEDANCE_2_6_FLASH_PROMO_EXPIRES_UTC,
-                "starts_at_utc": "2026-12-24T15:37:21Z",
-                "expiry_display": "Expires 2026-12-31T15:37:21Z (2026-12-31 23:37:21 BJT / UTC+8)",
-                "window_text": (
-                    "2026-12-24T15:37:21Z to 2026-12-31T15:37:21Z (<time> tags 2026-12-24T15:37:21.000Z / "
-                    "2026-12-31T15:37:21.000Z; promo page range text 'Dec 24, 2026 - Dec 31, 2026'). "
-                    "Beijing cutoff: 2026-12-31 23:37:21 (UTC+8)."
-                ),
-                "scope_note": "Covers all 3 HiAPI Seedance 2.6 Flash routes (t2v / i2v / r2v) at 20% off; separate from the standard 2.6 promo.",
-            },
-            "other_tiers": (
-                "List 480p $0.0577/s, 1080p $0.1962/s; 20% off 480p $0.04616/s, 1080p $0.15696/s. "
-                "r2v with reference video URLs list $0.0352/$0.059/$0.117 (20% off $0.02816/$0.0472/$0.0936). "
-                "models.json pricing.from ($0.0577 t2v/i2v, $0.0352 r2v) is the starting tier, not 720p."
-            ),
-            "notes": (
-                "NEW vs 2026-12-24 baseline: all 3 Flash routes moved from coming_soon to online (native 1080p, 4–30s; "
-                "-1 auto duration at 720p only; changelog 2026-12-24T15:34:42Z). Even list $0.0907/s is 10.64% below Replicate "
-                "Flash $0.1015/s; with 20% off, $0.07256/s is 28.51% below Replicate list (5s saves $0.1447, 15s saves $0.4341); "
-                "1080p promo $0.15696/s is 23.10% below Replicate 1080p $0.2041/s."
-            ),
             "source_url": "https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video",
-            "promo_url": "https://hiapi.ai/en/promotions/seedance-2-6-flash-launch",
         },
         {
             "id": "openrouter-seedance-2-6",
@@ -433,14 +338,12 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "list_15s_usd": None,
             "list_5s_display": "N/A",
             "list_15s_display": "N/A",
-            "promo": None,
             "other_tiers": "N/A",
             "notes": (
                 "GET https://openrouter.ai/api/v1/models returned 489 models on 2026-12-25; case-insensitive search of id and name "
                 "for 'seedance' matched 0. Neither Seedance 2.6 nor 2.6 Flash is listed on OpenRouter."
             ),
             "source_url": "https://openrouter.ai/api/v1/models",
-            "promo_url": None,
         },
     ]
 
@@ -464,22 +367,11 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
         "seedance_2_6_list_range_per_s_display": "$0.2527–$0.361/s",
         "seedance_2_6_list_range_5s_display": "${:.4f} – ${:.3f}".format(s26_min_5s, s26_max_5s),
         "seedance_2_6_list_range_15s_display": "${:.4f} – ${:.3f}".format(s26_min_15s, s26_max_15s),
-        "seedance_2_6_effective_lowest_note": (
-            "For standard Seedance 2.6, even counting limited-time promos as current out-of-pocket price, the lowest 5s 720p price "
-            "is still Replicate's $1.2635 list (HiAPI promo $1.444 is higher)."
-        ),
         "seedance_2_6_flash_list_range_per_s_display": "$0.0907–$0.10152/s (720p equivalent)",
         "seedance_2_6_flash_list_range_5s_display": "${:.4f} – ${:.4f}".format(flash_min_5s, flash_max_5s),
         "seedance_2_6_flash_list_range_15s_display": "${:.4f} – ${:.4f}".format(flash_min_15s, flash_max_15s),
         "hiapi_list_markup_over_replicate_pct": hiapi_list_markup_pct,
-        "hiapi_promo_markup_over_replicate_pct": hiapi_promo_markup_pct,
         "hiapi_flash_list_diff_vs_replicate_pct": hiapi_flash_list_diff_pct,
-        "hiapi_flash_promo_diff_vs_replicate_pct": hiapi_flash_promo_diff_pct,
-        "key_takeaways": [
-            "Standard Seedance 2.6: HiAPI 20% off ($0.361/s -> $0.2888/s) is still 14.29% pricier than Replicate list ($0.2527/s); expires 2026-12-26T04:13:24Z (2026-12-26 12:13 BJT).",
-            "HiAPI Seedance 2.6 Flash is NEWLY online (was coming_soon on 12/24): 720p list $0.0907/s is already 10.64% below Replicate Flash $0.1015/s, and its separate 20% off promo ($0.07256/s) is 28.51% below Replicate until 2026-12-31T15:37:21Z (2026-12-31 23:37 BJT).",
-            "HopBase serves Seedance 2.0 / 2.5 only (0 Seedance 2.6 IDs); OpenRouter has 0 Seedance models (0 of 489); BytePlus upstream promos are not available on HopBase or HiAPI.",
-        ],
     }
 
     hopbase_alternatives = []
@@ -523,7 +415,7 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "These entries are benchmarks ONLY, not HopBase models, and are never merged into `models`."
         ),
         "basis": {
-            "scenario": "720p (1280x720, 16:9), 24 fps, no video reference input (non_video_in / t2v), USD list prices before group multipliers; promos listed separately.",
+            "scenario": "720p (1280x720), 24 fps, no video input, USD list prices.",
             "token_formula": "tokens = (input_video_seconds + output_seconds) * width * height * fps / 1024; with no input video: 1280*720*24/1024 = 21,600 tokens/s.",
             "tokens_per_second_720p": 21600,
             "tokens_5s_720p": 108000,
@@ -535,7 +427,7 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
         "summary": summary,
         "hopbase_currently_available_alternatives": hopbase_alternatives,
         "partner_cta": {
-            "url": SEEDANCE_2_6_PARTNER_URL,
+            "url": PARTNER_URL,
             "label": (
                 "Open HopBase Console (verify 2.6 group access & smoke test first)" if availability["listed_on_hopbase"]
                 else "Open HopBase Console (Seedance 2.5 / 2.0 available now — no 2.6 yet)"
@@ -551,8 +443,6 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
         "sources": [
             "https://replicate.com/bytedance/seedance-2.6",
             "https://replicate.com/bytedance/seedance-2.6-flash",
-            "https://hiapi.ai/en/promotions/seedance-2-6-launch",
-            "https://hiapi.ai/en/promotions/seedance-2-6-flash-launch",
             "https://hiapi.ai/en/models/seedance-2.6-text-to-video",
             "https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video",
             "https://hiapi.ai/docs/models.json",
@@ -560,6 +450,15 @@ def build_seedance_2_6_benchmark(raw_payload, checked_date):
             "https://openrouter.ai/api/v1/models",
         ],
     }
+
+
+# Public model pages specify duration and reference billing alongside the feed.
+VIDEO_RULES = {
+    "kling-v4-5-preview": (3, 45, "unsupported"),
+    "happywan": (2, 45, "same_rate"),
+    "MiniMax-H3-SelfHosted": (4, 15, "same_rate_ceil"),
+    "MiniMax-H3": (4, 15, "same_rate"),
+}
 
 
 def normalize_video_catalog(raw_payload, fetched_date=None):
@@ -581,6 +480,20 @@ def normalize_video_catalog(raw_payload, fetched_date=None):
             if item.get("category") != "video":
                 continue
             rates = item.get("video_tokens") or {}
+            mid = item["id"]
+            details = {}
+            if mid in VIDEO_RULES:
+                low, high, reference = VIDEO_RULES[mid]
+                details = dict(min_seconds=low, max_seconds=high, reference_video=reference,
+                               docs="https://hop-base.com/en/docs/models/" + mid)
+                # Use published model-page precision, including five decimals for Kling drafts.
+                rates = {k: round(v, 5 if mid == "kling-v4-5-preview" and k.startswith("480p") else 4)
+                         for k, v in rates.items()}
+            elif "seedance-2-5-" in mid and item.get("price_unit") == "token":
+                details = dict(min_seconds=4, max_seconds=30, docs="https://hop-base.com/en/docs/media/seedance")
+            default = pick_default_tier(rates)
+            if mid == "kling-v4-5-preview" and "1080p_audio_noref" in rates:
+                default = "1080p_audio_noref"
             price_unit = item.get("price_unit", "second")
             billing_model = (
                 "per_million_video_tokens" if price_unit == "token" else "per_second"
@@ -596,7 +509,8 @@ def normalize_video_catalog(raw_payload, fetched_date=None):
                     "deployment": item.get("deployment", "managed"),
                     "price_unit": price_unit,
                     "billing_model": billing_model,
-                    "default_tier": pick_default_tier(rates),
+                    "default_tier": default,
+                    **details,
                     "rates": {k: rates[k] for k in sorted(rates.keys())},
                     "submit_endpoint": endpoint_info["submit"],
                     "poll_endpoint": endpoint_info["poll"],
@@ -614,7 +528,9 @@ def normalize_video_catalog(raw_payload, fetched_date=None):
         "source_api": PRICING_API_URL,
         "official_pricing_page": CATALOG_PAGE_URL,
         "notes": {
-            "price_formula": "list_price × group_multiplier (calculator displays list_price at group_multiplier = 1.0; actual group discount is shown in the signed-in Model Plaza)",
+            "price_formula": "Actual charge = official list price × group multiplier",
+            "enterprise": "https://hop-base.com/#contact",
+            "precision": "Kling 4.5 Preview, HappyWan and H3 use official model-page precision. Billable video input is additional where applicable.",
             "price_verified_at": fetched_date,
             "per_second": "Exact official list price in USD per output second. List formula: duration_seconds * rate_per_second (charged = list_price × group_multiplier).",
             "per_million_video_tokens": (
@@ -629,6 +545,14 @@ def normalize_video_catalog(raw_payload, fetched_date=None):
                 + SEEDANCE_2_6_COMPETITOR_VERIFIED_AT + ". They are NOT HopBase models and are excluded from `models` and `model_count`."
             ),
         },
+        "external_benchmarks": {
+            "muse-video-2.0": {
+                "name": "Meta Muse Video 2.0", "hosted_on_hopbase": False,
+                "resolution": "720p", "min_seconds": 4, "max_seconds": 30,
+                "output_usd_per_second": 0.08, "input_usd_per_second": 0.08,
+                "checked_at": "2027-01-01", "source": "https://dev.meta.ai/models/muse-video",
+            }
+        },
         "model_count": len(models),
         "models": models,
         "seedance_2_6_market_benchmark": build_seedance_2_6_benchmark(raw_payload, fetched_date),
@@ -638,7 +562,7 @@ def normalize_video_catalog(raw_payload, fetched_date=None):
 def format_usd_rate(val, unit):
     if unit == "token":
         return "${:.3f}/1M tok".format(val).rstrip("0").rstrip(".") if val % 1 else "${:.2f}/1M tok".format(val)
-    return "${:.4f}/s".format(val)
+    return ("${:.5f}/s" if round(val, 5) == val and round(val, 4) != val else "${:.4f}/s").format(val)
 
 
 def render_static_tbody(catalog):
@@ -707,6 +631,26 @@ def group_rates_text(rates, unit, max_groups=8):
 def build_faq_items(catalog):
     base = [
         {
+            "q": "How do you pass first and last frames to Kling 4.5 Preview on HopBase, and what do 5-second clips cost at list rates?",
+            "a": "Pass both frames inside the images array with usage set to first_frame and last_frame (not top-level fields), and set resolution to 480p explicitly so it does not default to 1080p. At HopBase's January 2027 official USD list rates, one 5-second 480p draft ($0.05882/s) is about $0.29, three 5-second drafts total about $0.88, and one 5-second 1080p final cut ($0.2206/s) adds about $1.10 ($1.9853 across all four clips, native audio included).",
+        },
+        {
+            "q": "How do you avoid duplicate billing when a Kling or video API request times out?",
+            "a": "Save the top-level id returned on HTTP 202 immediately before waiting, then poll GET /v1/video/tasks/{task_id} until status reaches completed or failed. If a connection drops before an id arrives, check your task history first rather than blindly re-posting, and download finished videos within 24 hours while checking usage.cost_usd.",
+        },
+        {
+            "q": "Why does a valid HopBase API key return 404 model_not_found?",
+            "a": "Each HopBase API key only serves the model groups attached to it in the Console. Call GET https://api.hop-base.com/v1/models with your key first to inspect the exact enabled model IDs before sending inference requests.",
+        },
+        {
+            "q": "How do you enable the full 1M context window for US-region DeepSeek and GLM (-us) in Claude Code?",
+            "a": "Set ANTHROPIC_BASE_URL to https://api.hop-base.com (without /v1), keep the -us model suffix intact (such as deepseek-v4.1-flash-us or glm-5.3-us), and export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000 so Claude Code does not compact at 200K tokens. Verify prompt cache reads via usage.cache_read_input_tokens.",
+        },
+        {
+            "q": "Does HopBase provide an official MCP server for inspecting models, docs, and usage?",
+            "a": "Yes. HopBase publishes the official read-only Streamable HTTP MCP server at https://api.hop-base.com/mcp (registry ID com.hop-base/mcp, source at https://github.com/HopBase-AI/hopbase-mcp) exposing six key-scoped tools: list_models, get_model_limits, search_docs, get_balance, get_key_info, and get_usage.",
+        },
+        {
             "q": "Why is Seedance 2.5 4K cheaper per million tokens than 720p?",
             "a": (
                 "Seedance 2.5 bills per video token, not per second. A 4K clip emits far more tokens per second than 720p, "
@@ -725,7 +669,7 @@ def build_faq_items(catalog):
         {
             "q": "Does Kling 4.0 charge extra for generated audio?",
             "a": (
-                "No. In the December 2026 live catalog, kling-v4 and kling-v4-flash list identical USD per-second rates for "
+                "No. In the January 2027 catalog, kling-v4 and kling-v4-flash list identical USD per-second rates for "
                 "audio and silent tiers ($0.1471/s at 720p and $0.2206/s at 1080p for kling-v4; $0.0882/s at 720p for kling-v4-flash)."
             ),
         },
@@ -741,18 +685,10 @@ def build_faq_items(catalog):
         hopbase_a = (
             "No. On {d}, HopBase's live pricing API listed 0 Seedance 2.6 or 2.6 Flash model IDs ({fam} Seedance IDs total: "
             "Seedance 2.0, 2.5, and SR upscalers). HopBase currently sells Seedance 2.5, 2.5 Flash, and 2.0 only — do not top up "
-            "expecting to call 2.6 on HopBase. For Seedance 2.6 today, Replicate lists $0.2527/s for 720p no-video-in ($1.2635 per 5s) "
+            "expecting to call 2.6 on HopBase. In the December 25 comparison, Replicate listed $0.2527/s for 720p no-video-in ($1.2635 per 5s) "
             "and $0.1015/s for 2.6 Flash ($0.5075 per 5s)."
         ).format(d=avail["checked_at"], fam=avail["seedance_family_model_count"])
-    hiapi_a = (
-        "For standard Seedance 2.6, No: HiAPI's 20% off promo lowers 720p from $0.361/s list to $0.2888/s (5s $1.805 to $1.444, "
-        "15s $5.415 to $4.332), which is still 14.29% more expensive than Replicate's $0.2527/s list price ($1.2635 per 5s). "
-        "It expires at 2026-12-26T04:13:24Z (2026-12-26 12:13:24 Beijing time, UTC+8). However, HiAPI Seedance 2.6 Flash is now "
-        "online (it was coming_soon on 12/24) with its own separate 20% off promo: 720p drops from $0.0907/s list to $0.07256/s, "
-        "which is 28.51% cheaper than Replicate Flash's $0.1015/s list, ending 2026-12-31T15:37:21Z."
-    )
     base.append({"q": "Does HopBase have Seedance 2.6 or Seedance 2.6 Flash?", "a": hopbase_a})
-    base.append({"q": "Is HiAPI's 20% off Seedance 2.6 promo cheaper than Replicate, and when does it end?", "a": hiapi_a})
     return base
 
 
@@ -786,416 +722,48 @@ def render_faq_jsonld(catalog):
     return '  <script type="application/ld+json">\n' + json.dumps(payload, indent=2, ensure_ascii=False) + "\n  </script>"
 
 
-def render_seedance26_html(catalog):
+def render_seedance26_html(catalog, ja=False):
     bench = catalog["seedance_2_6_market_benchmark"]
     avail = bench["hopbase_availability"]
-    basis = bench["basis"]
-    cta = bench["partner_cta"]
-    e = html.escape
-
-    verified_d = bench["competitor_prices_verified_at"]
-    out = []
-    out.append('      <h2 class="section-title">')
-    out.append(
-        "        <span>Seedance 2.6 &amp; 2.6 Flash API Pricing — Verified {}</span>".format(
-            e(verified_d)
-        )
-    )
-    out.append('        <span class="badge badge-live">Replicate · HiAPI · BytePlus</span>')
-    out.append("      </h2>")
-    out.append(
-        '      <p class="control-hint" style="margin:0 0 12px;"><strong>HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison</strong>. '
-        "Competitor rows below are external offers, never HopBase model IDs.</p>"
-    )
-
-    out.append('      <div class="disclosure" style="border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);margin-bottom:14px;">')
-    out.append(
-        '        <p style="margin:0 0 6px;"><strong style="color:var(--amber);">HopBase availability (live API checked {}): {}</strong></p>'.format(
-            e(avail["checked_at"]), e(avail["note"])
-        )
-    )
-    if not avail["listed_on_hopbase"]:
-        out.append(
-            '        <p style="margin:0;">On HopBase today you can run <strong>Seedance 2.5, Seedance 2.5 Flash, and Seedance 2.0</strong> '
-            '(plus `-sr` AI upscaling); if you need <strong>Seedance 2.6 or 2.6 Flash right now</strong>, use the external providers in the '
-            'table below. Also note OpenRouter has <strong>0 Seedance models</strong> across its 489 listed models (checked {}).</p>'.format(
-                e(verified_d)
-            )
-        )
-    else:
-        out.append(
-            '        <p style="margin:0;">HopBase now returns Seedance 2.6 ID(s): <code>{}</code> — confirm your API key group includes them '
-            'and reconcile <code>usage.cost_usd</code> on a small paid test. OpenRouter had <strong>0 Seedance models</strong> on {}.</p>'.format(
-                e(", ".join(avail["model_ids"])), e(verified_d)
-            )
-        )
-    out.append("      </div>")
-
-    out.append('      <div class="disclosure" style="margin-bottom:14px;">')
-    out.append(
-        '        <p style="margin:0 0 6px;"><strong>HiAPI 20% OFF window (standard Seedance 2.6):</strong> Seedance 2.6 promo ends '
-        '<code>2026-12-26T04:13:24Z</code> (<strong>2026-12-26 12:13:24 Beijing time / UTC+8</strong>; <code>&lt;time&gt;</code> tag '
-        '<code>2026-12-26T04:13:24.000Z</code>, range text <code>Dec 19, 2026 - Dec 26, 2026</code>). Window: '
-        '<code>2026-12-19T04:13:24Z</code> → <code>2026-12-26T04:13:24Z</code>.</p>'
-    )
-    out.append(
-        '        <p style="margin:0;">HiAPI 20% off cuts its own list from <code>$0.361/s</code> to <code>$0.2888/s</code> '
-        '(5s <code>$1.805</code> → <code>$1.444</code>), but that discounted rate is <strong>still 14.29% more expensive than '
-        "Replicate's $0.2527/s list</strong> (5s $1.2635). Re-checked {}: covers standard 2.6 text/image/reference-to-video only. ".format(
-            e(verified_d)
-        )
-        + '<a href="https://hiapi.ai/en/promotions/seedance-2-6-launch" target="_blank" rel="noopener">HiAPI 2.6 promo page</a>.</p>'
-    )
-    out.append("      </div>")
-
-    out.append('      <div class="disclosure" style="border-color:rgba(52,211,153,0.45);background:rgba(52,211,153,0.08);margin-bottom:14px;">')
-    out.append(
-        '        <p style="margin:0 0 6px;"><strong style="color:var(--green,#34d399);">NEW on {}: HiAPI Seedance 2.6 Flash is now <code>online</code> (was <code>coming_soon</code> on 12/24) with its own 20% OFF promo.</strong> '
-        'All 3 Flash routes (t2v / i2v / r2v) support native 1080p and 4–30s; Flash promo ends '
-        '<code>2026-12-31T15:37:21Z</code> (<strong>2026-12-31 23:37:21 Beijing time / UTC+8</strong>; window <code>2026-12-24T15:37:21Z</code> → <code>2026-12-31T15:37:21Z</code>).</p>'.format(
-            e(verified_d)
-        )
-    )
-    out.append(
-        '        <p style="margin:0;">Unlike standard 2.6, HiAPI Flash is <strong>cheaper than Replicate</strong>: 720p list <code>$0.0907/s</code> is already '
-        '<strong>10.64% below</strong> Replicate\'s <code>$0.1015/s</code>, and 20% off brings it to <code>$0.07256/s</code> (5s <code>$0.3628</code> vs <code>$0.5075</code>, '
-        '15s <code>$1.0884</code> vs <code>$1.5225</code>) — <strong>28.51% below Replicate list</strong>. 1080p promo <code>$0.15696/s</code> is <strong>23.10% below</strong> '
-        'Replicate 1080p <code>$0.2041/s</code>. Note <code>pricing.from</code> (<code>$0.0577</code>) is the 480p starting rate, not 720p. '
-        '<a href="https://hiapi.ai/en/promotions/seedance-2-6-flash-launch" target="_blank" rel="noopener">HiAPI Flash promo terms</a>.</p>'
-    )
-    out.append("      </div>")
-
-    out.append('      <div class="table-wrap" style="margin-bottom:12px;">')
-    out.append("        <table>")
-    out.append(
-        "          <thead><tr>"
-        "<th>Provider / Series</th><th>Model ID(s)</th><th>Status</th>"
-        "<th>720p No-Video-In List Rate</th><th>5s List</th><th>15s List</th>"
-        "<th>Promo &amp; Discounted Price</th><th>Details &amp; Source</th>"
-        "</tr></thead>"
-    )
-    out.append("          <tbody>")
+    title = "外部の公開料金" if ja else "External list prices"
+    note = avail["note"] if not ja else "HopBase の Seedance 2.6 登録件数は {} 件です。".format(avail["model_count"])
+    lines = [
+        f'<h2 class="section-title" id="seedance26-heading">Seedance 2.6 / 2.6 Flash · {title} ({SEEDANCE_2_6_COMPETITOR_VERIFIED_AT})</h2>',
+        f'<p>{avail["checked_at"]} · {html.escape(note)}</p>',
+        '<p>720p · 24 fps · ' + ('参照動画なし' if ja else 'No video input') + ' · 21,600 tokens/s</p>',
+        '<div style="overflow:auto"><table><thead><tr><th>API</th><th>USD</th><th>5s</th><th>15s</th></tr></thead><tbody>',
+    ]
     for o in bench["offers"]:
-        mids = "<br>".join("<code>{}</code>".format(e(m)) for m in o["model_ids"]) or "<code>N/A</code>"
-        if o["status"] == "online":
-            status_html = '<span class="unit-pill unit-second">online</span>'
-        elif o["status"] == "coming_soon":
-            status_html = '<span class="unit-pill unit-token">coming_soon</span>'
-        else:
-            status_html = '<span class="badge">not listed</span>'
-        if o["role"] == "upstream_anchor":
-            status_html += '<div class="model-sub">Upstream official anchor (not a reseller)</div>'
-
-        if o["promo"]:
-            p = o["promo"]
-            promo_html = (
-                "<strong>{}</strong>: <code>{}</code><br>5s <code>{}</code> · 15s <code>{}</code>"
-                '<div class="model-sub">{}</div><div class="model-sub">{}</div>'
-            ).format(
-                e(p["label"]),
-                e(p["rate_display"]),
-                e(p["cost_5s_display"]),
-                e(p["cost_15s_display"]),
-                e(p["expiry_display"]),
-                e(p["scope_note"]),
-            )
-            if p.get("expires_at_utc"):
-                promo_html = promo_html.replace(
-                    e(p["expires_at_utc"]), "<code>{}</code>".format(e(p["expires_at_utc"])), 1
-                )
-        else:
-            promo_html = "None (list price)"
-
-        source_links = '<a href="{}" target="_blank" rel="noopener">Source</a>'.format(e(o["source_url"], quote=True))
-        if o.get("promo_url"):
-            source_links += ' · <a href="{}" target="_blank" rel="noopener">Promo terms</a>'.format(
-                e(o["promo_url"], quote=True)
-            )
-
-        out.append('            <tr data-benchmark-id="{}">'.format(e(o["id"], quote=True)))
-        out.append("              <td><strong>{}</strong><div class=\"model-sub\">{}</div></td>".format(e(o["provider"]), e(o["series"])))
-        out.append("              <td>{}</td>".format(mids))
-        out.append("              <td>{}</td>".format(status_html))
-        out.append("              <td><code>{}</code></td>".format(e(o["list_rate_display"])))
-        out.append("              <td><code>{}</code></td>".format(e(o["list_5s_display"])))
-        out.append("              <td><code>{}</code></td>".format(e(o["list_15s_display"])))
-        out.append("              <td class=\"rates-cell\">{}</td>".format(promo_html))
-        out.append(
-            "              <td><div class=\"model-sub\">{}</div><div class=\"model-sub\" style=\"margin-top:4px;\">{}</div>{}</td>".format(
-                e(o["other_tiers"]), e(o["notes"]), source_links
-            )
+        if o["list_5s_usd"] is None:
+            continue
+        lines.append(
+            '<tr><td><a href="{source_url}">{provider} · {series}</a><br><code>{model_ids[0]}</code></td>'
+            '<td>{list_rate_display}</td><td>{list_5s_display}</td><td>{list_15s_display}</td></tr>'.format(**o)
         )
-        out.append("            </tr>")
-    out.append("          </tbody>")
-    out.append("        </table>")
-    out.append("      </div>")
-
-    out.append('      <p class="control-hint" style="margin-bottom:14px;">')
-    out.append(
-        "        <strong>Comparable 5s / 15s basis:</strong> BytePlus official formula "
-        "<code>tokens = (input_video_s + output_s) × W × H × fps ÷ 1024</code>. With no input video at "
-        "<code>1280×720</code> and <code>24 fps</code>: <code>1280×720×24/1024 = 21,600 tokens/s</code> → "
-        "<strong>5s = 108,000 tokens</strong>, <strong>15s = 324,000 tokens</strong>. "
-        "Cross-checked: <code>108,000 × $11.70/1M = $1.2636</code> (BytePlus official 5s example $1.264) and "
-        "<code>$0.25272/s</code> (Replicate publishes $0.2527/s); Flash <code>$4.70/1M</code> → <code>$0.5076</code> "
-        "(official example $0.508). List prices exclude account-specific group multipliers. Note: Replicate's main "
-        "calculator cards above use HopBase's ~309k/15s 480p/720p benchmark for HopBase models; this external table uses "
-        "the exact 21,600 tok/s 2.6 benchmark so per-token and per-second quotes reconcile to the cent."
-    )
-    out.append("      </p>")
-
-    alts = bench["hopbase_currently_available_alternatives"]
-    if alts:
-        out.append("      <h3 style=\"margin:14px 0 8px;font-size:0.98rem;\">What HopBase <em>does</em> sell today: Seedance 2.5 / 2.0 (not 2.6)</h3>")
-        out.append('      <div class="table-wrap" style="margin-bottom:14px;">')
-        out.append("        <table>")
-        out.append(
-            "          <thead><tr><th>HopBase Model ID</th><th>720p No-Ref Official Rate</th>"
-            "<th>5s @ 108,000 tok</th><th>15s @ 324,000 tok</th><th>Calculator</th></tr></thead>"
-        )
-        out.append("          <tbody>")
-        for a in alts:
-            deep = "?models={}&tiers=720p_no_ref&sec=5&clips=100".format(a["id"])
-            out.append(
-                '            <tr><td><code>{}</code></td><td><code>{}</code> (720p_no_ref)</td>'
-                "<td><code>{}</code></td><td><code>{}</code></td>"
-                '<td><a href="{}">Load at 5s ↑</a></td></tr>'.format(
-                    e(a["id"]), e(a["rate_display"]), e(a["cost_5s_display"]), e(a["cost_15s_display"]), e(deep, quote=True)
-                )
-            )
-        out.append("          </tbody>")
-        out.append("        </table>")
-        out.append("      </div>")
-        out.append(
-            '      <p style="margin:0 0 14px;"><a class="btn btn-primary" '
-            'href="?models=dreamina-seedance-2-5-260628,dreamina-seedance-2-5-flash-261115,dreamina-seedance-2-0-260128,kling-v4'
-            '&amp;tiers=720p_no_ref,720p_no_ref,720p_no_ref,720p_silent_noref&amp;sec=5&amp;clips=100">'
-            "Compare HopBase Seedance 2.5 / 2.5 Flash / 2.0 + Kling 4.0 at 5s ↑</a></p>"
-        )
-
-    out.append('      <div class="disclosure" style="margin-bottom:0;">')
-    out.append(
-        '        <p style="margin:0 0 8px;"><a class="btn btn-primary" href="{}" target="_blank" rel="sponsored noopener">{} ↗</a></p>'.format(
-            e(cta["url"], quote=True), e(cta["label"])
-        )
-    )
-    out.append('        <p style="margin:0 0 8px;font-size:0.85rem;">On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.</p>')
-    hopbase_26_status_txt = (
-        "Seedance 2.6 IDs are now listed on HopBase (check group access first)."
-        if avail["listed_on_hopbase"]
-        else "HopBase has no Seedance 2.6 / 2.6 Flash right now (only 2.5 / 2.5 Flash / 2.0)."
-    )
-    out.append(
-        '        <p style="margin:0 0 8px;"><strong>Before you top up:</strong> {} Minimum top-up: <strong>{}</strong> — in a Dec 23, 2026 card checkout preview, '
-        "$10 credit showed a $0.67 card fee ($10.67 charged total). Amounts and other payment methods vary by account; "
-        'sign in to your console via the button above to check the live top-up page before paying.</p>'.format(
-            e(hopbase_26_status_txt), e(TOP_UP_SHORT)
-        )
-    )
-    out.append(
-        '        <p style="margin:0;"><strong>Partner disclosure:</strong> {}</p>'.format(e(cta["disclosure"]))
-    )
-    out.append("      </div>")
-    return "\n".join(out)
+    lines.append('</tbody></table></div>')
+    return "\n".join(lines)
 
 
 def render_seedance26_ja_html(catalog):
-    bench = catalog["seedance_2_6_market_benchmark"]
-    avail = bench["hopbase_availability"]
-    cta = bench["partner_cta"]
-    verified_d = bench["competitor_prices_verified_at"]
-    e = html.escape
-
-    out = []
-    out.append('  <section class="card" id="seedance26" aria-labelledby="seedance26-heading">')
-    out.append('    <h2 id="seedance26-heading">5.5 Seedance 2.6 / 2.6 Flash 料金相場（{} 実測）</h2>'.format(e(verified_d)))
-    out.append('    <div class="callout {}">'.format("info" if avail["listed_on_hopbase"] else "warn"))
-    if not avail["listed_on_hopbase"]:
-        out.append(
-            "      <p><strong>重要：HopBase で Seedance 2.6 / 2.6 Flash はまだ販売されていません（0 件）。</strong>"
-            "{} 時点の公開 pricing API では、Seedance 系は 2.0 / 2.5（および SR 超分）のみ計 {} ID、2.6 系は <strong>0 ID</strong> です。"
-            "<strong>2.6 が使えると思って HopBase にチャージしないでください。</strong>HopBase で今すぐ使えるのは Seedance 2.5 / 2.5 Flash / 2.0 です。</p>".format(
-                e(avail["checked_at"]), e(str(avail["seedance_family_model_count"]))
-            )
-        )
-    else:
-        out.append(
-            "      <p><strong>HopBase に 2.6 系 ID が追加されました：</strong>{} 時点の公開 pricing API で <code>{}</code> が確認されています。"
-            "ご利用のキーのグループに含まれるか <code>GET /v1/models</code> で確認し、少額テストで <code>usage.cost_usd</code> を照合してからご利用ください。</p>".format(
-                e(avail["checked_at"]), e(", ".join(avail["model_ids"]))
-            )
-        )
-    out.append("    </div>")
-    out.append(
-        "    <p>{} に各社公開ページ・公開 JSON を <code>curl</code> で実測した <strong>720p・動画参照なし（no video input）・公式リスト価格（USD）</strong>の比較です。"
-        "換算基準：BytePlus 公式式より <code>1280×720×24fps÷1024 = 21,600 tokens/s</code>（5 秒 = 108,000 tokens、15 秒 = 324,000 tokens）。</p>".format(
-            e(verified_d)
-        )
-    )
-    out.append('    <div class="table-scroll">')
-    out.append("      <table>")
-    out.append(
-        "        <thead><tr><th>提供元 / シリーズ</th><th>モデル ID</th><th>状態</th>"
-        "<th>720p リスト単価</th><th>5 秒リスト</th><th>15 秒リスト</th><th>割引・備考</th></tr></thead>"
-    )
-    out.append("        <tbody>")
-    for o in bench["offers"]:
-        mids = "<br>".join("<code>{}</code>".format(e(m)) for m in o["model_ids"]) or "<code>N/A</code>"
-        status_ja = {"online": "online（提供中）", "coming_soon": "coming_soon（未公開・価格なし）", "not_listed": "未掲載"}[o["status"]]
-        if o["promo"]:
-            p = o["promo"]
-            promo_ja = "<strong>{}</strong>：{}（5秒 {} / 15秒 {}）<br>{}".format(
-                e(p["label"]), e(p["rate_display"]), e(p["cost_5s_display"]), e(p["cost_15s_display"]), e(p["expiry_display"])
-            )
-        else:
-            promo_ja = "公開割引なし"
-        note_short = {
-            "replicate-seedance-2-6": "1080p なし（720p / 4K のみ）。video_in は 720p $1.0584/s。",
-            "hiapi-seedance-2-6": "リストは Replicate より +42.86% 高く、20% off 後も +14.29% 高い（12/26 12:13 BJT 終了）。",
-            "byteplus-seedance-2-6": "upstream 公式トークン建て基準値（再販ゲートウェイではない）。5 秒公式例 $1.264。",
-            "replicate-seedance-2-6-flash": "720p / 1080p（4K なし）。1080p は $0.2041/s。",
-            "byteplus-seedance-2-6-flash": "upstream のみ 20% off（HiAPI・HopBase の価格ではない）。5 秒公式例 $0.508。",
-            "hiapi-seedance-2-6-flash": "NEW: 3 ルート全て online・ネイティブ 1080p 対応。独自 20% off で 720p $0.07256/s（Replicate $0.1015/s より 28.51% 安い）。",
-            "openrouter-seedance-2-6": "全 489 モデル中 Seedance は 0 件（2.6 / 2.6 Flash とも未掲載）。",
-        }[o["id"]]
-        src = '<br><a href="{}" target="_blank" rel="noopener">出典リンク</a>'.format(e(o["source_url"], quote=True))
-        out.append(
-            "          <tr><td><strong>{}</strong><br>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td style=\"white-space:normal;\">{}{}</td></tr>".format(
-                e(o["provider_ja"]), e(o["series"]), mids, e(status_ja), e(o["list_rate_display"]),
-                e(o["list_5s_display"]), e(o["list_15s_display"]), promo_ja + "<br>" + e(note_short), src
-            )
-        )
-    out.append("        </tbody>")
-    out.append("      </table>")
-    out.append("    </div>")
-    out.append('    <div class="callout info">')
-    out.append(
-        "      <p><strong>標準 Seedance 2.6 の HiAPI 20% off 期限：</strong><code>2026-12-26T04:13:24Z</code> まで"
-        "（<strong>北京時間 2026-12-26 12:13:24 / 日本時間 12/26 13:13:24 JST</strong>）。"
-        "折後 720p は <code>$0.2888/s</code>（5 秒 $1.444）ですが、Replicate リスト <code>$0.2527/s</code>（5 秒 $1.2635）よりまだ <strong>14.29% 高い</strong>点に注意してください。</p>"
-        "<p><strong>2.6 Flash は別プロモ（NEW・提供開始済み）：</strong>720p リスト <code>$0.0907/s</code>（Replicate <code>$0.1015/s</code> より 10.64% 安い）が 20% off で <code>$0.07256/s</code>（Replicate より <strong>28.51% 安い</strong>）。"
-        "期限は <code>2026-12-31T15:37:21Z</code>（<strong>北京時間 12/31 23:37:21 / 日本時間 2027-01-01 00:37:21 JST</strong>）までです。</p>"
-    )
-    out.append("    </div>")
-    out.append("    <p>")
-    out.append(
-        '      <a class="cta-btn" href="{}" target="_blank" rel="sponsored noopener">{} ↗</a>'.format(
-            e(cta["url"], quote=True), e("HopBase コンソールを開く（2.6 ID 確認済み・グループ要確認）" if avail["listed_on_hopbase"] else "HopBase コンソールを開く（利用可能は Seedance 2.5 / 2.0、2.6 は未提供）")
-        )
-    )
-    out.append("    </p>")
-    out.append('    <p class="note">「Create account」でメールアドレスと6桁の確認コードを入力します。利用規約を読み、同意する場合はチェックを入れて「Next」を選びます。</p>')
-    out.append(
-        "    <p class=\"note\"><strong>最低チャージ額と手数料：</strong>生成料金とは別に、残高が不足する場合のカード自己入金は "
-        "<strong>{short}</strong>（10 ドル残高に対し手数料 0.67 ドルで 10.67 ドル請求、2026-12-23 カード決済プレビュー時点）と表示されました。"
-        "金額はアカウントや支払い方法により異なります。生成見積もりだけで最低入金額・手数料が不要になるわけではありません。</p>".format(short=e(TOP_UP_SHORT))
-    )
-    out.append('    <div class="disclosure">')
-    out.append(
-        "      <strong>紹介リンク・利益関係の開示：</strong>上のボタンはパートナー紹介リンク（<code>inv=d8cb8ays</code>）です。"
-        "ご利用者の料金は変わりませんが、運営者に紹介報酬が支払われる場合があります。紹介コードなしのリンクはページ下部の開示欄をご覧ください。"
-        "公式料金ページ: "
-        '<a href="https://hop-base.com/pricing" rel="noopener">https://hop-base.com/pricing</a>。'
-    )
-    out.append("    </div>")
-    out.append("  </section>")
-    return "\n".join(out)
-
-
-def build_offer_range_strings(bench):
-    s = bench["summary"]
-    return s
+    return '<section class="card" id="seedance26">\n' + render_seedance26_html(catalog, True) + '\n</section>'
 
 
 def render_seedance26_markdown(catalog, compact=False):
     bench = catalog["seedance_2_6_market_benchmark"]
     avail = bench["hopbase_availability"]
-    summary = bench["summary"]
-    cta = bench["partner_cta"]
-    lines = []
-    json_link = "https://detongz.github.io/video-api-cost-calculator/data/video-pricing.json" if compact else "data/video-pricing.json"
-
-    lines.append("## Seedance 2.6 & 2.6 Flash API Pricing — Verified Market Benchmark ({})".format(bench["competitor_prices_verified_at"]))
-    lines.append("")
-    lines.append(
-        "> **HopBase availability (re-checked via `GET https://api.hop-base.com/api/v1/models/pricing` on {d}): "
-        "0 Seedance 2.6 / 2.6 Flash model IDs.** HopBase currently sells **Seedance 2.0, 2.5, and 2.5 Flash** only "
-        "({fam} Seedance IDs including 2 SR upscalers; {tot} unique model IDs overall). **Do NOT top up on HopBase expecting "
-        "to call Seedance 2.6** — for 2.6 today use Replicate or HiAPI below. `seedance_2_6_market_benchmark` in "
-        "[`data/video-pricing.json`]({jl}) stores this benchmark separately from `models` so neither the "
-        "calculator nor the CLI ever emits a 2.6 call against HopBase.".format(
-            d=avail["checked_at"], fam=avail["seedance_family_model_count"], tot=avail["unique_model_ids_total"], jl=json_link
-        )
-    )
-    if avail["listed_on_hopbase"]:
-        lines[-1] = (
-            "> **HopBase availability update ({d}):** HopBase pricing API now returns {n} Seedance 2.6-related ID(s): "
-            "`{ids}`. Confirm group access and reconcile `usage.cost_usd` on a small paid test before relying on them."
-        ).format(d=avail["checked_at"], n=avail["model_count"], ids="`, `".join(avail["model_ids"]))
-
-    lines.append("")
-    lines.append(
-        "**Comparable basis (5s / 15s, 720p, no video reference input):** BytePlus official formula "
-        "`tokens = (input_video_s + output_s) × W × H × fps ÷ 1024` with `1280×720` at `24 fps` gives "
-        "**21,600 tokens/s** (`5s = 108,000` tokens, `15s = 324,000` tokens). Cross-checked against BytePlus official "
-        "5s examples (`$1.264` for 2.6, `$0.508` for 2.6 Flash) and Replicate published per-second prices. All figures are "
-        "official USD list prices before group multipliers; limited-time promos are shown in their own column."
-    )
-    lines.append("")
-    lines.append("| Provider / Series | Model ID(s) | Status | 720p No-Video-In List Rate | 5s List | 15s List | Promo & Discounted Price | Notes & Source |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines = [
+        "## Seedance 2.6 / 2.6 Flash external list prices ({} snapshot)".format(SEEDANCE_2_6_COMPETITOR_VERIFIED_AT),
+        "",
+        "HopBase availability update ({checked_at}) · {note}".format(**avail),
+        "",
+        "720p, 24 fps, no reference video, 21,600 tokens/s.",
+        "",
+        "| Provider | API | USD list | 5s | 15s |",
+        "| --- | --- | ---: | ---: | ---: |",
+    ]
     for o in bench["offers"]:
-        mids = "<br>".join("`" + m + "`" for m in o["model_ids"]) or "N/A"
-        status = o["status"] + (" *(upstream anchor)*" if o["role"] == "upstream_anchor" else "")
-        if o["promo"]:
-            p = o["promo"]
-            promo_cell = "**{}**: `{}` (5s `{}`, 15s `{}`) — {}".format(
-                p["label"], p["rate_display"], p["cost_5s_display"], p["cost_15s_display"], p["expiry_display"]
-            )
-        else:
-            promo_cell = "None"
-        src = "[Source]({})".format(o["source_url"])
-        if o.get("promo_url"):
-            src += " · [Promo terms]({})".format(o["promo_url"])
-        short_note = o["other_tiers"] if compact else "{} {}".format(o["other_tiers"], o["notes"])
-        lines.append(
-            "| {} ({}) | {} | {} | `{}` | {} | {} | {} | {} {} |".format(
-                o["provider"], o["series"], mids, status, o["list_rate_display"],
-                o["list_5s_display"], o["list_15s_display"], promo_cell, short_note, src
-            )
-        )
-
-    lines.append("")
-    lines.append("### HiAPI 20% Off Windows vs. Replicate (2026-12-25 Promo Check)")
-    lines.append("")
-    lines.append("- **Standard 2.6 exact expiry:** `{}` = **2026-12-26 12:13:24 Beijing time (UTC+8)** (HiAPI `<time>` tag `2026-12-26T04:13:24.000Z`; range text `Dec 19, 2026 - Dec 26, 2026`; window `2026-12-19T04:13:24Z` to `2026-12-26T04:13:24Z`).".format(SEEDANCE_2_6_PROMO_EXPIRES_UTC))
-    lines.append("- **Standard 2.6 list price:** HiAPI 720p `$0.361/s` (5s `$1.805`, 15s `$5.415`) is **+42.86%** above Replicate `non_video_in` `$0.2527/s` (5s `$1.2635`, 15s `$3.7905`).")
-    lines.append("- **Standard 2.6 20% off price:** HiAPI 720p `$0.2888/s` (5s `$1.444`, 15s `$4.332`) is **still +14.29% above Replicate list** (`+$0.1805`/5s, `+$0.5415`/15s).")
-    lines.append("- **2.6 competitor list-price range (excl. promos):** **`$0.2527–$0.361/s`**, **5s `$1.2635–$1.805`**, **15s `$3.7905–$5.415`**. Including standard promos, the lowest 5s 2.6 price is still Replicate's `$1.2635` (HiAPI standard promo `$1.444` is higher).")
-    lines.append("- **Scope & billing gotchas:** Standard 2.6 promo covers `seedance-2.6` text/image/reference-to-video only. Standard `reference-to-video` bills `output duration + total reference video duration` (capped at 30s); Replicate 2.6 has **no 1080p tier** (`720p` or `4k` only, unlike HiAPI/BytePlus).")
-    lines.append("- **NEW — 2.6 Flash on HiAPI (was `coming_soon` on 12/24, now `online`):** All 3 HiAPI Flash routes are live with native 1080p and 4–30s, under a **separate 20% off launch promo** ending **`2026-12-31T15:37:21Z`** (**2026-12-31 23:37:21 BJT**, `<time>` `2026-12-31T15:37:21.000Z`).")
-    lines.append("- **2.6 Flash price war flip:** Replicate `bytedance/seedance-2.6-flash` is **`$0.1015/s`** at 720p `non_video_in` (5s **`$0.5075`**, 15s **`$1.5225`**, no public discount; 1080p `$0.2041/s`). HiAPI Flash 720p **list `$0.0907/s`** is already **10.64% cheaper** than Replicate, and **20% off `$0.07256/s`** (5s **`$0.3628`**, 15s **`$1.0884`**) is **28.51% cheaper** (1080p promo `$0.15696/s` is **23.10% cheaper** than Replicate 1080p). Caution: `models.json` `pricing.from` (`$0.0577` t2v/i2v, `$0.0352` r2v) is the starting tier, **not 720p**.")
-    lines.append("- **OpenRouter:** **0 Seedance models** (0 of 489 on 2026-12-25).")
-
-    lines.append("")
-    lines.append("### Existing HopBase Seedance 2.5 / 2.0 Models (same 1280x720 token basis)")
-    lines.append("")
-    lines.append("Same `1280×720 @ 24fps` (`21,600 tok/s`) conversion, official USD list price (`720p_no_ref`, before group multiplier):")
-    lines.append("")
-    lines.append("| HopBase Model ID | 720p No-Ref Rate ($/1M tok) | 5s (108,000 tok) | 15s (324,000 tok) |")
-    lines.append("| --- | --- | --- | --- |")
-    for a in bench["hopbase_currently_available_alternatives"]:
-        lines.append("| `{}` | {} | {} | {} |".format(a["id"], a["rate_display"], a["cost_5s_display"], a["cost_15s_display"]))
-
-    lines.append("")
-    lines.append("- **CLI check (market benchmark, never sent to HopBase):** `python3 video_cost.py --market-seedance26` (add `--json` for machine-readable output).")
-    md_cta_note = ("IDs currently in pricing API: `" + "`, `".join(avail["model_ids"]) + "` — verify group access before use.") if avail["listed_on_hopbase"] else "use for Seedance 2.5 / 2.0 or other listed HopBase models; **2.6 is not on HopBase yet**."
-    lines.append("- **Primary campaign CTA (partner referral link, disclosed):** [{}]({}) — {}".format(cta["label"], cta["url"], md_cta_note))
-    lines.append("- On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.")
-    lines.append("- [Backup registration link without campaign tags](https://api.hop-base.com/login?tab=register&inv=d8cb8ays)")
-    lines.append("- **Top-up vs. generation cost — minimum deposit {}:** {}".format(TOP_UP_SHORT, cta["top_up_detail"]))
-    lines.append("- **Partner disclosure:** {}".format(cta["disclosure"]))
-    lines.append("- **Quickstart (Japanese):** [日本語クイックスタート](https://detongz.github.io/video-api-cost-calculator/ja/#seedance26) · **Raw JSON benchmark:** [`seedance_2_6_market_benchmark` in `video-pricing.json`](" + json_link + ")")
+        if o["list_5s_usd"] is not None:
+            lines.append("| [{provider}]({source_url}) | {series} | {list_rate_display} | {list_5s_display} | {list_15s_display} |".format(**o))
     return "\n".join(lines)
 
 
@@ -1257,6 +825,15 @@ def _sub_count(pattern, repl, text, label, flags=0):
     return new_text
 
 
+def embed_usable(content, catalog):
+    routes = {m["id"]: m for m in catalog["models"] if m["id"] in VIDEO_RULES}
+    payload = {"models": routes, "meta": catalog["external_benchmarks"]["muse-video-2.0"]}
+    script = pathlib.Path(__file__).with_name("usable.js").read_text(encoding="utf-8")
+    block = '<script type="application/json" id="usable-data">' + json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c") + '</script>'
+    block += '\n<script id="usable-script">\n' + script + '</script>'
+    return replace_marker_block(content, "<!-- USABLE:START -->", "<!-- USABLE:END -->", block)
+
+
 def update_index_html(index_path, catalog):
     content = pathlib.Path(index_path).read_text(encoding="utf-8")
 
@@ -1292,31 +869,31 @@ def update_index_html(index_path, catalog):
 
     content = _sub_count(
         r"<title>[^\n]*</title>",
-        "<title>AI Video API Cost Calculator | Seedance &amp; Kling Retakes</title>",
+        "<title>AI Video API Cost per Usable Clip | 480p Draft to 1080p Final</title>",
         content,
         "title",
     )
     content = _sub_count(
         r'<meta name="description" content="[^"]*">',
-        '<meta name="description" content="Compare {} HopBase video API prices (Kling 4.5, Seedance 2.5), Nano Banana 3 $0.0336 batch calc &amp; DeepSeek UTC+8 clock, plus Seedance 2.6 market prices.">'.format(n),
+        '<meta name="description" content="Compare 480p drafts with 1080p retakes, reference input fees and cost per usable clip. Explore {} HopBase video APIs at USD list prices.">'.format(n),
         content,
         "meta description",
     )
     content = _sub_count(
         r'<meta property="og:title" content="[^"]*">',
-        '<meta property="og:title" content="Video API Costs | How Many Retakes Fit Your Budget?">',
+        '<meta property="og:title" content="Cost per Usable Clip | 480p Drafts → 1080p Finals">',
         content,
         "og:title",
     )
     content = _sub_count(
         r'<meta property="og:description" content="[^"]*">',
-        '<meta property="og:description" content="Official USD list prices for {} HopBase video APIs (Kling 4.5, Seedance 2.5 — no Seedance 2.6 or Veo on HopBase), Nano Banana 3 batch rates from $0.0336, DeepSeek UTC+8 peak/off-peak clock, and {} Seedance 2.6 market prices.">'.format(n, SEEDANCE_2_6_COMPETITOR_VERIFIED_AT),
+        '<meta property="og:description" content="Compare 480p drafts and 1080p retakes, including video input fees. {} HopBase video APIs at USD list prices, plus external benchmarks.">'.format(n),
         content,
         "og:description",
     )
     content = _sub_count(
         r'"description": "Interactive cost calculator comparing official USD list prices[^"]*"',
-        '"description": "Interactive cost calculator comparing official USD list prices across {} HopBase AI video APIs (Kling 4.5 Preview, Seedance 2.5/2.0 — no Seedance 2.6 or Veo on HopBase, Wan 3.0, Hailuo H3), Nano Banana 3 batch calculator ($0.0336 1K / $0.0504 2K / $0.1134 4K), DeepSeek V4.1 Flash real-time UTC+8 peak/off-peak clock, plus a static Seedance 2.6 market benchmark section."'.format(n),
+        '"description": "Interactive cost calculator comparing official USD list prices across {} HopBase video APIs. Estimate cost per usable clip, reference video charges and savings from 480p drafts before 1080p finals."'.format(n),
         content,
         "WebApplication JSON-LD description",
     )
@@ -1327,7 +904,7 @@ def update_index_html(index_path, catalog):
     content = _sub_count(r'<a href="#catalog">\d+-Model Catalog</a>', '<a href="#catalog">{}-Model Catalog</a>'.format(n), content, "nav catalog count")
     content = _sub_count(
         r'(<a class="btn-cta-sm" )href="[^"]*"([^>]*>)[^<]*</a>',
-        r'\1href="{}"\2{}</a>'.format(SEEDANCE_2_6_PARTNER_URL, "Try HopBase · referral link ↗"),
+        r'\1href="{}"\2{}</a>'.format(PARTNER_URL, "Try HopBase · referral link ↗"),
         content,
         "nav CTA",
     )
@@ -1378,6 +955,7 @@ def update_index_html(index_path, catalog):
             "hero availability note refresh",
         )
 
+    content = embed_usable(content, catalog)
     pathlib.Path(index_path).write_text(content, encoding="utf-8")
 
 
@@ -1453,8 +1031,8 @@ def update_markdown_docs(repo_root, catalog):
     l = _sub_count(r"Per-second models \(\d+ models:", "Per-second models ({} models:".format(per_sec), l, "llms per-sec count")
     l = _sub_count(r"Video-token models \(\d+ models:", "Video-token models ({} models:".format(per_tok), l, "llms token count")
     l = _sub_count(
-        r"## December 2026 (?:Key|HopBase) Official USD List Rates \(Verified \d{4}-\d{2}-\d{2}\)",
-        "## December 2026 HopBase Official USD List Rates (Verified {})".format(fetched),
+        r"## (?:December 2026 )?(?:Key|HopBase) Official USD List Rates \(Verified \d{4}-\d{2}-\d{2}\)",
+        "## HopBase Official USD List Rates (Verified {})".format(fetched),
         l,
         "llms rates heading",
     )
@@ -1472,9 +1050,8 @@ def render_llms_disclosure(catalog):
     return "\n".join([
         "## Disclosure",
         "",
-        "Prices in `models` are strictly unmodified official USD list prices from `https://api.hop-base.com/api/v1/models/pricing` (charged cost follows list_price × group_multiplier). Seedance 2.6 / 2.6 Flash competitor prices under `seedance_2_6_market_benchmark` are public list/promo prices from Replicate, HiAPI, and BytePlus docs verified on " + SEEDANCE_2_6_COMPETITOR_VERIFIED_AT + "; they are NOT HopBase models.",
-        "Partner referral signup link for the Seedance 2.6 comparison campaign (disclosed): " + SEEDANCE_2_6_PARTNER_URL + " (use for HopBase-listed models such as Seedance 2.5 / 2.0 — HopBase has no 2.6 yet; the maintainer may earn a referral commission at no extra cost to you).",
-        "Other disclosed partner links (HopBase has no Seedance 2.6 and no Veo — link is for Seedance 2.5 / 2.0 / Kling and other listed models): standard tool link (https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt); clean link without referral code: https://api.hop-base.com/login; clean official site: https://hop-base.com/ and https://hop-base.com/pricing.",
+        "HopBase USD list prices come from the public pricing API and model docs. External benchmarks are separate.",
+        "HopBase partner link (the maintainer may earn a commission at no extra cost to you) " + PARTNER_URL,
         "Top-up vs. generation cost (minimum deposit " + TOP_UP_SHORT + "): " + TOP_UP_DETAIL,
     ])
 
@@ -1482,6 +1059,7 @@ def render_llms_disclosure(catalog):
 def update_ja_html(ja_path, catalog):
     content = pathlib.Path(ja_path).read_text(encoding="utf-8")
     content = replace_marker_block(content, "<!-- SEEDANCE26_JA:START -->", "<!-- SEEDANCE26_JA:END -->", render_seedance26_ja_html(catalog))
+    content = embed_usable(content, catalog)
     pathlib.Path(ja_path).write_text(content, encoding="utf-8")
 
 

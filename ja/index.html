@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>HopBase 日本語クイックスタート｜Claude Code・OpenAI互換・動画APIと /v1 の落とし穴</title>
-  <meta name="description" content="HopBase を Claude Code・OpenAI互換SDK・動画生成APIから curl で最短で使う日本語クイックスタート。/v1 の付け外し、2026-12-22 検証の公開料金、401/404 の切り分けを1ページにまとめたモバイル対応ガイド。">
+  <meta name="description" content="HopBase を Claude Code・OpenAI互換SDK・動画生成APIから curl で最短で使う日本語クイックスタート。/v1 の付け外し、2027-01-01 更新の動画料金、401/404 の切り分けを1ページにまとめたモバイル対応ガイド。">
   <meta property="og:title" content="HopBase 日本語クイックスタート｜/v1 の落とし穴とライブ料金">
-  <meta property="og:description" content="Claude Code・OpenAI互換・動画生成 API のコピペ用コマンドと /v1 の正しい付け方、公開料金を2026-12-22の実データで整理。">
+  <meta property="og:description" content="Claude Code・OpenAI互換・動画生成 API のコピペ用コマンドと /v1 の正しい付け方、動画の公開料金を2027-01-01の実データで整理。">
   <meta property="og:locale" content="ja_JP">
   <link rel="canonical" href="https://detongz.github.io/video-api-cost-calculator/ja/">
   <style>
@@ -255,6 +255,31 @@
       pre { font-size: 14px; }
       .cta-btn { width: auto; }
     }
+
+    #usable-clip { scroll-margin-top:90px; --uc-green:#34d399; --uc-bg:#0e192d; --uc-line:#34445f; }
+    html[lang=ja] #usable-clip { --uc-green:#047857; --uc-bg:#f8fafc; --uc-line:#cbd5e1; }
+    #usable-clip h2 { font-size:clamp(1.25rem,3vw,1.7rem); margin:0; line-height:1.25; }
+    #usable-clip h3 { margin:16px 0 4px; font-size:1rem; }
+    #usable-clip p { margin:6px 0 12px; font-size:.91rem; line-height:1.5; }
+    #usable-clip .uc-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    #usable-clip .uc-main { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #usable-clip label { display:flex; flex-direction:column; justify-content:flex-end; font-size:.86rem; font-weight:600; gap:5px; }
+    #usable-clip :is(input,select) { border:1px solid var(--uc-line); border-radius:8px; background:var(--uc-bg); color:inherit; font:inherit; font-size:16px; padding:8px; min-width:0; width:100%; min-height:44px; }
+    #usable-clip :is(input,select):focus { outline:2px solid var(--accent); }
+    #usable-clip .uc-config { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 12px; }
+    #usable-clip .uc-config label { flex:1 1 190px; }
+    #usable-clip #uc-rates { flex:3 1 320px; color:var(--text-muted,var(--muted)); margin:0; }
+    #usable-clip .uc-item { padding:14px; background:var(--uc-bg); border:1px solid var(--uc-line); border-radius:10px; overflow-wrap:anywhere; font-size:.9rem; }
+    #usable-clip .uc-item:nth-child(2) { border-color:var(--uc-green); }
+    #usable-clip output { display:block; margin:4px 0; font-size:clamp(1.25rem,2.5vw,1.8rem); font-weight:700; font-variant-numeric:tabular-nums; }
+    #usable-clip .uc-item small { color:var(--text-muted,var(--muted)); }
+    #usable-clip #uc-save { color:var(--uc-green); font-size:1.1rem; margin:14px 0; font-weight:700; }
+    #usable-clip #uc-error:not(:empty) { font-weight:700; padding:.75rem; background:var(--accent-soft); }
+    #usable-clip .uc-notes { border-top:1px solid var(--uc-line); padding-top:12px; margin:16px 0 0; }
+    @media(max-width:740px) {
+      #usable-clip .uc-grid { grid-template-columns:1fr; gap:8px; }
+      #usable-clip .uc-main { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -263,8 +288,8 @@
   <div class="wrap">
     <span class="eyebrow">日本語クイックスタート · モバイル対応</span>
     <h1>HopBase を 5 分でつなぐ<br>Claude Code・OpenAI互換・動画 API</h1>
-    <p class="lead">最初につまずく「<code style="background:rgba(255,255,255,0.15);color:#fff">/v1</code> を付けるか外すか」、設定ファイルの優先順位、2026-12-22 取得の公開料金を1ページにまとめました。</p>
-    <p class="meta">検証日: 2026-12-22（JST） · 料金出典: 公開料金 JSON API（認証不要） · 仕様出典: 公式ドキュメント / OpenAPI 3.1</p>
+    <p class="lead">最初につまずく「<code style="background:rgba(255,255,255,0.15);color:#fff">/v1</code> を付けるか外すか」、設定ファイルの優先順位、2027-01-01 更新の動画料金を1ページにまとめました。</p>
+    <p class="meta">動画料金 2027-01-01 更新 · 接続手順 2026-12-22 検証 · 料金出典: 公開料金 JSON API（認証不要） · 仕様出典: 公式ドキュメント / OpenAPI 3.1</p>
   </div>
 </header>
 
@@ -274,6 +299,7 @@
     <a href="#claude-code">Claude Code</a>
     <a href="#openai">OpenAI 互換</a>
     <a href="#video">動画 API</a>
+    <a href="#usable-clip">採用1本のコスト</a>
     <a href="#pricing">ライブ料金</a>
     <a href="#seedance26">2.6 料金比較</a>
     <a href="#troubleshoot">401/404 対処</a>
@@ -443,9 +469,118 @@ done</code></pre>
     </ul>
   </section>
 
+
+    <section id="usable-clip" class="card" aria-labelledby="uc-heading">
+      <h2 id="uc-heading">採用動画1本のコスト比較 · 480p 下書き → 1080p 本番</h2>
+      <p>納品する動画1本に必要な下書きと本番の全生成回数を入力します。採用しなかった有料分も含め、毎回送る参照動画は秒単位で指定してください。</p>
+      <div id="uc-inputs">
+        <div class="uc-config">
+          <label>HopBase モデル
+            <select id="uc-route">
+              <option value="kling-v4-5-preview">Kling 4.5 Preview</option>
+              <option value="happywan">HappyWan</option>
+              <option value="MiniMax-H3-SelfHosted">MiniMax H3 SelfHosted</option>
+            </select>
+          </label>
+          <p id="uc-rates">Kling · 3–45s · 480p $0.05882/s · 1080p $0.2206/s</p>
+        </div>
+        <div class="uc-grid uc-main">
+          <label>動画の長さ（秒）<input id="uc-seconds" type="number" min="3" max="45" step="1" value="5" required></label>
+          <label>参照動画（秒）<input id="uc-reference" type="number" min="0" max="30" step="1" value="0"></label>
+          <label>下書き回数<input id="uc-drafts" type="number" min="0" max="9999" step="1" value="3" required></label>
+          <label>本番の生成回数<input id="uc-finals" type="number" min="1" max="9999" step="1" value="1" required></label>
+        </div>
+        <h3>1秒 $0.01 の場合、採用1本にいくらかかる？</h3>
+        <p>外部の比較例です。HopBase では提供していません。単価と再生成回数は仮の値です。実際の条件に変更してください。</p>
+        <div class="uc-grid">
+          <label>低価格プラン（$/秒）<input id="uc-rate" type="number" min="0.000001" max="999" step="0.000001" value="0.01" required></label>
+          <label>低価格プランの再生成回数<input id="uc-retakes" type="number" min="0" max="9999" step="1" value="9" required></label>
+          <label>参照入力（$/秒、省略可）<input id="uc-input-rate" type="number" min="0" max="999" step="0.000001" value="0"></label>
+        </div>
+      </div>
+      <p id="uc-error" role="alert"></p>
+      <div id="uc-results" aria-live="polite" hidden>
+        <p id="uc-save"></p>
+        <div class="uc-grid">
+          <div class="uc-item">全て1080p<output id="uc-blind"></output><small id="uc-blind-detail"></small></div>
+          <div class="uc-item">HopBase の2段階生成<output id="uc-routed"></output><small id="uc-route-detail"></small></div>
+          <div class="uc-item">外部の低価格プラン<output id="uc-economy"></output><small id="uc-econ-detail"></small></div>
+        </div>
+        <h3>下書き・本番と同じ回数で別の解像度を比較</h3>
+        <p><a href="https://dev.meta.ai/models/muse-video">Meta Muse Video 2.0</a> · 外部比較（HopBase 未提供） · 720p · $0.08/s 出力 ＋ 参照入力 $0.08/s<br><strong id="uc-meta"></strong></p>
+        <p><a href="https://hop-base.com/en/docs/models/MiniMax-H3">MiniMax-H3</a> · 出力と参照入力は同額 · 768p $0.08/s · 2K $0.13/s<br><strong id="uc-h3"></strong></p>
+      </div>
+      <noscript><p>5s × Kling · 4 × 1080p = $4.412 · 3 × 480p + 1 × 1080p = $1.9853</p></noscript>
+      <p class="uc-notes">USD 公開料金 · 2027-01-01 · <a href="https://hop-base.com/en/docs/models/kling-v4-5-preview">Kling 4.5</a> · <a href="https://hop-base.com/en/docs/models/happywan">HappyWan</a> · <a href="https://hop-base.com/en/docs/models/MiniMax-H3-SelfHosted">H3 SelfHosted</a><br>
+        実際の請求額 = 公式リスト価格 × グループ倍率 · <a href="https://hop-base.com/#contact">法人のお問い合わせ</a>
+      </p>
+    </section>
+    <!-- USABLE:START -->
+<script type="application/json" id="usable-data">{"models": {"kling-v4-5-preview": {"id": "kling-v4-5-preview", "name": "Kling 4.5 Preview", "platform": "kling", "family": "Kuaishou Kling", "vendor": "kling", "series": "kling-4", "deployment": "managed", "price_unit": "second", "billing_model": "per_second", "default_tier": "1080p_audio_noref", "min_seconds": 3, "max_seconds": 45, "reference_video": "unsupported", "docs": "https://hop-base.com/en/docs/models/kling-v4-5-preview", "rates": {"1080p_audio_noref": 0.2206, "1080p_silent_noref": 0.2206, "480p_audio_noref": 0.05882, "480p_silent_noref": 0.05882}, "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate", "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"}, "happywan": {"id": "happywan", "name": "HappyWan Omni Reference Video", "platform": "bailian", "family": "Alibaba Wan / HappyHorse", "vendor": "alibaba", "series": "happywan", "deployment": "managed", "price_unit": "second", "billing_model": "per_second", "default_tier": "720p", "min_seconds": 2, "max_seconds": 45, "reference_video": "same_rate", "docs": "https://hop-base.com/en/docs/models/happywan", "rates": {"1080p": 0.1765, "480p": 0.0441, "720p": 0.0882}, "submit_endpoint": "POST https://api.hop-base.com/api/v1/services/aigc/video-generation/video-synthesis", "poll_endpoint": "GET https://api.hop-base.com/api/v1/tasks/{task_id}"}, "MiniMax-H3": {"id": "MiniMax-H3", "name": "MiniMax Hailuo H3", "platform": "minimax", "family": "MiniMax Hailuo", "vendor": "minimax", "series": "minimax-hailuo", "deployment": "managed", "price_unit": "second", "billing_model": "per_second", "default_tier": "768p", "min_seconds": 4, "max_seconds": 15, "reference_video": "same_rate", "docs": "https://hop-base.com/en/docs/models/MiniMax-H3", "rates": {"2k": 0.13, "768p": 0.08}, "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate", "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"}, "MiniMax-H3-SelfHosted": {"id": "MiniMax-H3-SelfHosted", "name": "MiniMax Hailuo H3 Self-hosted", "platform": "minimax", "family": "MiniMax Hailuo", "vendor": "minimax", "series": "minimax-hailuo", "deployment": "self_hosted", "price_unit": "second", "billing_model": "per_second", "default_tier": "768p", "min_seconds": 4, "max_seconds": 15, "reference_video": "same_rate_ceil", "docs": "https://hop-base.com/en/docs/models/MiniMax-H3-SelfHosted", "rates": {"1080p": 0.0735, "2k": 0.0919, "480p": 0.0437, "4k": 0.1103, "768p": 0.0551}, "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate", "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"}}, "meta": {"name": "Meta Muse Video 2.0", "hosted_on_hopbase": false, "resolution": "720p", "min_seconds": 4, "max_seconds": 30, "output_usd_per_second": 0.08, "input_usd_per_second": 0.08, "checked_at": "2027-01-01", "source": "https://dev.meta.ai/models/muse-video"}}</script>
+<script id="usable-script">
+// Inlined into both pages by sync_pricing.py. All prices are USD list estimates.
+(function () {
+  "use strict";
+  const el = id => document.getElementById("uc-" + id);
+  const {models, meta} = JSON.parse(document.getElementById("usable-data").textContent);
+  const ja = document.documentElement.lang === "ja";
+  const tr = (en, jp) => ja ? jp : en;
+  const usd = v => "$" + v.toFixed(6).replace(/(\.\d\d\d*?)0+$/, "$1");
+
+  function render() {
+    const model = models[el("route").value];
+    const rate = resolution => model.rates[resolution] ?? model.rates[resolution + "_audio_noref"];
+    const low = rate("480p"), high = rate("1080p");
+    const accepts = model.reference_video !== "unsupported";
+    const range = model.min_seconds + "–" + model.max_seconds + "s";
+    el("seconds").min = model.min_seconds;
+    el("seconds").max = model.max_seconds;
+    el("rates").textContent = range + " · 480p " + usd(low) + "/s · 1080p " + usd(high) + "/s · " +
+      (accepts ? tr("Reference billed at each tier’s rate.", "参照も各解像度の秒単価で課金。")
+               : tr("Kling cannot take reference video. Kling totals cover output only.", "Kling は参照動画非対応のため出力分のみ。"));
+    const invalid = Array.from(el("inputs").querySelectorAll("input")).find(field => !field.validity.valid);
+    el("results").hidden = !!invalid;
+    el("error").textContent = invalid ? invalid.labels[0].textContent.trim() + " · " +
+      invalid.min + "–" + invalid.max + tr(" in steps of ", "、刻み幅 ") + invalid.step : "";
+    if (invalid) return;
+
+    const read = id => Number(el(id).value);
+    const s = read("seconds"), ref = read("reference");
+    const drafts = read("drafts"), finals = read("finals"), takes = drafts + finals;
+    const econTakes = read("retakes") + finals, outRate = read("rate"), inRate = read("input-rate");
+    const billed = s + (accepts ? ref : 0);
+    const blind = takes * billed * high;
+    const routed = billed * (drafts * low + finals * high);
+    const saved = drafts * billed * (high - low);
+    const economy = econTakes * (s * outRate + ref * inRate);
+    el("blind").textContent = usd(blind);
+    el("blind-detail").textContent = takes + " × " + billed + "s × " + usd(high);
+    el("routed").textContent = usd(routed);
+    el("route-detail").textContent = drafts + " × " + billed + "s × " + usd(low) + " + " +
+      finals + " × " + billed + "s × " + usd(high);
+    el("economy").textContent = usd(economy);
+    el("econ-detail").textContent = econTakes + " × (" + s + "s × " + usd(outRate) + " + " +
+      ref + "s × " + usd(inRate) + ")";
+    el("save").textContent = tr("Two-stage savings vs all 1080p", "全て1080pの場合と比べた節約額") +
+      " · " + usd(saved) + " (" + (100 * saved / blind).toFixed(2) + "%)";
+    const compare = (m, cost) => m.min_seconds <= s && s <= m.max_seconds ?
+      takes + " × " + usd(cost) + " = " + usd(takes * cost) :
+      tr("Requires ", "対応時間 ") + m.min_seconds + "–" + m.max_seconds + "s";
+    const h3 = models["MiniMax-H3"];
+    el("meta").textContent = compare(meta, s * meta.output_usd_per_second + ref * meta.input_usd_per_second);
+    el("h3").textContent = ["768p", "2k"].map(tier =>
+      tier + " · " + compare(h3, (s + ref) * h3.rates[tier])).join("  /  ");
+  }
+  el("inputs").addEventListener("input", render);
+  el("inputs").addEventListener("change", render);
+  render();
+})();
+</script>
+<!-- USABLE:END -->
+
   <section class="card" id="pricing">
-    <h2>5. 公開ライブ料金（2026-12-22 に公開料金 API から取得）</h2>
-    <p>下表は <code>GET https://api.hop-base.com/api/v1/models/pricing</code> から 2026-12-22 に取得した値です。実際の請求額は<strong>公式 USD リスト価格 × キーのグループ倍率</strong>になるため、ご自身の正確な単価はログイン後の Model Plaza / Usage 画面で確認してください。公開カタログの全件リストには 189 エントリ（176 ユニーク ID）がありました。</p>
+    <h2>5. 公開料金（動画は 2027-01-01 更新）</h2>
+    <p>チャット料金は <code>GET https://api.hop-base.com/api/v1/models/pricing</code> から 2026-12-22 に取得した値です。実際の請求額は<strong>公式 USD リスト価格 × キーのグループ倍率</strong>になるため、ご自身の正確な単価はログイン後の Model Plaza / Usage 画面で確認してください。公開カタログの全件リストには 189 エントリ（176 ユニーク ID）がありました。</p>
 
     <h3>チャットモデル（<code>price_unit: "token"</code>、USD / 100 万トークンあたり）</h3>
     <div class="table-scroll">
@@ -467,11 +602,11 @@ done</code></pre>
     </div>
     <p class="note">注：<code>deepseek-v4.1-flash-1214</code> は公開 JSON 上の float が <code>0.294117647… / 0.0058823529… / 1.176470588…</code>（CNY リスト ¥2 / ¥0.04 / ¥8 ÷ fx 6.8、上表は4桁丸め表示）。公開アナウンスでは DeepSeek Official グループで平日 09:00–12:00・14:00–18:00（北京時間）以外がオフピーク半額との案内があります（適用はキーのグループによる）。<code>gpt-6.2-sol</code> には <code>long_context</code>（272,000 トークン超で input/cached が2倍・output が1.5倍）の設定があります。</p>
 
-    <h3>動画モデル（価格は <code>input</code> / <code>output</code> ではなく <code>video_tokens</code> に入っている）</h3>
+    <h3>動画モデル（2027-01-01 確認、価格は <code>input</code> / <code>output</code> ではなく <code>video_tokens</code> に入っている）</h3>
     <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>モデル ID</th><th>課金単位（<code>price_unit</code>）</th><th>公開リスト価格（USD）</th></tr>
+          <tr><th>モデル ID</th><th>課金単位・対応秒数</th><th>公開リスト価格（USD）</th></tr>
         </thead>
         <tbody>
           <tr><td><code>dreamina-seedance-2-5-260628</code></td><td><code>token</code>（100万ビデオトークン）</td><td>720p: $10.70（参照なし）/ $6.40（参照あり）<br>1080p: $11.70 / $7.00</td></tr>
@@ -479,46 +614,30 @@ done</code></pre>
           <tr><td><code>kling-v4</code></td><td><code>second</code>（出力秒）</td><td>720p: $0.1471、1080p: $0.2206（<code>audio</code> 有無で同額）</td></tr>
           <tr><td><code>kling-v3</code></td><td><code>second</code>（出力秒）</td><td>720p 無音/音声: $0.0882 / $0.1324</td></tr>
           <tr><td><code>wan3.0-video</code></td><td><code>second</code>（出力秒）</td><td>480P: $0.0441、720P: $0.0882、1080P: $0.1765</td></tr>
+          <tr><td><code>kling-v4-5-preview</code></td><td>3–45秒（秒課金）</td><td>480p $0.05882 / 1080p $0.2206（既定）</td></tr>
+          <tr><td><code>happywan</code></td><td>2–45秒（秒課金）</td><td>480p $0.0441 / 720p $0.0882 / 1080p $0.1765</td></tr>
+          <tr><td><code>MiniMax-H3-SelfHosted</code></td><td>4–15秒（秒課金）</td><td>480p $0.0437 / 1080p $0.0735</td></tr>
           <tr><td><code>MiniMax-H3</code></td><td><code>second</code>（出力秒）</td><td>768P: $0.08、2K: $0.13</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">注：動画モデルは公開 JSON の <code>input</code> / <code>output</code> が <code>0</code> になっており、金額は <code>video_tokens</code> 内に格納されています。上表は小数第4位まで丸めた値（元の生の値は公開 JSON を参照）です。Seedance 海外 2.5 の 1080p / 4K はグループが対応している場合のみ有効です。</p>
+    <p class="note">注：動画モデルは公開 JSON の <code>input</code> / <code>output</code> が <code>0</code> になっており、金額は <code>video_tokens</code> 内に格納されています。上表は公式モデルページの表示精度に合わせた値（元の生の値は公開 JSON を参照）です。Seedance 海外 2.5 の 1080p / 4K はグループが対応している場合のみ有効です。</p>
   </section>
 
   <!-- SEEDANCE26_JA:START -->
-  <section class="card" id="seedance26" aria-labelledby="seedance26-heading">
-    <h2 id="seedance26-heading">5.5 Seedance 2.6 / 2.6 Flash 料金相場（2026-12-25 実測）</h2>
-    <div class="callout warn">
-      <p><strong>重要：HopBase で Seedance 2.6 / 2.6 Flash はまだ販売されていません（0 件）。</strong>2026-12-25 時点の公開 pricing API では、Seedance 系は 2.0 / 2.5（および SR 超分）のみ計 12 ID、2.6 系は <strong>0 ID</strong> です。<strong>2.6 が使えると思って HopBase にチャージしないでください。</strong>HopBase で今すぐ使えるのは Seedance 2.5 / 2.5 Flash / 2.0 です。</p>
-    </div>
-    <p>2026-12-25 に各社公開ページ・公開 JSON を <code>curl</code> で実測した <strong>720p・動画参照なし（no video input）・公式リスト価格（USD）</strong>の比較です。換算基準：BytePlus 公式式より <code>1280×720×24fps÷1024 = 21,600 tokens/s</code>（5 秒 = 108,000 tokens、15 秒 = 324,000 tokens）。</p>
-    <div class="table-scroll">
-      <table>
-        <thead><tr><th>提供元 / シリーズ</th><th>モデル ID</th><th>状態</th><th>720p リスト単価</th><th>5 秒リスト</th><th>15 秒リスト</th><th>割引・備考</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Replicate</strong><br>Seedance 2.6</td><td><code>bytedance/seedance-2.6</code></td><td>online（提供中）</td><td>$0.2527/s</td><td>$1.2635</td><td>$3.7905</td><td style="white-space:normal;">公開割引なし<br>1080p なし（720p / 4K のみ）。video_in は 720p $1.0584/s。<br><a href="https://replicate.com/bytedance/seedance-2.6" target="_blank" rel="noopener">出典リンク</a></td></tr>
-          <tr><td><strong>HiAPI</strong><br>Seedance 2.6</td><td><code>seedance-2.6/text-to-video</code><br><code>seedance-2.6/image-to-video</code><br><code>seedance-2.6/reference-to-video</code></td><td>online（提供中）</td><td>$0.361/s</td><td>$1.805</td><td>$5.415</td><td style="white-space:normal;"><strong>20% off (Seedance 2.6 New Model Launch)</strong>：$0.2888/s（5秒 $1.444 / 15秒 $4.332）<br>Expires 2026-12-26T04:13:24Z (2026-12-26 12:13:24 BJT / UTC+8)<br>リストは Replicate より +42.86% 高く、20% off 後も +14.29% 高い（12/26 12:13 BJT 終了）。<br><a href="https://hiapi.ai/en/models/seedance-2.6-text-to-video" target="_blank" rel="noopener">出典リンク</a></td></tr>
-          <tr><td><strong>BytePlus 公式 upstream（基準アンカー）</strong><br>Seedance 2.6</td><td><code>dreamina-seedance-2-6-261215</code></td><td>online（提供中）</td><td>$11.70/1M tok (= $0.25272/s @ 21,600 tok/s)</td><td>$1.2636 (official 5s example $1.264)</td><td>$3.7908</td><td style="white-space:normal;">公開割引なし<br>upstream 公式トークン建て基準値（再販ゲートウェイではない）。5 秒公式例 $1.264。<br><a href="https://docs.byteplus.com/en/docs/modelark/model-pricing" target="_blank" rel="noopener">出典リンク</a></td></tr>
-          <tr><td><strong>Replicate</strong><br>Seedance 2.6 Flash</td><td><code>bytedance/seedance-2.6-flash</code></td><td>online（提供中）</td><td>$0.1015/s</td><td>$0.5075</td><td>$1.5225</td><td style="white-space:normal;">公開割引なし<br>720p / 1080p（4K なし）。1080p は $0.2041/s。<br><a href="https://replicate.com/bytedance/seedance-2.6-flash" target="_blank" rel="noopener">出典リンク</a></td></tr>
-          <tr><td><strong>BytePlus 公式 upstream（基準アンカー）</strong><br>Seedance 2.6 Flash</td><td><code>dreamina-seedance-2-6-flash-261215</code></td><td>online（提供中）</td><td>$4.70/1M tok (= $0.10152/s @ 21,600 tok/s)</td><td>$0.5076 (official 5s example $0.508)</td><td>$1.5228</td><td style="white-space:normal;"><strong>Limited-time 20% off (BytePlus upstream only)</strong>：$3.76/1M tok (= $0.081216/s)（5秒 $0.40608 / 15秒 $1.21824）<br>Enterprise ends 2027-01-31 24:00 UTC+8; Individual ends 2027-01-14 24:00 UTC+8<br>upstream のみ 20% off（HiAPI・HopBase の価格ではない）。5 秒公式例 $0.508。<br><a href="https://docs.byteplus.com/en/docs/modelark/model-pricing" target="_blank" rel="noopener">出典リンク</a></td></tr>
-          <tr><td><strong>HiAPI</strong><br>Seedance 2.6 Flash</td><td><code>seedance-2.6-flash/text-to-video</code><br><code>seedance-2.6-flash/image-to-video</code><br><code>seedance-2.6-flash/reference-to-video</code></td><td>online（提供中）</td><td>$0.0907/s</td><td>$0.4535</td><td>$1.3605</td><td style="white-space:normal;"><strong>20% off (Seedance 2.6 Flash Launch)</strong>：$0.07256/s（5秒 $0.3628 / 15秒 $1.0884）<br>Expires 2026-12-31T15:37:21Z (2026-12-31 23:37:21 BJT / UTC+8)<br>NEW: 3 ルート全て online・ネイティブ 1080p 対応。独自 20% off で 720p $0.07256/s（Replicate $0.1015/s より 28.51% 安い）。<br><a href="https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video" target="_blank" rel="noopener">出典リンク</a></td></tr>
-          <tr><td><strong>OpenRouter</strong><br>Seedance 2.6 &amp; 2.6 Flash</td><td><code>N/A</code></td><td>未掲載</td><td>N/A (0 Seedance models)</td><td>N/A</td><td>N/A</td><td style="white-space:normal;">公開割引なし<br>全 489 モデル中 Seedance は 0 件（2.6 / 2.6 Flash とも未掲載）。<br><a href="https://openrouter.ai/api/v1/models" target="_blank" rel="noopener">出典リンク</a></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="callout info">
-      <p><strong>標準 Seedance 2.6 の HiAPI 20% off 期限：</strong><code>2026-12-26T04:13:24Z</code> まで（<strong>北京時間 2026-12-26 12:13:24 / 日本時間 12/26 13:13:24 JST</strong>）。折後 720p は <code>$0.2888/s</code>（5 秒 $1.444）ですが、Replicate リスト <code>$0.2527/s</code>（5 秒 $1.2635）よりまだ <strong>14.29% 高い</strong>点に注意してください。</p><p><strong>2.6 Flash は別プロモ（NEW・提供開始済み）：</strong>720p リスト <code>$0.0907/s</code>（Replicate <code>$0.1015/s</code> より 10.64% 安い）が 20% off で <code>$0.07256/s</code>（Replicate より <strong>28.51% 安い</strong>）。期限は <code>2026-12-31T15:37:21Z</code>（<strong>北京時間 12/31 23:37:21 / 日本時間 2027-01-01 00:37:21 JST</strong>）までです。</p>
-    </div>
-    <p>
-      <a class="cta-btn" href="https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays&amp;utm_source=github&amp;utm_medium=tool&amp;utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">HopBase コンソールを開く（利用可能は Seedance 2.5 / 2.0、2.6 は未提供） ↗</a>
-    </p>
-    <p class="note">「Create account」でメールアドレスと6桁の確認コードを入力します。利用規約を読み、同意する場合はチェックを入れて「Next」を選びます。</p>
-    <p class="note"><strong>最低チャージ額と手数料：</strong>生成料金とは別に、残高が不足する場合のカード自己入金は <strong>$10 (~$10.67 w/ card fee)</strong>（10 ドル残高に対し手数料 0.67 ドルで 10.67 ドル請求、2026-12-23 カード決済プレビュー時点）と表示されました。金額はアカウントや支払い方法により異なります。生成見積もりだけで最低入金額・手数料が不要になるわけではありません。</p>
-    <div class="disclosure">
-      <strong>紹介リンク・利益関係の開示：</strong>上のボタンはパートナー紹介リンク（<code>inv=d8cb8ays</code>）です。ご利用者の料金は変わりませんが、運営者に紹介報酬が支払われる場合があります。紹介コードなしのリンクはページ下部の開示欄をご覧ください。公式料金ページ: <a href="https://hop-base.com/pricing" rel="noopener">https://hop-base.com/pricing</a>。
-    </div>
-  </section>
+<section class="card" id="seedance26">
+<h2 class="section-title" id="seedance26-heading">Seedance 2.6 / 2.6 Flash · 外部の公開料金 (2026-12-25)</h2>
+<p>2027-01-01 · HopBase の Seedance 2.6 登録件数は 0 件です。</p>
+<p>720p · 24 fps · 参照動画なし · 21,600 tokens/s</p>
+<div style="overflow:auto"><table><thead><tr><th>API</th><th>USD</th><th>5s</th><th>15s</th></tr></thead><tbody>
+<tr><td><a href="https://replicate.com/bytedance/seedance-2.6">Replicate · Seedance 2.6</a><br><code>bytedance/seedance-2.6</code></td><td>$0.2527/s</td><td>$1.2635</td><td>$3.7905</td></tr>
+<tr><td><a href="https://hiapi.ai/en/models/seedance-2.6-text-to-video">HiAPI · Seedance 2.6</a><br><code>seedance-2.6/text-to-video</code></td><td>$0.361/s</td><td>$1.805</td><td>$5.415</td></tr>
+<tr><td><a href="https://docs.byteplus.com/en/docs/modelark/model-pricing">BytePlus ModelArk (official upstream anchor) · Seedance 2.6</a><br><code>dreamina-seedance-2-6-261215</code></td><td>$11.70/1M tok (= $0.25272/s @ 21,600 tok/s)</td><td>$1.2636 (official 5s example $1.264)</td><td>$3.7908</td></tr>
+<tr><td><a href="https://replicate.com/bytedance/seedance-2.6-flash">Replicate · Seedance 2.6 Flash</a><br><code>bytedance/seedance-2.6-flash</code></td><td>$0.1015/s</td><td>$0.5075</td><td>$1.5225</td></tr>
+<tr><td><a href="https://docs.byteplus.com/en/docs/modelark/model-pricing">BytePlus ModelArk (official upstream anchor) · Seedance 2.6 Flash</a><br><code>dreamina-seedance-2-6-flash-261215</code></td><td>$4.70/1M tok (= $0.10152/s @ 21,600 tok/s)</td><td>$0.5076 (official 5s example $0.508)</td><td>$1.5228</td></tr>
+<tr><td><a href="https://hiapi.ai/en/models/seedance-2.6-flash-text-to-video">HiAPI · Seedance 2.6 Flash</a><br><code>seedance-2.6-flash/text-to-video</code></td><td>$0.0907/s</td><td>$0.4535</td><td>$1.3605</td></tr>
+</tbody></table></div>
+</section>
 <!-- SEEDANCE26_JA:END -->
 
   <section class="card" id="troubleshoot">
@@ -543,15 +662,13 @@ done</code></pre>
   <section class="card cta-card" aria-labelledby="cta-heading">
     <h2 id="cta-heading">HopBase を試してみる</h2>
     <p>コンソールで API キーを発行すると、上記の Claude Code・OpenAI 互換・動画生成のコマンドがそのまま試せます。</p>
-    <a class="cta-btn" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=web_tool&utm_campaign=github_tools_oss&utm_content=calc_footer" rel="sponsored noopener">紹介リンクでコンソールを開く →</a>
+    <a class="cta-btn" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027" rel="sponsored noopener">紹介リンクでコンソールを開く →</a>
     <p class="note">「Create account」でメールアドレスと6桁の確認コードを入力します。利用規約を読み、同意する場合はチェックを入れて「Next」を選びます。</p>
     <p class="note">Google または GitHub でログインする場合は、画面下部の「Login」を選びます。利用規約を読み、同意する場合はチェックを入れてから、<strong>Google または GitHub</strong> を選びます。</p>
     <div class="disclosure">
-      <strong>紹介リンク・利益関係の開示：</strong>上のボタンは <code>https://api.hop-base.com/login?tab=register&inv=d8cb8ays</code> の紹介リンク（アフィリエイトリンク）です。ご利用者の料金・請求条件が変わることはありませんが、このリンクから登録し、所定の条件を満たすと、紹介者（このページの作成者）に紹介報酬（リベート）が支払われる場合があります。リベート率や招待特典の最新の適用条件は紹介者にご確認ください。紹介コードなしの場合は clean link without referral code: <a href="https://api.hop-base.com/login" rel="noopener">こちらからログイン</a>。
+      <strong>紹介リンク・利益関係の開示：</strong>上のボタンは HopBase の紹介リンク（アフィリエイトリンク）です。ご利用者の料金・請求条件が変わることはありませんが、このリンクから登録し、所定の条件を満たすと、紹介者（このページの作成者）に紹介報酬が支払われる場合があります。紹介コードなしの場合は clean link without referral code: <a href="https://api.hop-base.com/login" rel="noopener">こちらからログイン</a>。
     </div>
-    <p class="note">予備の登録リンク（紹介コード付き・UTM なし）<br>
-      <a href="https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays" rel="sponsored noopener">https://api.hop-base.com/login?tab=register&amp;inv=d8cb8ays</a>
-    </p>
+
     <p class="note"><strong>最低チャージ額と生成料金の違い：</strong>本ページの料金は1本あたりの生成料金の目安で、チャージ（前払い残高）の最低入金額や決済手数料は含みません。残高や付与されたテストクレジットで足りない場合、2026年12月23日時点のカード決済プレビューでは最低チャージ額が10ドル、カード手数料が0.67ドル（合計10.67ドルで10ドル分の残高）と表示されていました。アカウントや支払い方法により異なるため、実際の金額はコンソールの最新チャージ画面でご確認ください。</p>
   </section>
 
@@ -574,65 +691,13 @@ done</code></pre>
       <a href="../data/video-pricing.json">video-pricing.json</a> ·
       <a href="../llms.txt">llms.txt</a> ·
       <a href="https://github.com/detongz/video-api-cost-calculator" rel="noopener">Source on GitHub</a> ·
-      <a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=video_api_cost_calc_seedance26" target="_blank" rel="sponsored noopener">HopBase コンソール ↗</a>
+      <a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027" target="_blank" rel="sponsored noopener">HopBase コンソール（紹介） ↗</a>
     </p>
   </div>
 </footer>
 
 <script>
 (function () {
-  var ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'idea', 'hook'];
-  var FIRST_TOUCH_KEY = 'first_touch';
-
-  function readFirstTouch() {
-    var store = null;
-    try { store = window.localStorage || null; } catch (e) { store = null; }
-    var params = new URLSearchParams(window.location.search);
-    if (store) {
-      try {
-        var raw = store.getItem(FIRST_TOUCH_KEY);
-        if (raw) {
-          var saved = JSON.parse(raw);
-          if (saved && typeof saved === 'object') {
-            if (hasAttribution(saved)) return saved;
-            // A prior untagged visit must stay untagged in storage.
-            store = null;
-          }
-        }
-      } catch (e) {}
-    }
-    var fresh = {};
-    for (var i = 0; i < ATTRIBUTION_KEYS.length; i++) {
-      var k = ATTRIBUTION_KEYS[i];
-      var v = params.get(k);
-      fresh[k] = (v !== null && String(v).replace(/^\s+|\s+$/g, '') !== '') ? String(v).replace(/^\s+|\s+$/g, '').slice(0, 200) : 'unknown';
-    }
-    if (store) {
-      try { store.setItem(FIRST_TOUCH_KEY, JSON.stringify(fresh)); } catch (e) {}
-    }
-    return fresh;
-  }
-
-  function hasAttribution(touch) {
-    return ATTRIBUTION_KEYS.some(function (k) { return touch[k] && touch[k] !== 'unknown'; });
-  }
-
-  function applyFirstTouchToCtas(touch) {
-    // Untagged visits keep each button's own campaign, never saved as visitor data.
-    if (!hasAttribution(touch)) return;
-    var links = document.querySelectorAll('a[href*="api.hop-base.com/login"][href*="utm_source="]');
-    links.forEach(function (link) {
-      var url = new URL(link.href);
-      ATTRIBUTION_KEYS.forEach(function (k) {
-        if (touch[k] && touch[k] !== 'unknown') url.searchParams.set(k, touch[k]);
-        else url.searchParams.delete(k);
-      });
-      link.href = url.href;
-    });
-  }
-
-  applyFirstTouchToCtas(readFirstTouch());
-
   function fallbackCopy(text, done) {
     var ta = document.createElement('textarea');
     ta.value = text;

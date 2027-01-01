@@ -10,11 +10,13 @@ Examples:
     python3 video_cost.py --models dreamina-seedance-2-5-260628 kling-v4 wan3.0-video MiniMax-H3 --seconds 10 --clips 1000
     python3 video_cost.py --list --vendor kling
     python3 video_cost.py --models dreamina-seedance-2-5-260628 --tier 1080p_no_ref --tokens 450000 --clips 100
+    python3 video_cost.py --usable-clip --seconds 5 --drafts 3 --finals 1
     python3 video_cost.py --market-seedance26
 """
 
 import argparse
 import json
+from decimal import Decimal, InvalidOperation
 import pathlib
 import sys
 
@@ -66,6 +68,7 @@ def estimate_model(model, seconds, clips, tier_override=None, custom_tokens=None
     unit = model["price_unit"]
 
     if unit == "second":
+        precision = 5 if rate == round(rate, 5) and rate != round(rate, 4) else 4
         billed_seconds = max(5, seconds) if model["id"] == "kling-lip-sync" else seconds
         per_clip = billed_seconds * rate
         monthly = per_clip * clips
@@ -76,12 +79,12 @@ def estimate_model(model, seconds, clips, tier_override=None, custom_tokens=None
             "tier": tier,
             "price_unit": unit,
             "official_rate_usd": rate,
-            "rate_display": "${:.4f} / sec".format(rate),
+            "rate_display": f"${rate:.{precision}f} / sec",
             "per_clip_usd": round(per_clip, 6),
             "monthly_usd": round(monthly, 4),
             "basis": "exact_per_second",
-            "formula": "{}s{} * ${:.4f}/s".format(
-                billed_seconds, " minimum" if billed_seconds > seconds else "", rate
+            "formula": "{}s{} * ${:.{precision}f}/s".format(
+                billed_seconds, " minimum" if billed_seconds > seconds else "", rate, precision=precision
             ),
         }
 
@@ -187,22 +190,102 @@ def print_market_benchmark(bench):
             l15 = "$" + "{:.4f}".format(o["list_15s_usd"]).rstrip("0").rstrip(".")
         else:
             l5 = l15 = "N/A"
-        if o["promo"]:
-            p = o["promo"]
-            promo_cell = "{}/5s, {}/15s".format(p["cost_5s_display"], p["cost_15s_display"])
-            exp = p["expiry_display"]
-        else:
-            promo_cell = "none"
-            exp = "-"
         label = "{} ({})".format(o["provider"].split(" (")[0], o["series"].replace("Seedance ", ""))
-        rows.append([label, o["status"], o["list_rate_display"], l5, l15, promo_cell, exp])
+        rows.append([label, o["status"], o["list_rate_display"], l5, l15])
     print()
-    print_table(rows, ["Provider (Series)", "Status", "720p List Rate", "5s List", "15s List", "Promo 5s / 15s", "Promo Expiry"])
+    print_table(rows, ["Provider (Series)", "Status", "720p List Rate", "5s List", "15s List"])
     cta = bench["partner_cta"]
     print()
     print("Partner CTA (disclosed): {}".format(cta["url"]))
     print("Minimum top-up: {}".format(cta.get("top_up_short", "$10 (~$10.67 w/ card fee)")))
     print(cta["disclosure"])
+
+
+ROUTES = ("kling-v4-5-preview", "happywan", "MiniMax-H3-SelfHosted")
+
+
+def usable_clip(catalog, model_id=ROUTES[0], seconds=5, drafts=3, finals=1,
+                reference_seconds=0, economy_rate="0.01", economy_retakes=9,
+                economy_input_rate="0"):
+    """One delivery, including all billed drafts and final attempts."""
+    by_id = {m["id"]: m for m in catalog["models"]}
+    if model_id not in ROUTES or model_id not in by_id:
+        raise ValueError("Choose an available 480p → 1080p route")
+    model = by_id[model_id]
+    for label, value, low, high in [
+        ("seconds", seconds, model["min_seconds"], model["max_seconds"]),
+        ("reference seconds", reference_seconds, 0, 30),
+        ("drafts", drafts, 0, 9999), ("finals", finals, 1, 9999),
+        ("economy retakes", economy_retakes, 0, 9999),
+    ]:
+        if not low <= value <= high or value != int(value):
+            raise ValueError(f"{label} must be a whole number from {low} to {high}")
+    seconds = int(seconds)
+    out_rate, in_rate = Decimal(str(economy_rate)), Decimal(str(economy_input_rate))
+    for rate in (out_rate, in_rate):
+        if not rate.is_finite() or not 0 <= rate <= 999 or rate != rate.quantize(Decimal("0.000001")):
+            raise ValueError("Economy rates must be 0–999 USD/s with up to six decimals")
+    if out_rate == 0:
+        raise ValueError("Economy output rate must be positive")
+
+    low, high = [Decimal(str(model["rates"][resolve_tier(model, tier)])) for tier in ("480p", "1080p")]
+    takes = drafts + finals
+    billed = seconds + (0 if model["reference_video"] == "unsupported" else reference_seconds)
+    blind = takes * billed * high
+    routed = billed * (drafts * low + finals * high)
+    economy = (economy_retakes + finals) * (seconds * out_rate + reference_seconds * in_rate)
+    meta = catalog["external_benchmarks"]["muse-video-2.0"]
+    h3 = by_id["MiniMax-H3"]
+
+    def compare(m, output_rate, input_rate):
+        if m["min_seconds"] <= seconds <= m["max_seconds"]:
+            return float(takes * (seconds * Decimal(str(output_rate)) +
+                                  reference_seconds * Decimal(str(input_rate))))
+        return None
+
+    return {
+        "checked_at": catalog["fetched_at"], "model": model_id, "seconds": seconds,
+        "reference_seconds": reference_seconds, "route_reference": model["reference_video"],
+        "drafts": drafts, "finals": finals, "billed_seconds_per_route_take": billed,
+        "draft_rate": float(low), "final_rate": float(high),
+        "blind_1080p_usd": float(blind), "two_stage_usd": float(routed),
+        "savings_usd": float(blind - routed),
+        "savings_pct": round(float((blind - routed) * 100 / blind), 2),
+        "minimax_h3_usd": {tier: compare(h3, rate, rate) for tier, rate in h3["rates"].items()},
+        "external_benchmarks": {
+            "hosted_on_hopbase": False, "economy_retakes": economy_retakes,
+            "economy_rate": float(out_rate), "economy_input_rate": float(in_rate),
+            "economy_usd": float(economy),
+            "meta_muse_720p_usd": compare(meta, meta["output_usd_per_second"], meta["input_usd_per_second"]),
+        },
+    }
+
+
+def print_usable(result, catalog):
+    def money(amount):
+        if amount is None:
+            return "outside duration range"
+        whole, fraction = f"{amount:.6f}".split(".")
+        return "$" + whole + "." + fraction.rstrip("0").ljust(2, "0")
+
+    r = result
+    ext = r["external_benchmarks"]
+    print(f"Cost per usable clip · {r['model']} · {r['seconds']}s · {r['checked_at']}")
+    print(f"One delivery · Drafts {r['drafts']} · Final renders {r['finals']} · Reference {r['reference_seconds']}s per take")
+    if r["route_reference"] == "unsupported":
+        print("Kling cannot take reference video. Kling totals cover output only.")
+    print(f"Blind 1080p retakes  {money(r['blind_1080p_usd'])}")
+    print(f"480p draft → 1080p final  {money(r['two_stage_usd'])}  ({money(r['draft_rate'])}/s → {money(r['final_rate'])}/s)")
+    print(f"Savings  {money(r['savings_usd'])} ({r['savings_pct']:.2f}%)")
+    print("MiniMax-H3 (same input and output rate)  " +
+          " · ".join(tier + " " + money(cost) for tier, cost in r["minimax_h3_usd"].items()))
+    print("External benchmarks (not hosted on HopBase)")
+    print(f"Custom economy  {money(ext['economy_usd'])}  ({ext['economy_retakes'] + r['finals']} takes, "
+          f"{money(ext['economy_rate'])}/s output + {money(ext['economy_input_rate'])}/s input)")
+    print("Meta Muse Video 2.0 720p ($0.08/s output + $0.08/s input)  " + money(ext["meta_muse_720p_usd"]))
+    print("HopBase · Actual charge = official list price × group multiplier. Enterprise inquiries https://hop-base.com/#contact")
+    print("HopBase signup (partner link, I may earn a commission at no extra cost to you)")
+    print(catalog["seedance_2_6_market_benchmark"]["partner_cta"]["url"])
 
 
 def main():
@@ -231,8 +314,8 @@ def main():
     parser.add_argument(
         "--seconds",
         type=float,
-        default=10.0,
-        help="Clip duration in seconds (default: 10).",
+        default=None,
+        help="Clip duration in seconds (default 10, or 5 for --usable-clip).",
     )
     parser.add_argument(
         "--clips",
@@ -261,9 +344,35 @@ def main():
         action="store_true",
         help="Output machine-readable JSON.",
     )
+    group = parser.add_argument_group("One usable clip, including billed retakes")
+    group.add_argument("--usable-clip", action="store_true", help="Compare blind 1080p vs 480p drafts and external benchmarks.")
+    group.add_argument("--route", choices=ROUTES, default=ROUTES[0])
+    group.add_argument("--drafts", type=int, default=3, help="Paid drafts per delivery (default 3)")
+    group.add_argument("--finals", type=int, default=1, help="Final attempts per delivery (default 1)")
+    group.add_argument("--reference-seconds", type=int, default=0, help="Whole input seconds per take")
+    group.add_argument("--economy-retakes", type=int, default=9, help="External retakes before finals (default 9)")
+    group.add_argument("--economy-rate", default="0.01", help="External output USD/s (default 0.01)")
+    group.add_argument("--economy-input-rate", default="0", help="External reference USD/s (default 0)")
     args = parser.parse_args()
+    if args.seconds is None:
+        args.seconds = 5.0 if args.usable_clip else 10.0
 
     catalog = load_catalog(live=args.live)
+
+    if args.usable_clip:
+        try:
+            result = usable_clip(catalog, args.route, args.seconds, args.drafts, args.finals,
+                                 args.reference_seconds, args.economy_rate, args.economy_retakes,
+                                 args.economy_input_rate)
+        except InvalidOperation:
+            parser.error("Enter a valid decimal economy rate")
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print_usable(result, catalog)
+        return 0
 
     if args.market_seedance26:
         bench = catalog.get("seedance_2_6_market_benchmark")
