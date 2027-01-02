@@ -7,6 +7,23 @@
   const tr = (en, jp) => ja ? jp : en;
   const usd = v => "$" + v.toFixed(6).replace(/(\.\d\d\d*?)0+$/, "$1");
 
+  // Capture the landing query before the main calculator updates the share URL.
+  const incoming = new URLSearchParams(window.location.search);
+  const defaultSignup = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027";
+  const signup = new URL(defaultSignup);
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+    const value = incoming.get(key);
+    if (value && /^[a-zA-Z0-9._-]{1,64}$/.test(value)) signup.searchParams.set(key, value);
+  }
+  // Later sections and the footer contain CTAs too. Exclude the backup and plain login.
+  if (signup.href !== defaultSignup) {
+    document.addEventListener("DOMContentLoaded", () => {
+      for (const link of document.querySelectorAll("a[href]")) {
+        if (link.href === defaultSignup) link.href = signup.href;
+      }
+    });
+  }
+
   function render() {
     const model = models[el("route").value];
     const rate = resolution => model.rates[resolution] ?? model.rates[resolution + "_audio_noref"];

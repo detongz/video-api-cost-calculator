@@ -33,6 +33,16 @@ python3 video_cost.py --usable-clip --route MiniMax-H3-SelfHosted --seconds 5 --
 
 Actual charge = official list price × group multiplier. [Enterprise inquiries](https://hop-base.com/#contact). [Register with HopBase](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027) through this partner link and I may earn a commission at no extra cost to you.
 
+### Sharing a creator link
+
+Put tags before `#usable-clip` on either the English or Japanese calculator, for example
+[this Instagram Reels link](https://detongz.github.io/video-api-cost-calculator/?utm_source=ig_reels&utm_medium=creator&utm_campaign=marceljedidi#usable-clip).
+
+Signup buttons accept `utm_source`, `utm_medium`, `utm_campaign` and optional `utm_content`.
+Use 1–64 ASCII letters, digits, dots, underscores or hyphens per value.
+Missing or invalid values keep the defaults (`github`, `calculator`, `usable_clip_2027`, no content tag).
+Both signup options keep `tab=register&inv=d8cb8ays`. The backup always omits UTM tags.
+
 ## Will a $10 video budget cover five shots?
 
 **Five takes plus four retakes** fit this example. Assume five seconds per take on Seedance 2.5 Overseas at 720p, no reference video, 103,000 tokens per take and the [Jan 1 list rate](https://api.hop-base.com/api/v1/models/pricing) of $10.70 per million at 1×.
@@ -162,7 +172,7 @@ HopBase availability update (2027-01-01) · HopBase currently lists 0 Seedance 2
 - **Honest availability note:** HopBase currently serves Seedance 2.0/2.5; Seedance 2.6 market benchmark shown for comparison.
 - **0-billing preflight check:** `curl -sS https://api.hop-base.com/v1/models -H "Authorization: Bearer $HOPBASE_API_KEY"` lists model IDs available to your API key's groups without creating a generation task (`0` generation tokens billed). Confirm access to IDs like `dreamina-seedance-2-5-260628` or `kling-v4-5-preview` before submitting paid jobs.
 - **Lost the response to a video request?** With an ID, resume polling the same task. For a Seedance submission without an ID, check the [task list](https://hop-base.com/en/docs/media/seedance#task-list) and account usage before submitting again. On a shared account, a single new job with the same model could belong to someone else. If two submissions both complete successfully, each has its own charge. Failed tasks cost zero.
-- Registration links use a fixed GitHub campaign. Incoming URL parameters cannot change the referral destination.
+- [Creator links](#sharing-a-creator-link) can customize signup attribution while keeping the registration destination and invite code fixed.
 - **Zero fabricated multipliers** — exact formulas shown verbatim in both web UI and CLI.
 - **Side-by-side 4-model workbench** with shareable deep-link URLs (`?models=...&tiers=...&sec=10&clips=100`).
 - **Copyable cURL & Python async polling snippets** mapped to each model's real endpoint.

@@ -514,6 +514,11 @@ done</code></pre>
       <p class="uc-notes">USD 公開料金 · 2027-01-01 · <a href="https://hop-base.com/en/docs/models/kling-v4-5-preview">Kling 4.5</a> · <a href="https://hop-base.com/en/docs/models/happywan">HappyWan</a> · <a href="https://hop-base.com/en/docs/models/MiniMax-H3-SelfHosted">H3 SelfHosted</a><br>
         実際の請求額 = 公式リスト価格 × グループ倍率 · <a href="https://hop-base.com/#contact">法人のお問い合わせ</a>
       </p>
+      <a class="cta-btn" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027" rel="sponsored noopener">HopBase に登録する →</a>
+      <p>メールアドレスと確認コードを入力します。利用規約を読み、同意する場合はチェックを入れて「Next」を選びます。</p>
+      <p>どちらの登録リンクにも紹介コードが含まれます。利用料金は変わりませんが、紹介者に報酬が支払われる場合があります。<br>
+        <a id="uc-backup" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays" rel="sponsored noopener">予備の登録リンク（UTM なし）</a>
+      </p>
     </section>
     <!-- USABLE:START -->
 <script type="application/json" id="usable-data">{"models": {"kling-v4-5-preview": {"id": "kling-v4-5-preview", "name": "Kling 4.5 Preview", "platform": "kling", "family": "Kuaishou Kling", "vendor": "kling", "series": "kling-4", "deployment": "managed", "price_unit": "second", "billing_model": "per_second", "default_tier": "1080p_audio_noref", "min_seconds": 3, "max_seconds": 45, "reference_video": "unsupported", "docs": "https://hop-base.com/en/docs/models/kling-v4-5-preview", "rates": {"1080p_audio_noref": 0.2206, "1080p_silent_noref": 0.2206, "480p_audio_noref": 0.05882, "480p_silent_noref": 0.05882}, "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate", "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"}, "happywan": {"id": "happywan", "name": "HappyWan Omni Reference Video", "platform": "bailian", "family": "Alibaba Wan / HappyHorse", "vendor": "alibaba", "series": "happywan", "deployment": "managed", "price_unit": "second", "billing_model": "per_second", "default_tier": "720p", "min_seconds": 2, "max_seconds": 45, "reference_video": "same_rate", "docs": "https://hop-base.com/en/docs/models/happywan", "rates": {"1080p": 0.1765, "480p": 0.0441, "720p": 0.0882}, "submit_endpoint": "POST https://api.hop-base.com/api/v1/services/aigc/video-generation/video-synthesis", "poll_endpoint": "GET https://api.hop-base.com/api/v1/tasks/{task_id}"}, "MiniMax-H3": {"id": "MiniMax-H3", "name": "MiniMax Hailuo H3", "platform": "minimax", "family": "MiniMax Hailuo", "vendor": "minimax", "series": "minimax-hailuo", "deployment": "managed", "price_unit": "second", "billing_model": "per_second", "default_tier": "768p", "min_seconds": 4, "max_seconds": 15, "reference_video": "same_rate", "docs": "https://hop-base.com/en/docs/models/MiniMax-H3", "rates": {"2k": 0.13, "768p": 0.08}, "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate", "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"}, "MiniMax-H3-SelfHosted": {"id": "MiniMax-H3-SelfHosted", "name": "MiniMax Hailuo H3 Self-hosted", "platform": "minimax", "family": "MiniMax Hailuo", "vendor": "minimax", "series": "minimax-hailuo", "deployment": "self_hosted", "price_unit": "second", "billing_model": "per_second", "default_tier": "768p", "min_seconds": 4, "max_seconds": 15, "reference_video": "same_rate_ceil", "docs": "https://hop-base.com/en/docs/models/MiniMax-H3-SelfHosted", "rates": {"1080p": 0.0735, "2k": 0.0919, "480p": 0.0437, "4k": 0.1103, "768p": 0.0551}, "submit_endpoint": "POST https://api.hop-base.com/v1/video/generate", "poll_endpoint": "GET https://api.hop-base.com/v1/video/tasks/{task_id}"}}, "meta": {"name": "Meta Muse Video 2.0", "hosted_on_hopbase": false, "resolution": "720p", "min_seconds": 4, "max_seconds": 30, "output_usd_per_second": 0.08, "input_usd_per_second": 0.08, "checked_at": "2027-01-01", "source": "https://dev.meta.ai/models/muse-video"}}</script>
@@ -526,6 +531,23 @@ done</code></pre>
   const ja = document.documentElement.lang === "ja";
   const tr = (en, jp) => ja ? jp : en;
   const usd = v => "$" + v.toFixed(6).replace(/(\.\d\d\d*?)0+$/, "$1");
+
+  // Capture the landing query before the main calculator updates the share URL.
+  const incoming = new URLSearchParams(window.location.search);
+  const defaultSignup = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027";
+  const signup = new URL(defaultSignup);
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+    const value = incoming.get(key);
+    if (value && /^[a-zA-Z0-9._-]{1,64}$/.test(value)) signup.searchParams.set(key, value);
+  }
+  // Later sections and the footer contain CTAs too. Exclude the backup and plain login.
+  if (signup.href !== defaultSignup) {
+    document.addEventListener("DOMContentLoaded", () => {
+      for (const link of document.querySelectorAll("a[href]")) {
+        if (link.href === defaultSignup) link.href = signup.href;
+      }
+    });
+  }
 
   function render() {
     const model = models[el("route").value];

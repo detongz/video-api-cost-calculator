@@ -32,10 +32,8 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import sync_pricing  # noqa: E402
 import video_cost  # noqa: E402
 
-EXPECTED_PARTNER_URL = (
-    "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
-    "&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027"
-)
+BACKUP_URL = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
+EXPECTED_PARTNER_URL = BACKUP_URL + "&utm_source=github&utm_medium=calculator&utm_campaign=usable_clip_2027"
 
 COMPETITOR_MODEL_IDS = {
     "bytedance/seedance-2.6",
@@ -216,33 +214,78 @@ class CalculatorTests(unittest.TestCase):
                 else:
                     subprocess.run(["node", "--check"], input=body, text=True, check=True)
 
-    def test_usable_js_matches_python(self):
+    def _run_usable_page(self, page, search=""):
         harness = r"""
 const fs = require('fs'), vm = require('vm');
 const data = JSON.parse(fs.readFileSync(0, 'utf8'));
-let change;
+let change, ready;
+const links = data.hrefs.map(href => ({href}));
 const fields = {
   "usable-data": {textContent: data.catalog},
   "uc-inputs": {querySelectorAll: () => [], addEventListener: (_, callback) => {change = callback;}}
 };
 const el = id => fields[id] || (fields[id] = {});
+const document = {
+  documentElement: {lang: data.lang}, getElementById: el,
+  addEventListener(type, callback) { if (type === "DOMContentLoaded") ready = callback; },
+  querySelectorAll(selector) { return selector === "a[href]" ? links : []; }
+};
+const window = {location: {search: data.search}};
 const result = [];
 for (const route of data.routes) {
   for (const reference of [0, 5]) {
     const params = {route, reference, seconds:5, drafts:3, finals:2, rate:0.01, retakes:9, "input-rate":0.08};
     for (const [key, value] of Object.entries(params)) el('uc-' + key).value = value;
     if (change) change();
-    else vm.runInNewContext(data.script, {document:{documentElement:{lang:data.lang},getElementById:el}});
+    else {
+      vm.runInNewContext(data.script, {document, window, URL, URLSearchParams});
+      window.location.search = "?utm_campaign=stale";
+      if (ready) ready();
+    }
     result.push(["blind","routed","economy","save","meta","h3"].map(k => el("uc-"+k).textContent));
   }
 }
-process.stdout.write(JSON.stringify(result));
+process.stdout.write(JSON.stringify({rows: result, hrefs: links.map(link => link.href)}));
 """
-        for lang, page in [("en", self.index_html), ("ja", self.ja_html)]:
-            data = dict(lang=lang, routes=video_cost.ROUTES,
-                        catalog=re.search(r'id="usable-data">(.*?)</script>', page, re.S)[1],
-                        script=re.search(r'id="usable-script">(.*?)</script>', page, re.S)[1])
-            rows = self._run_node_with_input(harness, json.dumps(data))
+        inspector = PageInspector()
+        inspector.feed(page)
+        hrefs = [a["href"] for a in inspector.links if "href" in a]
+        data = dict(lang=inspector.html_lang, routes=video_cost.ROUTES, search=search, hrefs=hrefs,
+                    catalog=re.search(r'id="usable-data">(.*?)</script>', page, re.S)[1],
+                    script=re.search(r'id="usable-script">(.*?)</script>', page, re.S)[1])
+        return hrefs, self._run_node_with_input(harness, json.dumps(data))
+
+    def _check_signup_links(self, search, expected):
+        for page in (self.index_html, self.ja_html):
+            before, result = self._run_usable_page(page, search)
+            section = re.search(r'<section id="usable-clip".*?</section>', page, re.S)[0]
+            self.assertIn('href="' + EXPECTED_PARTNER_URL + '"', section)
+            self.assertIn('id="uc-backup" href="' + BACKUP_URL + '"', section)
+            self.assertEqual(before.count(BACKUP_URL), 1)
+            self.assertEqual(result["hrefs"], [expected if h == EXPECTED_PARTNER_URL else h for h in before])
+
+    def test_signup_defaults(self):
+        self._check_signup_links("", EXPECTED_PARTNER_URL)
+
+    def test_signup_creator_tags(self):
+        self._check_signup_links("?utm_source=ig_reels&utm_campaign=marceljedidi",
+                                 BACKUP_URL + "&utm_source=ig_reels&utm_medium=calculator&utm_campaign=marceljedidi")
+        self._check_signup_links("?utm_medium=creator&utm_content=Reel-1.a",
+                                 EXPECTED_PARTNER_URL.replace("calculator", "creator") + "&utm_content=Reel-1.a")
+
+    def test_signup_locked_destination(self):
+        self._check_signup_links("?inv=other&inv=&tab=login&utm_source=x&utm_campaign=a%26inv%3Dbad&redirect=evil",
+                                 EXPECTED_PARTNER_URL.replace("github", "x"))
+
+    def test_signup_invalid_tags(self):
+        self._check_signup_links("?utm_source=&utm_medium=bad+value&utm_campaign=%3Cx%3E&utm_content=" + "a" * 65,
+                                 EXPECTED_PARTNER_URL)
+        self._check_signup_links("?utm_content=" + "a" * 64, EXPECTED_PARTNER_URL + "&utm_content=" + "a" * 64)
+
+    def test_usable_js_matches_python(self):
+        for page in (self.index_html, self.ja_html):
+            _, result = self._run_usable_page(page)
+            rows = result["rows"]
             for route in video_cost.ROUTES:
                 for ref in (0, 5):
                     r = video_cost.usable_clip(self.catalog, route, finals=2, reference_seconds=ref,
@@ -935,6 +978,8 @@ process.stdout.write(JSON.stringify({ cases: cases, checkedEstimates: checkedEst
             self.assertIn("utm_campaign=usable_clip_2027", txt, rel)
             self.assertNotIn("20% off", txt)
             for url in re.findall(r'https://api\.hop-base\.com/login\?[^\s"<>)]+', html.unescape(txt)):
+                if rel.endswith(".html") and url == BACKUP_URL:
+                    continue
                 self.assertEqual(url, EXPECTED_PARTNER_URL, rel)
         # Raw full URL in text formats & JSON
         for rel in ("README.md", "llms.txt", "data/video-pricing.json"):
@@ -1055,6 +1100,7 @@ function makeStorage(initialData, throwOnWrite) {
 }
 
 function bootOnce(search, storage) {
+  let replacedUrl;
   const els = {};
   const listeners = {};
   const copied = [];
@@ -1097,7 +1143,7 @@ function bootOnce(search, storage) {
 
   const windowObj = {
     location: { protocol: 'file:', search: search || '', pathname: '/video-api-cost-calculator/', href: 'https://detongz.github.io/video-api-cost-calculator/' + (search || '') },
-    history: { replaceState: function(){} },
+    history: { replaceState: (_, __, url) => { replacedUrl = url; } },
     localStorage: storage
   };
   const sandbox = {
@@ -1137,7 +1183,7 @@ function bootOnce(search, storage) {
         nonInvFinal: nonInvFinal,
         copied: copied,
         modelsCmdText: els['models-check-cmd'].textContent,
-        replacedUrl: null
+        replacedUrl
       });
     });
   });
@@ -1147,7 +1193,7 @@ function bootOnce(search, storage) {
   const results = {};
   const sharedStorage = makeStorage(null, false);
   results.visit1 = await bootOnce('?utm_source=x&utm_medium=cpc&utm_campaign=s26&utm_content=ad1&idea=ideaA&hook=hookB&models=dreamina-seedance-2-5-260628&sec=5', sharedStorage);
-  results.visit2 = await bootOnce('?utm_source=should_not_win&idea=other', sharedStorage);
+  results.visit2 = await bootOnce('?utm_source=second_visit&idea=other', sharedStorage);
   results.noParams = await bootOnce('', makeStorage(null, false));
   results.partial = await bootOnce('?hook=h-only', makeStorage(null, false));
   results.blockedStorage = await bootOnce('?utm_source=private', makeStorage(null, true));
@@ -1157,7 +1203,7 @@ function bootOnce(search, storage) {
         out = self._run_node_with_input_json_arg(harness, app_js, static_hrefs)
 
         for visit in out.values():
-            self.assertEqual(visit["invFinal"], [EXPECTED_PARTNER_URL] * len(inv_hrefs))
+            self.assertEqual(visit["invFinal"], inv_hrefs)
 
         v1 = out["visit1"]
         self.assertEqual(v1["setCount"], 1, "first_touch must be written exactly once")
@@ -1175,6 +1221,8 @@ function bootOnce(search, storage) {
         self.assertNotIn("/video/generate", v1["modelsCmdText"])
 
         v2 = out["visit2"]
+        self.assertIn("utm_source=second_visit", v2["replacedUrl"])
+        self.assertNotIn("utm_campaign=", v2["replacedUrl"])
         self.assertEqual(v2["setCount"], 1, "returning visit must NOT call setItem again (total writes across both visits stays 1)")
         t2 = json.loads(v2["storedRaw"])
         self.assertEqual(t2, t1, "first_touch stored object changed on second visit")
@@ -1292,6 +1340,8 @@ function bootOnce(search, storage) {
                         self.assertNotIn("sponsored", rel_attr, "clean fallback link must not be sponsored")
                         ctx = html_text[max(0, m.start() - 120):m.start()].lower()
                         self.assertIn("clean link without referral code", ctx)
+                    elif 'id="uc-backup"' in tag:
+                        self.assertEqual(href, BACKUP_URL)
                     else:
                         cta_link_count += 1
                         self.assertTrue(
